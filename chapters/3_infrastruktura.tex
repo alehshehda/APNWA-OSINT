@@ -401,16 +401,67 @@ Zidentyfikowana konfiguracja \code{DMARC (p=none; sp=none)} bez raportowania \co
 
 \section{Analiza certyfikatów kryptograficznych TLS}\label{sec:certyfikaty-tls}
 
+Kolejnym filarem pasywnego rozpoznania infrastruktury brzegowej jest analiza warstwy kryptograficznej protokołu TLS oraz publicznych rejestrów przejrzystości certyfikatów (\textit{Certificate Transparency -- CT}). Badanie wystawianych certyfikatów X.509, polityk autoryzacji urzędów certyfikacji (\code{DNS CAA}) oraz wspieranych zestawów szyfrów pozwala ocenić poziom automatyzacji zarządzania kluczami w organizacji, wykryć przestarzałe lub słabe konfiguracje kryptograficzne oraz zweryfikować wdrożenie nowoczesnych mechanizmów obronnych, takich jak HSTS czy kryptografia postkwantowa (PQC). Analizę tę rozpoczyna przegląd logów CT oraz polityki doboru urzędów certyfikacji dla domeny \code{ethz.ch} i subdomeny \code{inf.ethz.ch}.
+
 \subsection{Eksploracja logów Certificate Transparency (crt.sh)}\label{subsec:ct-logs}
-% TO-DO:
-% 1. Prześledzić ewolucję urzędów certyfikacji w logach CT (od SWITCH PKI, przez komercyjne CA, po Let's Encrypt).
-% 2. Zwrócić uwagę na poziom automatyzacji certyfikacji w laboratoriach badawczych.
+
+Wszystkie kluczowe serwisy internetowe Wydziału Informatyki (\code{inf.ethz.ch}, \code{isg.inf.ethz.ch}, \code{gitlab.inf.ethz.ch}) publikują swoje certyfikaty w publicznych logach \textit{Certificate Transparency} (atrybut \code{Certificate Transparency: Yes} wbudowany bezpośrednio w rozszerzenia SCT certyfikatów). Korelacja historii wpisów w rejestrach CT z aktywną polityką \code{DNS CAA} opublikowaną dla domeny nadrzędnej \code{ethz.ch} (rysunek~\ref{fig:ssllabs-caa}) pozwala prześledzić wyraźną ewolucję ekosystemu PKI uczelni:
+\begin{itemize}
+    \item \textbf{Warstwa historyczna i komercyjne CA:} W rekordach \code{CAA} nadal figurują autoryzacje dla tradycyjnych, komercyjnych oraz akademickich urzędów certyfikacji wykorzystywanych historycznie w ramach programu SWITCH PKI oraz GÉANT TCS: \code{quovadisglobal.com}, \code{sectigo.com}, \code{digicert.com}, a także dostawców chmurowych (\code{pki.goog}, \code{amazon.com}, \code{amazontrust.com}, \code{amazonaws.com}).
+    \item \textbf{Dominacja zautomatyzowanego Let's Encrypt (ACME):} Współczesna infrastruktura produkcyjna D-INFK przeszła niemal całkowicie na zautomatyzowane certyfikaty krótkoterminowe (90-dniowy cykl życia) wystawiane przez urząd \textbf{Let's Encrypt} -- zarówno przez pośrednie urzędy krzywych eliptycznych (\code{YE1}), jak i RSA (\code{YR1}, \code{YR2} w łańcuchu \code{Root YR} $\rightarrow$ \code{ISRG Root X1}).
+    \item \textbf{Automatyzacja w środowiskach kontenerowych i laboratoriach:} Wdrożenie automatycznego odnawiania certyfikatów widoczne jest zarówno w centralnym klastrze Kubernetes grupy ISG (\code{isg.inf.ethz.ch}), jak i na wydziałowych serwerach kontenerowych (np. moduł \code{letsencrypt-nginx-proxy-companion} wykryty na \code{edtools-cntr1.inf.ethz.ch}). Na obrzeżach infrastruktury (serwery pojedynczych katedr, np. \code{edu.abz.inf.ethz.ch}, \code{hilliges-ait.inf.ethz.ch}) spotyka się jednak domyślny certyfikat zastępczy \code{tls-not-configured.inf.ethz.ch}, wskazujący na wirtualne hosty pozbawione aktywnej konfiguracji ACME.
+    \item \textbf{Ujawnienie wewnętrznego punktu PKI w rekordzie CAA:} Rekord \code{iodef} w polityce CAA wskazuje bezpośrednio adres \code{mailto:id-bd-ws-pki-lra@id.ethz.ch}, ujawniając strukturę wewnętrznego Lokalnego Urzędu Rejestracji (\textit{Local Registration Authority -- LRA}) w ramach działu IT uczelni.
+\end{itemize}
+
+\Figure[0.82]{ssllabs_inf_cert_caa.png}{Szczegóły certyfikatu ECDSA Let's Encrypt (YE1), statusu Certificate Transparency oraz pełnej polityki DNS CAA domeny ethz.ch (Qualys SSL Labs)}{fig:ssllabs-caa}
 
 \subsection{Urzędy certyfikacji i parametry kryptograficzne}\label{subsec:analiza-certyfikatow}
-% TO-DO:
-% 1. Tabela parametrów certyfikatów dla zidentyfikowanych serwisów wydziałowych (np. inf.ethz.ch, isg.inf.ethz.ch, gitlab.inf.ethz.ch):
-%    urząd certyfikacji (CA), algorytm i długość klucza (np. RSA 2048/4096 vs ECDSA secp256r1), funkcja skrótu podpisu.
-% 2. Ocenić spełnianie współczesnych standardów kryptograficznych i brak przestarzałych protokołów SSLv3/TLS 1.0.
+
+W celu oceny jakości konfiguracji kryptograficznej przeprowadzono pasywny audyt \textit{Qualys SSL Labs} dla trzech reprezentatywnych, krytycznych usług Wydziału Informatyki: głównego portalu \code{inf.ethz.ch}, klastra grupy wsparcia \code{isg.inf.ethz.ch} oraz serwera repozytoriów kodu \code{gitlab.inf.ethz.ch}. Zestawienie ocen ogólnych przedstawiono na rysunku~\ref{fig:ssllabs-ratings}, natomiast szczegółowe parametry kryptograficzne zebrano w tabeli~\ref{tab:tls-parametry}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/ssllabs_inf_summary.jpg}
+        \caption{Ocena A+ dla \code{inf.ethz.ch} (HSTS, brak PQC)}\label{fig:ssllabs-inf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/ssllabs_gitlab_summary.png}
+        \caption{Ocena A+ dla \code{gitlab.inf.ethz.ch} (HSTS + PQC)}\label{fig:ssllabs-gitlab}
+    \end{subfigure}
+    \caption{Porównanie raportów konfiguracji TLS dla wybranych usług D-INFK (Qualys SSL Labs)}\label{fig:ssllabs-ratings}
+\end{figure}
+
+\begin{table}[H]
+\caption{Porównanie parametrów certyfikatów X.509 i konfiguracji TLS dla głównych serwisów D-INFK}
+\label{tab:tls-parametry}
+\centering\tablefont
+\begin{tabularx}{\linewidth}{L{0.18\linewidth} C{0.08\linewidth} L{0.16\linewidth} L{0.21\linewidth} L{0.14\linewidth} Y}
+\toprule
+\hcell{Serwis (IP)} & \hcell{Ocena} & \hcell{Urząd CA} & \hcell{Klucz i podpis} & \hcell{Protokoły i PQC} & \hcell{HSTS i szyfry TLS 1.2} \\
+\midrule
+\code{inf.ethz.ch} \newline (\code{129.132.19.216}) & \textbf{A+} & Let's Encrypt \code{YE1} (90 dni) & EC 256-bit \newline \code{SHA384withECDSA} & TLS 1.3, 1.2 \newline PQC: brak (\code{x25519}) & HSTS aktywny; 1 słaby szyfr CBC (\code{0xc023}) \\
+\midrule
+\code{isg.inf.ethz.ch} \newline (\code{129.132.62.99}) & \textbf{A} & Let's Encrypt \code{YR2} (90 dni) & RSA 2048-bit \newline \code{SHA256withRSA} & TLS 1.3, 1.2 \newline \textbf{PQC: \code{X25519MLKEM768}} & Brak HSTS; 2 słabe szyfry CBC-SHA (\code{0xc013/14}) \\
+\midrule
+\code{gitlab.inf.ethz.ch} \newline (\code{129.132.216.55}) & \textbf{A+} & Let's Encrypt \code{YR1} (90 dni) & RSA 2048-bit \newline \code{SHA256withRSA} & TLS 1.3, 1.2 \newline \textbf{PQC: \code{X25519MLKEM768}} & HSTS aktywny; \textbf{brak słabych szyfrów} (wyłącznie AEAD) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Figure[0.85]{ssllabs_gitlab_ciphers.png}{Wzorcowa konfiguracja protokołów i szyfrów na serwerze gitlab.inf.ethz.ch z hybrydową wymianą kluczy PQC X25519MLKEM768 oraz brakiem szyfrów CBC (Qualys SSL Labs)}{fig:ssllabs-ciphers}
+
+\lead{Ocena zgodności ze współczesnymi standardami kryptograficznymi}
+
+Analiza porównawcza dowodzi bardzo wysokiego poziomu higieny kryptograficznej (\textit{High Security Posture}) w obrębie centralnych usług D-INFK:
+\begin{enumerate}
+    \item \textbf{Całkowite wycofanie przestarzałych protokołów:} Żaden z badanych serwisów nie wspiera podatnych protokołów SSL~2.0, SSL~3.0, TLS~1.0 ani TLS~1.1. Wszystkie połączenia negocjowane są wyłącznie w wersjach \textbf{TLS~1.2} oraz \textbf{TLS~1.3} z zachowaniem pełnej tajności przekazywania (\textit{Forward Secrecy} opartej o \code{ECDHE}).
+    \item \textbf{Wczesne wdrożenie kryptografii postkwantowej (PQC):} Szczególnie wyróżniającą obserwacją jest produkcyjna obsługa hybrydowego mechanizmu wymiany kluczy \textbf{\code{X25519MLKEM768}} (kombinacja X25519 oraz postkwantowego standardu ML-KEM-768) na serwerach \code{isg.inf.ethz.ch} oraz \code{gitlab.inf.ethz.ch} (rysunek~\ref{fig:ssllabs-ciphers}), co zabezpiecza ruch przed scenariuszem \textit{Harvest Now, Decrypt Later}.
+    \item \textbf{Drobne różnice w utwardzaniu konfiguracji:} Wzorcem jest \code{gitlab.inf.ethz.ch} (ocena A+, PQC, HSTS oraz wyłącznie szyfry uwierzytelnione AEAD: \code{AES-GCM} i \code{ChaCha20-Poly1305}). Dla porównania \code{inf.ethz.ch} nie wdrożył jeszcze PQC i pozostawia pojedynczy szyfr CBC w TLS~1.2, natomiast klaster \code{isg.inf.ethz.ch} (ocena A) nie wysyła nagłówka HSTS oraz dopuszcza dwa starsze szyfry \code{CBC-SHA}. Mimo tych drobnych rozbieżności warstwa kryptograficzna TLS głównych serwisów wydziałowych nie przedstawia bezpośredniego wektora ataku kryptograficznego.
+\end{enumerate}
 
 \section{Pasywna ekspozycja portów i usług (Shodan, Censys)}\label{sec:shodan-censys}
 
