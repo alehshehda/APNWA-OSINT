@@ -331,11 +331,73 @@ Dodatkowym artefaktem technologicznym wykrytym w strefie \code{TXT} domeny \code
 Skierowanie ruchu pocztowego dla obu stref przez chmurową bramę Microsoft EOP (\code{AS8075}) istotnie podnosi bazowy poziom filtracji antyspamowej, jednak samo przekierowanie rekordów \code{MX} nie wyklucza możliwości podszywania się pod adresy w domenie \code{inf.ethz.ch}. O rzeczywistej odporności perymetru pocztowego na ataki typu \textit{email spoofing} decyduje dopiero restrykcyjność mechanizmów uwierzytelniania nadawców (\code{SPF}, \code{DKIM} oraz \code{DMARC}), których szczegółowy audyt przedstawiono w kolejnym podrozdziale.
 
 \subsection{Ochrona poczty elektronicznej (SPF, DKIM, DMARC)}\label{subsec:ochrona-poczty-dmarc}
-% TO-DO:
-% 1. Odpytać na żywo rekordy TXT dla inf.ethz.ch oraz ethz.ch (SPF, DMARC: _dmarc.inf.ethz.ch).
-% 2. Zinterpretować wykryty stan konfiguracji pod kątem Actionable Intelligence:
-%    - Wariant A (rygor łagodny ~all / p=none lub brak DMARC): luka umożliwiająca bezpośredni email spoofing z adresem @inf.ethz.ch w Rozdziale 6.
-%    - Wariant B (rygor restrykcyjny -all / p=reject lub p=quarantine): High Security Posture perymetru pocztowego, co wymusza wykorzystanie domeny typosquattingowej/lookalike w Scenariuszach 1 i 2 oraz spoofingu telefonicznego (Caller ID) w Scenariuszu 3 (Rozdział 6).
+
+Pasywny audyt rekordów uwierzytelniania nadawców (\code{TXT} oraz \code{CNAME}) przeprowadzony dla subdomeny wydziałowej \code{inf.ethz.ch} oraz domeny nadrzędnej \code{ethz.ch} ujawnił istotną niespójność pomiędzy wysoką dojrzałością mechanizmów warstwy transportowej i nadawczej (\code{SPF}, \code{DKIM}) a brakiem aktywnego egzekwowania polityki \code{DMARC}.
+
+\lead{Analiza polityki SPF i spłaszczania rekordów (\code{\_id.ethz.ch})}
+
+Dla domeny nadrzędnej \code{ethz.ch} opublikowano zwięzły rekord \code{v=spf1 include:\_id.ethz.ch -all}, natomiast subdomena \code{inf.ethz.ch} rozszerza tę listę o dziewięć jawnie autoryzowanych hostów wydziałowych (rysunek~\ref{fig:mxtoolbox-spf}):
+\begin{quote}
+\code{v=spf1 include:\_id.ethz.ch ip4:129.132.216.38 ip4:129.132.17.197 ip4:129.132.17.198 ip4:129.132.216.55 ip4:129.132.216.45 ip4:129.132.161.149 ip4:129.132.216.35 ip4:129.132.216.59 ip4:129.132.10.116 -all}
+\end{quote}
+Zestawienie to potwierdza \textbf{hybrydową architekturę pocztową}: o ile ruch przychodzący (\code{MX}) przechodzi wyłącznie przez chmurę Microsoft EOP, o tyle ruch wychodzący dopuszcza bezpośrednią wysyłkę z lokalnych serwerów D-INFK (m.in. \code{129.132.216.55}, czyli \code{gitlab.inf.ethz.ch}, oraz węzłów pomocniczych w podsieciach \code{.216}, \code{.17}, \code{.161} i \code{.10}).
+
+\Figure[0.88]{mxtoolbox_spf_inf.png}{Rozkład dyrektyw rekordu SPF dla domeny inf.ethz.ch z kwalifikatorem -all (MXToolbox)}{fig:mxtoolbox-spf}
+
+Rekursywne rozwinięcie dyrektywy \code{include:\_id.ethz.ch} wykazało zastosowanie mechanizmu spłaszczania SPF (\textit{SPF Flattening}) rozbitego na osiem zagnieżdżonych rekordów (\code{\_id.ethz.ch} $\rightarrow$ \code{spf1} $\rightarrow$ \dots $\rightarrow$ \code{spf7.\_id.ethz.ch}). Oznacza to wykorzystanie \textbf{8 z 10 dopuszczalnych zapytań DNS} przewidzianych w standardzie RFC~7208, pozostawiając niewielki margines przed wystąpieniem błędu \code{PermError}. Ponadto w spłaszczonych blokach autoryzowano nie tylko zakresy Microsoft 365 (\code{40.92.0.0/15}, \code{52.100.0.0/15}, \code{104.47.0.0/17}), lecz także szerokie pule współdzielonych usług pocztowych \textbf{Google} (\code{74.125.0.0/16}, \code{209.85.128.0/17}) oraz \textbf{SendGrid} (\code{149.72.0.0/16}, \code{167.89.0.0/17}, \code{168.245.0.0/17}). Choć rekord kończy się rygorystycznym kwalifikatorem \code{-all} (\textit{Hard Fail}), tak szeroki zakres autoryzowanych dostawców chmurowych poszerza potencjalną powierzchnię nadużyć.
+
+\lead{Weryfikacja podpisów kryptograficznych DKIM}
+
+Sprawdzenie standardowych selektorów Microsoft 365 w narzędziu \textit{EasyDMARC} (rysunek~\ref{fig:easydmarc-dkim}) wykazało aktywne podpisywanie wiadomości wychodzących dla obu badanych stref:
+\begin{itemize}
+    \item \code{selector1.\_domainkey.inf.ethz.ch} wskazuje poprzez rekord \code{CNAME} na \code{selector1-inf-ethz-ch.\_domainkey.ethz.onmicrosoft.com}, udostępniając poprawny klucz publiczny \textbf{RSA 2048-bit},
+    \item analogiczny klucz \textbf{RSA 2048-bit} opublikowano dla domeny głównej pod selektorem \code{selector1.\_domainkey.ethz.ch},
+    \item dla obu domen odnotowano jednak \textbf{brak drugiego selektora rotacyjnego} (\code{selector2.\_domainkey.*}), co ogranicza możliwość płynnej, bezprzerwowej rotacji kluczy kryptograficznych w środowisku Microsoft 365.
+\end{itemize}
+
+\Figure[0.85]{easydmarc_dkim_inf.png}{Weryfikacja klucza publicznego DKIM RSA 2048-bit pod selektorem selector1 dla inf.ethz.ch (EasyDMARC)}{fig:easydmarc-dkim}
+
+\lead{Krytyczna słabość polityki DMARC oraz brak MTA-STS i DANE}
+
+Najistotniejszym znaleziskiem audytu pocztowego jest konfiguracja mechanizmu \textbf{DMARC}. Dla subdomeny \code{inf.ethz.ch} nie opublikowano dedykowanego rekordu \code{\_dmarc.inf.ethz.ch}, wskutek czego dziedziczy ona politykę z domeny nadrzędnej \code{\_dmarc.ethz.ch}:
+\begin{quote}
+\code{v=DMARC1; p=none; sp=none}
+\end{quote}
+Konfiguracja ta (potwierdzona audytem \textit{MXToolbox} na rysunku~\ref{fig:mxtoolbox-dmarc} oraz kompleksową oceną \textit{Hardenize} na rysunku~\ref{fig:hardenize-summary}) stanowi realną lukę w ochronie tożsamości pocztowej:
+\begin{itemize}
+    \item tryb \code{p=none} oraz jawne \code{sp=none} instruują serwery odbiorcze, aby \textbf{nie odrzucały ani nie kierowały do kwarantanny} wiadomości łamiących wyrównanie nagłówka nadawcy \code{From:} zarówno dla \code{@ethz.ch}, jak i dla wszystkich subdomen (\code{@inf.ethz.ch}),
+    \item całkowity brak dyrektyw raportowania \code{rua=} oraz \code{ruf=} sprawia, że zespół ETH CSIRT nie otrzymuje zbiorczych ani kryminalistycznych raportów o kampaniach podszywających się pod domenę uczelni,
+    \item równoległy audyt w platformie \textit{Hardenize} potwierdził także brak wdrożenia polityk wymuszania szyfrowania TLS w tranzycie SMTP (\code{MTA-STS}, \code{TLS-RPT}) oraz brak rekordów \code{DANE} dla serwerów pocztowych, mimo poprawnej obsługi standardowego szyfrowania \code{STARTTLS} i obecności rekordów \code{CAA}.
+\end{itemize}
+
+\Figure[0.88]{mxtoolbox_dmarc_inf.jpg}{Audyt DMARC domeny inf.ethz.ch wskazujący dziedziczenie polityki p=none oraz sp=none z ethz.ch (MXToolbox)}{fig:mxtoolbox-dmarc}
+
+\Figure[0.36]{hardenize_inf_summary.png}{Zbiorczy raport stanu zabezpieczeń DNS, poczty (brak MTA-STS, TLS-RPT, DANE oraz ostrzeżenie DMARC) i WWW dla inf.ethz.ch (Hardenize)}{fig:hardenize-summary}
+
+Zbiorcze porównanie stanu zabezpieczeń poczty elektronicznej zestawiono w tabeli~\ref{tab:mail-security}.
+
+\begin{table}[H]
+\caption{Ocena mechanizmów uwierzytelniania i ochrony poczty elektronicznej dla inf.ethz.ch oraz ethz.ch}
+\label{tab:mail-security}
+\centering\tablefont
+\begin{tabularx}{\linewidth}{L{0.17\linewidth} L{0.25\linewidth} L{0.18\linewidth} Y}
+\toprule
+\hcell{Mechanizm} & \hcell{Wykryta konfiguracja} & \hcell{Ocena ryzyka} & \hcell{Implikacja dla bezpieczeństwa} \\
+\midrule
+\code{SPF} & \code{include:\_id.ethz.ch} + 9 IP D-INFK, \code{-all} (8/10 zapytań) & Średnie / Niskie & Twardy rygor \code{-all}, lecz bliskie limitu RFC~7208 oraz szerokie pule chmurowe (SendGrid, Google) \\
+\midrule
+\code{DKIM} & \code{selector1} (RSA 2048-bit), brak \code{selector2} & Niskie & Silne podpisy kryptograficzne, brak przygotowanego klucza zapasowego do rotacji \\
+\midrule
+\code{DMARC} & Brak dla \code{inf.ethz.ch}; dziedziczone \code{p=none; sp=none} (brak \code{rua}) & \textbf{Wysokie} & Brak blokowania spoofingu nagłówka \code{From:} i brak monitoringu prób podszywania się \\
+\midrule
+\code{MTA-STS / TLS-RPT} & Brak rekordów \code{\_mta-sts} i \code{\_smtp.\_tls} & Średnie & Brak wymuszania TLS przez politykę DNS (możliwość ataku \textit{STARTTLS downgrade}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\lead{Wnioski operacyjne (Actionable Intelligence dla Rozdziału~\ref{ch:socjotechnika})}
+
+Zidentyfikowana konfiguracja \code{DMARC (p=none; sp=none)} bez raportowania \code{rua} tworzy istotną lukę na styku uwierzytelniania nadawcy. Ponieważ sam rekord \code{SPF -all} chroni wyłącznie kopertowy adres nadawcy (\code{MAIL FROM}), atakujący może wysłać wiadomość z własnej domeny spełniającej wymogi SPF, umieszczając jednocześnie w widocznym dla ofiary nagłówku \code{From:} autentyczny adres w domenie \code{@inf.ethz.ch}, bez wywołania twardego odrzucenia DMARC. W praktyce jednak, przy wysyłce bezpośrednio do wewnętrznych skrzynek ETH chronionych przez chmurową heurystykę Microsoft EOP (\code{AS8075}), bezpośredni \textit{email spoofing} obarczony jest podwyższonym ryzykiem oflagowania jako spam. Z tego względu w scenariuszach socjotechnicznych Rozdziału~\ref{ch:socjotechnika} słabość \code{DMARC p=none} stanowi efektywny wektor w komunikacji z podmiotami zewnętrznymi (np. dostawcami i partnerami wydziału), natomiast w atakach kierowanych bezpośrednio na pracowników D-INFK najwyższą dostarczalność zapewnia użycie domeny \textit{lookalike/typosquatting} z własną pełną konfiguracją SPF/DKIM/DMARC, wsparte atakiem głosowym (\textit{vishing}).
 
 \section{Analiza certyfikatów kryptograficznych TLS}\label{sec:certyfikaty-tls}
 
