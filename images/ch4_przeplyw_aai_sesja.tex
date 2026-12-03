@@ -1,0 +1,149 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc
+% Diagram sekwencji (Lifelines): rzeczywisty przepływ SAML 2.0 (SWITCHaai / edu-ID) oraz granica zaufania warstwy sesji.
+\begin{tikzpicture}[
+  >= {Stealth[length=2.2mm, width=1.5mm]},
+  secbanner/.style = {
+    rectangle,
+    draw=acadInk,
+    semithick,
+    fill=acadFill,
+    minimum width=16.0cm,
+    minimum height=0.48cm,
+    inner sep=3pt,
+    align=left,
+    font=\scriptsize\bfseries
+  },
+  legendbox/.style = {
+    rectangle,
+    draw=none,
+    fill=none,
+    inner sep=2pt,
+    font=\scriptsize
+  }
+]
+
+  % =========================================================================
+  % CZĘŚĆ A: RZECZYWISTY PRZEPŁYW SAML 2.0 (SWITCHaai / Switch edu-ID)
+  % =========================================================================
+  \node[secbanner] (ban_a) at (6.8, 0) {\quad A. ZWERYFIKOWANY PRZEPŁYW FEDERACYJNY SAML 2.0 (SWITCHAAI / SWITCH EDU-ID)};
+
+  \node[iconnode] (a_u_ic) at (0, -0.82) {\AffIcon[0.95cm]{sq_client}};
+  \node[iconlabel, below=0.08cm of a_u_ic] (a_u_lbl) {%
+    \textbf{1. Przeglądarka użytkownika}\\
+    {\color{acadMuted}Konto \texttt{nethz} + MFA/TOTP}%
+  };
+
+  \node[iconnode] (a_sp_ic) at (6.8, -0.82) {\AffIcon[0.95cm]{sq_server}};
+  \node[iconlabel, below=0.08cm of a_sp_ic] (a_sp_lbl) {%
+    \textbf{2. Service Provider (SP)}\\
+    {\color{acadMuted}\texttt{moodle-app2.let.ethz.ch} / \texttt{gitlab.inf}}%
+  };
+
+  \node[iconnode] (a_idp_ic) at (13.6, -0.82) {\AffIcon[0.95cm]{sq_shield}};
+  \node[iconlabel, below=0.08cm of a_idp_ic] (a_idp_lbl) {%
+    \textbf{3. Identity Provider (IdP)}\\
+    {\color{acadMuted}\texttt{access.ethz.ch} / \texttt{login.eduid.ch}}%
+  };
+
+  % Linie życia Części A
+  \coordinate (a_l1_top) at (0, -2.18);
+  \coordinate (a_l2_top) at (6.8, -2.18);
+  \coordinate (a_l3_top) at (13.6, -2.18);
+  \coordinate (a_l1_bot) at (0, -5.65);
+  \coordinate (a_l2_bot) at (6.8, -5.65);
+  \coordinate (a_l3_bot) at (13.6, -5.65);
+
+  \draw[lifeline] (a_l1_top) -- (a_l1_bot);
+  \draw[lifeline] (a_l2_top) -- (a_l2_bot);
+  \draw[lifeline] (a_l3_top) -- (a_l3_bot);
+
+  % Komunikaty Części A
+  \draw[flow] (0, -2.65) --
+    node[flowlabel, above=2pt] {\textbf{1)} \texttt{GET /Shibboleth.sso/Login}}
+    (6.8, -2.65);
+
+  \draw[ctrl] (6.8, -3.35) --
+    node[flowlabel, above=2pt] {\textbf{2)} \texttt{302} (\texttt{SAMLRequest}) + \texttt{\_opensaml\_req\_*}}
+    (0, -3.35);
+
+  \draw[flow, draw=acadBlue] (0, -4.05) --
+    node[flowlabel, above=2pt, text=acadBlue] {\textbf{3)} \texttt{GET /switch-aai/SingleSignOnService} (\texttt{nethz} + hasło + MFA)}
+    (13.6, -4.05);
+
+  \draw[flow, draw=acadBlue] (13.6, -4.75) --
+    node[flowlabel, above=2pt, text=acadBlue] {\textbf{4)} \texttt{POST /SAML2/POST} (\texttt{SAMLResponse})}
+    (6.8, -4.75);
+
+  \draw[flow] (6.8, -5.45) --
+    node[flowlabel, above=2pt] {\textbf{5)} \texttt{302} + \texttt{Set-Cookie} (\texttt{MoodleSession} / \texttt{\_gitlab\_session})}
+    (0, -5.45);
+
+  % =========================================================================
+  % CZĘŚĆ B: GRANICA ZAUFANIA I POWIERZCHNIA RYZYKA NA WARSTWIE SESJI (AitM)
+  % =========================================================================
+  \node[secbanner, draw=acadRed, fill=acadRed!6, text=acadRed] (ban_b) at (6.8, -6.30) {\quad B. MODEL ZAGROŻEŃ WARSTWY SESJI: TERMINACJA TLS POZA DOMENĄ \texttt{*.ethz.ch} (AitM)};
+
+  \node[iconnode] (b_u_ic) at (0, -7.12) {\AffIcon[0.95cm]{sq_client}};
+  \node[iconlabel, below=0.08cm of b_u_ic] (b_u_lbl) {%
+    \textbf{Klient końcowy}\\
+    {\color{acadMuted}Brak weryfikacji domeny / brak FIDO2}%
+  };
+
+  \node[iconnode] (b_px_ic) at (6.8, -7.12) {\AffIcon[0.95cm]{sq_cloud}};
+  \node[iconlabel, below=0.08cm of b_px_ic] (b_px_lbl) {%
+    \textbf{\textcolor{acadRed}{Pośrednik L7 (Reverse Proxy AitM)}}\\
+    {\color{acadRed}Węzeł spoza strefy \texttt{ethz.ch}}%
+  };
+
+  \node[iconnode] (b_idp_ic) at (13.6, -7.12) {\AffIcon[0.95cm]{sq_shield}};
+  \node[iconlabel, below=0.08cm of b_idp_ic] (b_idp_lbl) {%
+    \textbf{Docelowy IdP i SP}\\
+    {\color{acadMuted}\texttt{access.ethz.ch} / \texttt{gitlab.inf.ethz.ch}}%
+  };
+
+  % Linie życia Części B
+  \coordinate (b_l1_top) at (0, -8.48);
+  \coordinate (b_l2_top) at (6.8, -8.48);
+  \coordinate (b_l3_top) at (13.6, -8.48);
+  \coordinate (b_l1_bot) at (0, -12.15);
+  \coordinate (b_l2_bot) at (6.8, -12.15);
+  \coordinate (b_l3_bot) at (13.6, -12.15);
+
+  \draw[lifeline] (b_l1_top) -- (b_l1_bot);
+  \draw[lifeline, draw=acadRed] (b_l2_top) -- (b_l2_bot);
+  \draw[lifeline] (b_l3_top) -- (b_l3_bot);
+
+  % Komunikaty Części B
+  \draw[alert] (0, -8.92) --
+    node[flowlabel, above=2pt, text=acadRed] {\textbf{1)} Poświadczenia + kod TOTP}
+    (6.8, -8.92);
+
+  \draw[alert] (6.8, -9.62) --
+    node[flowlabel, above=2pt, text=acadRed] {\textbf{2)} Przekazanie w czasie rzeczywistym}
+    (13.6, -9.62);
+
+  \draw[flow] (13.6, -10.32) --
+    node[flowlabel, above=2pt] {\textbf{3)} \texttt{SAMLResponse} + tokeny sesyjne}
+    (6.8, -10.32);
+
+  \draw[ctrl] (6.8, -11.02) --
+    node[flowlabel, above=2pt] {\textbf{4)} Przekierowanie do usługi docelowej}
+    (0, -11.02);
+
+  \node[block, draw=acadRed, thick, fill=acadRed!6, text=acadRed, text width=6.1cm, align=center, font=\scriptsize] (risk_box) at (10.2, -11.75) {%
+    \textbf{Granica ryzyka:} ciasteczka (\texttt{Set-Cookie})\\
+    widoczne w proxy; mitygacja: FIDO2 / Passkeys%
+  };
+
+  % =========================================================================
+  % LEGENDA PALETY I STRZAŁEK
+  % =========================================================================
+  \node[legendbox] at (6.8, -12.80) {%
+    \textbf{Legenda:} \quad
+    \tikz[baseline=-0.5ex]{\draw[flow, draw=acadBlue] (0,0) -- (0.65,0);} wymiana SAML / IdP \quad
+    \tikz[baseline=-0.5ex]{\draw[flow] (0,0) -- (0.65,0);} standardowe żądanie / odpowiedź HTTP \quad
+    \tikz[baseline=-0.5ex]{\draw[ctrl] (0,0) -- (0.65,0);} przekierowanie 302 \quad
+    \tikz[baseline=-0.5ex]{\draw[alert] (0,0) -- (0.65,0);} przechwycenie sesji (AitM)%
+  };
+
+\end{tikzpicture}

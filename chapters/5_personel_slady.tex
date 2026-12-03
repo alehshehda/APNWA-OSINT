@@ -1,85 +1,275 @@
 \chapter{Personel, ślady cyfrowe, metadane dokumentów i repozytoria}\label{ch:personel-slady}
 
-% ==============================================================================
-% ROZDZIAŁ 5 - WSKAZÓWKI I TO-DO DLA AGENTA PISZĄCEGO:
-% Rola: Osoba 2 (Personel, adresacja e-mail, ExifTool, SOCMINT, GitLab/GitHub, bazy wycieków).
-% Cel: Profilowanie stacji roboczych pod canary token, identyfikacja personelu, telemetria naruszeń.
-% Anonimizacja: Rygorystyczne stosowanie \anon{Rola_Jednostka_Inicjały} we wszystkich tabelach i tekście.
-% Objętość docelowa: ~7-8 stron.
-% ==============================================================================
+Rozpoznanie sieciowe (rozdział \ref{ch:infrastruktura}) i aplikacyjne (rozdział \ref{ch:domeny-web}) wykazało szczelną ochronę centralnego perymetru ETH Zürich przy jednoczesnej autonomii technicznej poszczególnych katedr D-INFK. Na kolejnym etapie analizę przeniesiono na czynnik ludzki oraz artefakty powstające przy codziennej pracy badawczej, dydaktycznej i administracyjnej. Wyłącznie metodami pasywnymi (rozdział \ref{ch:wstep}) zebrano dane z pięciu źródeł: schematów pocztowych i katalogów osobowych, metadanych publicznych dokumentów PDF (ekstrakcja lokalna narzędziem \code{ExifTool}), oficjalnych kanałów społecznościowych i baz naukowych, publicznych repozytoriów kodu oraz bezkluczowej telemetrii wycieków. Dane osób niepełniących funkcji kierowniczych z rozdziału \ref{ch:organizacja} zanonimizowano makrem \latexcmd{anon\{...\}}, a model korelacji tych źródeł przedstawia rysunek \ref{fig:ch5-korelacja-opsec}.
+
+\TikzFigure[0.88]{ch5_korelacja_opsec.tex}{Model pasywnej korelacji tożsamości, metadanych dokumentów, repozytoriów kodu oraz telemetrii naruszeń dla wydziału D-INFK}{fig:ch5-korelacja-opsec}
 
 \section{Struktura adresacji e-mail i punkty kontaktowe}\label{sec:struktura-email}
 
 \subsection{Schematy adresacji pocztowej pracowników i studentów}\label{subsec:schematy-email}
-% TO-DO:
-% 1. Przedstawić schemat poczty pracowników i doktorantów: <imie>.<nazwisko>@inf.ethz.ch oraz techniczny alias nethz.
-% 2. Przedstawić schemat poczty studentów: <nethz_login>@student.ethz.ch (8-znakowy identyfikator).
-% 3. Wyjaśnić znaczenie wywiadowcze schematów dla generowania słowników pod kątem spear phishingu.
+
+Zasady adresacji poczty wydziałowej opisują strony wsparcia ISG (\code{ServicesMail}, \code{HelpMail}) \cite{ch5_isg_mail} oraz dokumentacja portalu kont \code{password.ethz.ch} \cite{eth_password_iam}. Poczta działa w usłudze Microsoft Exchange Online (\nolinkurl{outlook.office.com}) utrzymywanej przez dział \textit{Informatikdienste} (ID) przy wsparciu pierwszej linii ISG. Logowanie wymaga identyfikatora \code{<nethz>@ethz.ch}, hasła oraz jednorazowego tokenu ETH MFA (OTP). Limity skrzynek wynoszą 50 GB dla pracowników i 5 GB dla studentów oraz gości (limit wysyłki: 10\,000 wiadomości dziennie, retencja kosza: 30 dni), a listy dyskusyjne obsługuje serwer \nolinkurl{lists.inf.ethz.ch} z limitem załącznika 20 MB \cite{ch5_isg_mail}.
+
+Polityka \code{ServicesMail} wprowadza trzy stałe konwencje adresowe:
+\begin{itemize}
+    \item \textbf{Profesorowie, doktoranci, personel techniczny i administracyjny:} Otrzymują jednocześnie dwa aktywne adresy - format imienny \code{<imie>.<nazwisko>@inf.ethz.ch} oraz alias \code{<nethz>@inf.ethz.ch}. Na stronie \code{AboutUsPeople} pięciu z dziewięciu pracowników ISG podaje adres imienny, a czterech login \code{nethz} (przykładowo Stefan Walter: \nolinkurl{walteste@inf.ethz.ch}) \cite{eth_isg}.
+    \item \textbf{Studenci:} Korzystają z adresu \code{<nethz>@student.ethz.ch} z równoległym przekierowaniem \code{<nethz>@ethz.ch} oraz możliwością zdefiniowania do 10 aliasów w panelu \code{password.ethz.ch} \cite{eth_password_iam,ch5_isg_mail}.
+    \item \textbf{Goście i współpracownicy zewnętrzni:} Używają wyłącznie formatu \code{<nethz>@inf.ethz.ch}.
+\end{itemize}
+
+Identyfikator \code{nethz} jest stałym loginem tworzonym przy przyjęciu na uczelnię na podstawie liter imienia i nazwiska. Przegląd 41 krótkich loginów w publicznym wykazie wydziałowym potwierdził zmienną długość od 2 do 8 małych znaków alfanumerycznych ASCII. Z kolei analiza pliku JSON katalogu D-INFK (\code{personlist.list.json}, 695 rekordów, w tym 694 adresy e-mail) \cite{ch5_inf_people} pokazuje wyraźną dominację schematu \code{<imie>.<nazwisko>} (645 wpisów; 92,9\%) oraz domeny \code{inf.ethz.ch} (594 wpisy; 85,6\%); pełny rozkład domen i wzorców przedstawia rysunek \ref{fig:ch5-domeny-email}.
+
+\Figure[0.84]{ch5_domeny_email.png}{Rozkład domen i schematów adresów e-mail w katalogu D-INFK (\textit{N} = 694)}{fig:ch5-domeny-email}
+
+Tak wysoka przewidywalność schematu \code{<imie>.<nazwisko>@inf.ethz.ch} (92,9\%) pozwala wygenerować kompletne listy adresowe na podstawie publicznego wykazu bez odpytywania serwerów pocztowych. W połączeniu z ustaloną w rozdziale \ref{ch:infrastruktura} polityką \code{DMARC p=none; sp=none} dla strefy \code{ethz.ch}, ułatwia to zewnętrzne próby podszywania się pod nadawców wydziałowych, co przenosi ciężar obrony na filtry Exchange Online Protection oraz czujność odbiorców.
 
 \subsection{Katalogi osobowe i skrzynki funkcyjne}\label{subsec:ksiazki-adresowe}
-% TO-DO:
-% 1. Opisać ogólnouczelnianą wyszukiwarkę ETH People Directory oraz katalog wydziałowy inf.ethz.ch/people.html.
-% 2. Zidentyfikować skrzynki funkcyjne o wysokim zaufaniu: helpdesk@inf.ethz.ch, studies@inf.ethz.ch, zisc-info@inf.ethz.ch.
-% 3. Wskazać ryzyko podszywania się pod adresy funkcyjne w kampaniach socjotechnicznych.
+
+Publiczny katalog \code{inf.ethz.ch/people.html} udostępnia 695 profili bez logowania \cite{ch5_inf_people}. Dane w strukturze JSON są niemal kompletne: imię, nazwisko oraz odnośnik do zdjęcia (\code{/bin/ethz/search/peopleImage?id=...}) występują we wszystkich 695 rekordach (100,0\%), adres e-mail w 694/695 (99,9\%), budynek i numer pokoju w 688/695 (99,0\%), a numer telefonu stacjonarnego w 165/695 (23,7\%); udostępniono również wizytówki \code{.vcard.vcf}. Rozmieszczenie przestrzenne personelu (\textit{N} = 688) koncentruje się w budynkach CAB (265 osób), OAT (208), CNB (91), STF (73), STD (19) oraz WWA (15).
+
+Przegląd witryn \code{inf.ethz.ch}, \code{isg.inf.ethz.ch} i \code{zisc.ethz.ch} (wraz z dekodowaniem bloków \code{eval(unescape(...))} w źródle HTML) pozwolił zebrać 11 aktywnych skrzynek funkcyjnych (tabela \ref{tab:ch5-skrzynki-funkcyjne}). W centrum ZISC kontakt nie przebiega przez ogólny adres grupowy, lecz kieruje bezpośrednio do asystenta wykonawczego.
+
+\begin{table}[H]
+    \centering
+    \caption{Zweryfikowane skrzynki funkcyjne i punkty kontaktowe D-INFK}\label{tab:ch5-skrzynki-funkcyjne}
+    \tablefont
+    \begin{tabularx}{\linewidth}{L{0.31\linewidth} L{0.23\linewidth} Y}
+        \toprule
+        \hcell{Adres e-mail / Kanał} & \hcell{Jednostka (źródło)} & \hcell{Rola operacyjna i kontekst ryzyka} \\
+        \midrule
+        \nolinkurl{support@inf.ethz.ch} & ISG Service Desk (\code{isg}) & System zgłoszeń Znuny (\nolinkurl{support.inf.ethz.ch}), tel. \code{+41 44 632 7210}, pokój \code{CAB E 48} (09:30--11:30, 13:30--16:30). \\
+        \nolinkurl{dept-admin@inf.ethz.ch}, \nolinkurl{webmaster@inf.ethz.ch} & Administracja i WWW (\code{inf}) & Zapytania kadrowo-administracyjne wydziału oraz zgłoszenia techniczne dotyczące głównego portalu. \\
+        \nolinkurl{studiensekretariat@inf.ethz.ch} & Sekretariat Studiów (\code{inf}) & Centralna obsługa toku studiów, egzaminów i komunikacji z kandydatami zewnętrznymi. \\
+        \nolinkurl{bachelor@inf.ethz.ch}, \nolinkurl{master@inf.ethz.ch} & Sekcje BSc / MSc (\code{inf}) & Rekrutacja, wybór ścieżek specjalizacyjnych, zaliczenia i formularze przebiegu studiów. \\
+        \nolinkurl{doctorate@inf.ethz.ch}, \nolinkurl{directdoctorate@inf.ethz.ch} & Studia doktoranckie (\code{inf}) & Wnioski rejestracyjne doktorantów, regulaminy i korespondencja z promotorami. \\
+        \nolinkurl{mobility@inf.ethz.ch}, \nolinkurl{ssr_fellowship@inf.ethz.ch}, \nolinkurl{lehrspezialist@inf.ethz.ch} & Wymiany i programy (\code{inf}) & Mobilność międzynarodowa, letnie staże badawcze (\textit{SSR Fellowship}) oraz program \textit{Lehrdiplom}. \\
+        \midrule
+        \mbox{\anon{Asystent_ZISC_SW}} & ZISC (\code{zisc.ethz.ch}) & Kontakt kierowany bezpośrednio do asystenta wykonawczego centrum. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Skrzynki funkcyjne mają istotne znaczenie dla bezpieczeństwa komunikacji: wiadomości imitujące korespondencję z \nolinkurl{support@inf.ethz.ch} (zawierające dokładne godziny przyjęć w \code{CAB E 48} i numer \code{27210}) sprawiają wrażenie autentycznych wewnątrz uczelni, z kolei adresy \nolinkurl{studiensekretariat@inf.ethz.ch} oraz \nolinkurl{ssr_fellowship@inf.ethz.ch} z racji obsługi kandydatów zewnętrznych muszą akceptować korespondencję z obcych domen.
 
 \section{Ekstrakcja i analiza metadanych dokumentów publicznych}\label{sec:metadane-plikow}
 
 \subsection{Dobór próby dokumentów i metodyka ekstrakcji}\label{subsec:pozyskiwanie-dokumentow}
-% TO-DO:
-% 1. Pasywne pobranie reprezentatywnej próby dokumentów (formularze ISG, regulaminy laboratoriów, wnioski grantowe).
-% 2. Zastosowanie narzędzia ExifTool do lokalnej ekstrakcji metadanych bez ingerencji w serwery uczelni.
+
+Metadane publicznych dokumentów PDF pozwalają odtworzyć środowisko pracy autorów bez aktywnego sondowania stacji roboczych. Pasywnie (zwykłymi żądaniami HTTP \code{GET}) pobrano próbę \textbf{31} plików PDF z sześciu oficjalnych zasobów D-INFK i jednostek powiązanych:
+\begin{itemize}
+    \item Repozytorium AEM wydziału (\code{ethz.ch/content/dam/ethz/special-interest/infk/}) - prezentacje powitalne, regulaminy studiów i formularze (13 plików).
+    \item Zbioru regulacji uczelnianych powiązanego z wiki ISG (\code{rechtssammlung.sp.ethz.ch}) - dyrektywy IT (4 pliki) oraz katalogu \code{/pub/Main/AboutUsDocuments/} na \code{isg.inf.ethz.ch} (2 pliki).
+    \item Publikacji i prezentacji trzech grup badawczych: \code{spcl.inf.ethz.ch} (5 plików), \code{netsec.ethz.ch} (4 pliki) oraz \code{files.sri.inf.ethz.ch} (3 pliki).
+\end{itemize}
+
+Wszystkie pliki zbadano lokalnie narzędziem \textbf{ExifTool 13.55} w systemie Linux z modułami \code{perl-IO-Compress} i \code{perl-Compress-Raw-Zlib}, zapewniającymi dekompresję strumieni \code{FlateDecode} i \code{ObjStm} \cite{ch5_exiftool}. Polecenie \code{exiftool -j -G1} wyodrębniło słowniki \code{PDF}, bloki \code{XMP} oraz profile kolorów ICC (listing \ref{lst:ch5-exiftool-json}).
+
+\begin{lstlisting}[caption={Ekstrakcja metadanych PDF narzędziem ExifTool 13.55 (dane osobowe zanonimizowane)}, label={lst:ch5-exiftool-json}]
+$ exiftool -j -G1 pdfs/ > exiftool_dump.json
+# Wybrane pola (zanonimizowane) z 31 przeanalizowanych plikow PDF:
+[
+  { "System:FileName": "203.23en.pdf", "PDF:Author": "[Autor_ITS_ML]",
+    "PDF:Company": "ETH Zuerich", "PDF:Creator": "Acrobat PDFMaker 24 for Word",
+    "XMP-pdfx:Tag__ProjectPhase": "30;#2. Specification|fc93c92c-3cf3-4481..." },
+  { "System:FileName": "List-of-associated-Profs-D-INFK.pdf",
+    "PDF:Author": "[Admin_Studia_JT]", "PDF:Producer": "Adobe PDF Library 24.3.212",
+    "PDF:GrammarlyDocumentId": "290d6fdabf66fcb839b3259aa458eb1103fcc869..." },
+  { "System:FileName": "scaling-laws-weather-models-icml2026-poster.pdf",
+    "PDF:Producer": "macOS [zh-Hans]26.5.1 (25F80) Quartz PDFContext",
+    "ICC-header:ProfileCreator": "Hewlett-Packard" },
+  { "System:FileName": "2026_conext_authenticated_browsing.pdf",
+    "PDF:Producer": "pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025)",
+    "XMP-iptcCore:CreatorWorkEmail": "[Doktorant_NetSec_FS]@inf.ethz.ch" }
+]
+\end{lstlisting}
 
 \subsection{Analiza metadanych środowiskowych (ExifTool)}\label{subsec:analiza-exiftool}
-% TO-DO:
-% 1. Tabela zanonimizowanych metadanych dla próby plików (z identyfikatorami \anon{Inzynier_ISG_AB},
-%    \anon{Doktorant_Sys_MK}, \anon{Sekretariat_CAB_JS}, \anon{Kierownik_Kat_GH} itd.):
-%    - Oprogramowanie tworzące (np. TeX Live, Quartz PDFContext, MS Word for Mac, Acrobat Distiller, LibreOffice).
-%    - Ujawnione ścieżki lokalne i sieciowe (np. katalogi domowe użytkowników, zasoby współdzielone SMB/NFS).
-% 2. Wnioski: heterogeniczność stacji roboczych (Linux/macOS/Windows) wykorzystana w Scenariuszu 2 (Rozdział 6)
-%    do przygotowania nieszkodliwego nośnika PDF z canary tokenem.
+
+Wyniki ekstrakcji wyraźnie dzielą środowisko wydziałowe na część administracyjną oraz badawczą (rysunek \ref{fig:ch5-exiftool-srodowiska}). W dokumentach administracyjnych przeważa system \textbf{Windows} (14/31 plików; 45,2\%) z dodatkami \code{Acrobat PDFMaker} (wersje 11--25 dla Worda i PowerPointa), \code{Microsoft Word für Microsoft 365} oraz \code{Adobe InDesign} (15.0 i 21.3). Publikacje naukowe powstają głównie w potoku \textbf{LaTeX / TeX Live} (8/31; 25,8\%, w tym \code{TeX Live 2023}--\code{2026} oraz \code{arXiv GenPDF} z \code{pikepdf 8.15.1}). Pozostałą część stanowią stacje \textbf{macOS} (\code{Quartz PDFContext}, 3 pliki), \textbf{Adobe Acrobat / PDF Library} bez jawnej nazwy OS (3 pliki), \textbf{Linux} (\code{TeX Live 2023/Debian} + \code{StampPDF Batch 7.0.3} oraz \code{LibreOffice 26.8.1.1 AARCH64}, łącznie 2 pliki) i 1 prezentacja z wyczyszczonym polem \code{Producer}.
+
+\Figure[0.84]{ch5_exiftool_srodowiska.png}{Środowiska autorskie i systemy operacyjne w metadanych publicznych plików PDF (\textit{N} = 31)}{fig:ch5-exiftool-srodowiska}
+
+Zaledwie w 1 z 31 plików usunięto pole \code{Producer}. W pozostałych dokumentach zachowały się dokładne wersje pakietów biurowych i edytorów PDF (często w niemieckiej wersji językowej), kompilacje macOS (\code{13.5.2 Build 22G91}, \code{26.5.1 25F80}), architektura \code{AARCH64} stacji badawczej, identyfikator wtyczki \code{GrammarlyDocumentId} oraz wewnętrzne tagi SharePoint (\code{Tag__ProjectPhase}). Wybrane przykłady zestawiono w tabeli \ref{tab:ch5-exiftool-probka}. Pozwala to wyraźnie odróżnić środowisko pracy administracji (Windows, Microsoft 365, SharePoint) od narzędzi kadry naukowej (Linux, macOS, LaTeX).
+
+\begin{table}[H]
+    \centering
+    \caption{Zanonimizowane zestawienie reprezentatywnych metadanych z próby 31 plików PDF (ExifTool 13.55)}\label{tab:ch5-exiftool-probka}
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabularx}{\linewidth}{L{0.275\linewidth} L{0.220\linewidth} L{0.195\linewidth} Y}
+        \toprule
+        \hcell{Dokument (źródło)} & \hcell{Autor (zanon.)} & \hcell{Creator / Producer} & \hcell{System i ujawnione artefakty OPSEC} \\
+        \midrule
+        \mbox{\code{203.23en.pdf}} (\code{rechtss.}) & \mbox{\anon{Autor_ITS_ML}} & \code{PDFMaker 24 Word} / \mbox{\code{Lib 24.5.96}} & Windows; \code{Company=ETH Zuerich}, tag SharePoint \mbox{\code{Tag\_\_ProjectPhase}} z UUID. \\
+        \mbox{\code{Betriebskonzept\_Foyer\_G.pdf}} (\code{isg}) & \mbox{\anon{Architekt_Zewn_F}} & \code{ArchiCAD} / \mbox{\code{Mac OS X 10.8.2}} & macOS (2013); historyczny projekt zewnętrznego biura architektonicznego. \\
+        \mbox{\code{MB\_Drucker\_in\_Fluchtwegen.pdf}} (\code{isg}) & \mbox{\anon{Spec_SGU_EM}} & \code{PDFMaker 19 für Word} & Windows (DE); ujawnia podwykonawcę SGU: \mbox{\code{Company=Mediaviso AG}}. \\
+        \mbox{\code{Basispruefung-2026.pdf}} (\code{infk}) & \mbox{\anon{Admin_Studia_SR}} & \code{PDFMaker 24 PPT} / \mbox{\code{Lib 24.3}} & Windows; nieskasowany tytuł szablonu (\textit{Hier steht der Titel...}). \\
+        \mbox{\code{List-of-assoc-Profs.pdf}} (\code{infk}) & \mbox{\anon{Admin_Studia_JT}} & \code{PDFMaker 24 Word} / \mbox{\code{Lib 24.3}} & Windows; obecny identyfikator wtyczki \mbox{\code{GrammarlyDocumentId}}. \\
+        \mbox{\code{Factsheet\_BSc\_Thesis.pdf}} (\code{infk}) & \mbox{\anon{Admin_Studia_AJ}} & \code{Word für Microsoft 365} & Windows (DE); natywny eksport pakietu biurowego (2025-03-10). \\
+        \mbox{\code{MSc\_CS\_Reglement\_20.pdf}} (\code{infk}) & \mbox{\anon{Admin_SL_DS}} & \code{Acrobat Pro DC 19.21} & OS nieokreśl.; wyciek e-maila \code{@sl.ethz.ch} w \mbox{\code{XMP-ns1:Author}}. \\
+        \mbox{\code{scaling-laws-weather.pdf}} (\code{spcl}) & -- & \code{macOS 26.5.1 Quartz} & macOS; dokładna kompilacja \code{25F80} (lokalizacja chińska) i profil ICC HP. \\
+        \mbox{\code{2026\_conext\_auth.pdf}} (\code{netsec}) & \mbox{\anon{Doktorant_NetSec_FS}} & \code{acmart 2.16} / \code{TeX Live 2025} & Linux/TeX; wyciek adresu \code{@inf.ethz.ch} w bloku \mbox{\code{XMP-iptcCore}}. \\
+        \mbox{\code{2026\_icnc\_gecko.pdf}} (\code{netsec}) & \mbox{\anon{Zespol_NetSec_AP}} & \code{StampPDF 7.0.3} / \code{pdfTeX 1.40} & Linux 64-bit (\code{TeX Live 2023/Debian}) oraz \mbox{\code{iText Core 7.2.4}}. \\
+        \mbox{\code{2026FixedCodePres.pdf}} (\code{sri}) & \mbox{\anon{Badacz_SRI_GT}} & \code{Impress} / \code{LibreOffice 26.8} & Linux ARM64 (\code{AARCH64}); jawny odcisk architektury stacji. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \section{Profilowanie w mediach społecznościowych (SOCMINT)}\label{sec:socmint-tozsamosci}
 
 \subsection{Oficjalne kanały komunikacji wydziałowej}\label{subsec:oficjalne-social-media}
-% TO-DO:
-% 1. Przeanalizować kanały instytucjonalne: profil LinkedIn (>20 tys. obserwujących), X (@ETH_DINFK), YouTube.
-% 2. Wskazać pozyskane informacje: relacje z konferencji, zdjęcia wnętrz CAB, zapowiedzi grantów i harmonogramy nieobecności.
+
+W stopce strony głównej \code{inf.ethz.ch} wydział odsyła do czterech oficjalnych profili w mediach społecznościowych:
+\begin{itemize}
+    \item \textbf{LinkedIn} \cite{ch5_linkedin_dinfk}: Oficjalny profil uczelniany \textit{Department of Computer Science (D-INFK), ETH Zürich} (lokalizacja \code{CAB, CNB, Universitätstrasse 6}) obserwuje \textbf{18\,250} osób; w serwisie powiązano z nim \textbf{105} obecnych pracowników oraz \textbf{158} absolwentów. Ostatnie publikacje informowały o przyznaniu grantu \textit{ERC Synergy Grant}, artykule z dziedziny robotyki (\textit{FMP}), wykładzie \textit{ETH Global Lecture}, wyróżnieniach \textit{Silver Medal of ETH Zürich} dla siedmiu doktorów (m.in. za badania nad weryfikacją formalną) oraz projekcie \textit{\#Invisispeech}.
+    \item \textbf{Bluesky} \cite{ch5_bluesky_dinfk}: Profil \textit{ETH CS Department} (\code{csateth.bsky.social}) zgromadził \textbf{269} obserwujących, obserwuje 71 kont i opublikował 51 wpisów.
+    \item \textbf{YouTube} \cite{ch5_youtube_dinfk}: Kanał \textit{ETH Informatik} (\nolinkurl{channel/UCAKQIuZj-VROHXcmcfOMplg}) gromadzi nagrania wykładów, seminariów oraz materiały promocyjne rejestrowane m.in. w budynku CAB.
+    \item \textbf{X (\code{@CSatETH})} \cite{ch5_x_dinfk}: Oficjalny kanał \textit{ETH CS Department} wykorzystywany do bieżących komunikatów o wydarzeniach, wykładach otwartych i publikacjach wydziału.
+\end{itemize}
 
 \subsection{Profile zawodowe i naukowe personelu}\label{subsec:profile-zawodowe}
-% TO-DO:
-% 1. Zanalizować profile personelu na LinkedIn, ResearchGate, Google Scholar i dblp (zanonimizowane przez \anon{...}).
-% 2. Skategoryzować profile: kadra badawcza (np. PyTorch, LLVM, C++, Rust, FPGA) vs kadra inżynieryjna (np. Kubernetes, Docker, Slurm, Ceph).
-% 3. Wykorzystać profilowanie techniczne do personalizacji treści spear phishingowych.
+
+Kompetencje techniczne pracowników zbadano na podstawie otwartych baz naukowych \textbf{ORCID} \cite{ch5_orcid} oraz \textbf{OpenAlex} \cite{ch5_openalex}, uzupełnionych o opisy ról ze strony ISG i repozytoriów kodu. Rejestr \textbf{ORCID} zwrócił \textbf{47} profili afiliowanych przy D-INFK lub \code{inf.ethz.ch} (przegląd próbki 5 profili ujawnił częste odnośniki do prywatnych blogów, kont społecznościowych i ACM DL), natomiast indeks \textbf{OpenAlex} wskazał \textbf{267} publikacji powiązanych z jednostką. Porównanie tych źródeł z wykazem \code{AboutUsPeople} i sześcioma organizacjami GitHub wyraźnie rozgranicza dwie grupy specjalistów:
+\begin{enumerate}
+    \item \textbf{Kadra badawcza:} Koncentruje się na językach Python, C++, C, Go i Rust, obliczeniach rozproszonych CUDA/HPC (\code{spcl}), weryfikacji formalnej i dużych modelach językowych (\code{eth-sri}), systemach serverless (\code{eth-easl}) oraz architekturze sieciowej SCION (\code{netsec-ethz}).
+    \item \textbf{Kadra inżynieryjna (ISG D-INFK):} Dziewięciu specjalistów utrzymujących infrastrukturę wydziałową (Windows AD/GPO, macOS, Linux, klastry Kubernetes \code{k8s-isg}, Helm, ArgoCD, \code{sops}/\code{age}, Ansible, potoki GitLab CI/Kaniko oraz uruchamianie sieciowe iPXE/TFTP).
+\end{enumerate}
 
 \subsection{Korelacja pseudonimów i kont (WhatsMyName)}\label{subsec:korelacja-whatsmyname}
-% TO-DO:
-% 1. Zastosować narzędzie whatsmyname.app do pasywnej weryfikacji unikalnych pseudonimów personelu D-INFK.
-% 2. Zidentyfikować powiązane konta na platformach deweloperskich i forach (np. Stack Overflow, GitHub, Reddit, Keybase).
-% 3. Zidentyfikować wycieki operacyjne (OPSEC leakage) w pytaniach zadawanych na forach technicznych.
+
+Z publicznych repozytoriów badawczych wybrano 7 charakterystycznych pseudonimów technicznych i sprawdzono je pasywnie wobec \textbf{532} serwisów z bazy \textbf{WhatsMyName} (\code{wmn-data.json}, bez witryn dla dorosłych) \cite{whatsmyname_app}. Po odfiltrowaniu fałszywych dopasowań stron SPA (m.in. Duolingo, Roblox, Picsart, Scribd) z 90 surowych trafień HTTP potwierdzono rzeczywiste profile zestawione w tabeli \ref{tab:ch5-whatsmyname-korelacja} oraz na listingu \ref{lst:ch5-whatsmyname}.
+
+\begin{table}[H]
+    \centering
+    \caption{Zweryfikowana korelacja kont w serwisach zewnętrznych (WhatsMyName, 532 witryny na uchwyt)}\label{tab:ch5-whatsmyname-korelacja}
+    \tablefont
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\linewidth}{L{0.250\linewidth} L{0.115\linewidth} L{0.250\linewidth} Y}
+        \toprule
+        \hcell{Identyfikator (zanon.)} & \hcell{Jednostka} & \hcell{Potwierdzone platformy} & \hcell{Zidentyfikowany ślad OPSEC} \\
+        \midrule
+        \mbox{\anon{Badacz_SRI_MM}} & \code{eth-sri} & GitHub, Bluesky (122 obs.), Docker Hub, HuggingFace, Hacker News & Docker Hub (od 2024-06-05) ujawnia imię i nazwisko; na Hacker News wpis \textit{Show HN} o agentach kodu i PR GitHub. \\
+        \mbox{\anon{Prof_EASL_AK}} & \code{eth-easl} & GitHub, Bluesky (73 obs.), Docker Hub (od 2017-11-18), HuggingFace & Profil Bluesky linkuje witrynę \code{*.inf.ethz.ch} oraz afiliację \code{@ETHZurich}; wysoka spójność uchwytu. \\
+        \mbox{\anon{Inzynier_NetSec_MF}} & \code{netsec-ethz} & GitHub, Bluesky (132 obs.), Keybase & Keybase zawiera kryptograficzne dowody łączące konto X oraz konkretny Gist w serwisie GitHub. \\
+        \mbox{\anon{Doktorant_NetSec_NR}} & \code{netsec-ethz} & GitHub, Docker Hub (od 2024-07-15) & Powiązanie z organizacją SCION na GitHub oraz jawne imię i nazwisko w profilu Docker Hub. \\
+        \mbox{\anon{Doktorant_NetSec_CH}} & \code{netsec-ethz} & GitHub, GitLab.com, Kaggle & Spójny uchwyt między prywatną witryną, aktywnym kontem GitLab.com oraz platformą Kaggle. \\
+        \mbox{\anon{Doktorant_SRI_RS}} & \code{eth-sri} & GitHub, Kaggle & Potwierdzona aktywność w projektach uczenia maszynowego. \\
+        \mbox{\anon{Doktorant_LAS_KI}} & \code{lasgroup} & GitHub, Kaggle & Potwierdzone powiązanie konta badawczego z profilem konkursowym Kaggle. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Pasywne porównanie samych krótkich uchwytów z bazą Hudson Rock wykazało po jednym wpisie dla nazw kont zbieżnych z \mbox{\anon{Prof_EASL_AK}} (StealC, 2024-04-15, Windows 10 Home) oraz \mbox{\anon{Inzynier_NetSec_MF}} (Vidar, 2025-10-18, Windows 10 Pro). Brak powiązanych adresów uczelnianych i duża popularność krótkich zbitków imiennych wskazują na kolizję nazw z osobami trzecimi, dlatego w atrybucji tożsamości konieczne są dowody kryptograficzne (jak Keybase) lub jawne linki do domeny wydziałowej.
 
 \section{Aktywność w otwartych repozytoriach kodu źródłowego}\label{sec:repozytoria-kodu}
 
 \subsection{Publiczne repozytoria GitLab D-INFK oraz GitHub}\label{subsec:projekty-gitlab-github}
-% TO-DO:
-% 1. Przeanalizować publiczną instancję gitlab.inf.ethz.ch (kursy, szablony laboratoriów studenckich).
-% 2. Przeanalizować organizacje badawcze D-INFK na platformie GitHub (np. eth-sri, spcl, systems-ethz).
+
+Zasady wersjonowania kodu ISG (\textit{ServicesVersionControl}) zakładają utrzymanie własnej instancji \textbf{GitLab CE} pod adresem \nolinkurl{gitlab.inf.ethz.ch} oraz rekomendują serwis \textbf{GitHub} dla projektów otwartych na szerokie środowisko zewnętrzne \cite{gitlab_dinfk,isg_dinfk_wiki}. Komunikaty serwisowe ISG odnotowują też czasowe ograniczenie dostępu zewnętrznego do wydziałowego GitLaba między 28 września a 20 listopada 2026 r. z powodu podatności w środowisku Ruby.
+
+Odpytanie publicznego API \nolinkurl{gitlab.inf.ethz.ch/api/v4/projects?visibility=public} oraz \code{/groups} ujawniło \textbf{94} otwarte projekty w \textbf{36} grupach (nagłówki \code{X-Total}), w tym \code{project-openenzian}, \code{project-opensockeye} (14 projektów), \code{public-isg} wraz z \code{public-isg/cluster} (13 projektów K8s/bootstrap), \code{PUB-ROSCOE} (\code{xv6-labs-2026}) i \code{PUB-SYSTEMS}. Na platformie GitHub \cite{ch5_github_dinfk} działa \textbf{6} aktywnych organizacji D-INFK utrzymujących \textbf{517} publicznych repozytoriów, \textbf{23\,010} gwiazdek oraz \textbf{3\,533} forki (tabela \ref{tab:ch5-repozytoria-dinfk}); organizacja \code{ethz-asl} należy do sąsiedniego wydziału D-MAVT i została wyłączona z zestawienia.
+
+\begin{table}[H]
+    \centering
+    \caption{Inwentaryzacja publicznych repozytoriów GitLab D-INFK i sześciu organizacji GitHub}\label{tab:ch5-repozytoria-dinfk}
+    \tablefont
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\linewidth}{L{0.255\linewidth} R{0.07\linewidth} R{0.095\linewidth} R{0.07\linewidth} L{0.115\linewidth} Y}
+        \toprule
+        \hcell{Platforma / Organizacja} & \hcell{Repo.} & \hcell{Gwiazd.} & \hcell{Forki} & \hcell{Ost. push} & \hcell{Dominujące języki i profil} \\
+        \midrule
+        \href{https://gitlab.inf.ethz.ch/explore/projects}{\code{gitlab.inf.ethz.ch}} (36 gr.) & 94 & -- & -- & 2026-12-03 & C, SystemVerilog, YAML, Go; ISG K8s, Enzian, kursy. \\
+        \midrule
+        GitHub: \href{https://github.com/spcl}{\code{spcl}} (SPCL) & 175 & 8\,247 & 1\,416 & 2026-12-03 & Python (56), C++ (49), C (21); obliczenia HPC i ML. \\
+        GitHub: \href{https://github.com/eth-sri}{\code{eth-sri}} (SRI) & 149 & 9\,746 & 1\,268 & 2026-12-02 & Python (96), C++ (13); weryfikacja formalna, AI. \\
+        GitHub: \href{https://github.com/eth-easl}{\code{eth-easl}} (EASL) & 58 & 697 & 164 & 2026-12-03 & Python (24), Rust (4), C++ (4); systemy, serverless. \\
+        GitHub: \href{https://github.com/netsec-ethz}{\code{netsec-ethz}} & 50 & 136 & 189 & 2026-12-02 & Go (18), Python (8), Java (4), C (4); sieć SCION. \\
+        GitHub: \href{https://github.com/lasgroup}{\code{lasgroup}} (LAS) & 45 & 1\,483 & 194 & 2026-11-07 & Python (35); uczenie maszynowe i algorytmy adapt. \\
+        GitHub: \href{https://github.com/eth-ait}{\code{eth-ait}} (AIT) & 40 & 2\,701 & 302 & 2026-12-02 & Python (17), JS (9); widzenie maszynowe i HCI. \\
+        \midrule
+        \textbf{Suma GitHub (6 org.)} & \textbf{517} & \textbf{23\,010} & \textbf{3\,533} & 2026-12-03 & Łącznie z GitLabem: \textbf{611} aktywnych repozytoriów. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \subsection{Analiza historii commitów i potoków CI/CD}\label{subsec:analiza-commitow}
-% TO-DO:
-% 1. Zbadać metadane commitów: korelacja służbowych adresów @inf.ethz.ch z prywatnymi kontami deweloperów.
-% 2. Przeanalizować pliki CI/CD (.gitlab-ci.yml, GitHub Actions): obrazy Docker, tagi runnerów wewnętrznych klastrów.
-% 3. Przeprowadzić pasywny audyt secret scanning: ocenić higienę kodu (potwierdzenie High Security Posture przy braku poświadczeń).
+
+Płytkie klony \textbf{28} projektów z obu platform dostarczyły \textbf{812} commitów (\textbf{89} unikalnych adresów e-mail) i \textbf{36} plików konfiguracyjnych CI/CD. Rozkład domen autorów pokazuje rysunek \ref{fig:ch5-commity-email}. Adresy w domenach ETH stanowią 55,3\% próby (449 commitów: 256 z \code{@inf.ethz.ch}, 139 z \code{@ethz.ch} oraz 54 z \code{@student.ethz.ch}), przy czym widoczna jest różnica między platformami: na wydziałowym GitLabie (\textit{N} = 514) dominują adresy ETH (66,7\% wobec 8,6\% poczty prywatnej), natomiast na GitHubie (\textit{N} = 298) ich udział spada do 35,6\%, a poczta prywatna (\code{gmail.com}, \code{proton.me}, \code{gmx.ch}) sięga 31,5\%. Dwóch programistów podpisywało commity naprzemiennie adresem służbowym i prywatnym.
+
+\Figure[0.84]{ch5_commity_email.png}{Higiena adresów e-mail autorów w historii 812 commitów na GitLab D-INFK i GitHub}{fig:ch5-commity-email}
+
+Inspekcja 36 konfiguracji CI/CD (listing \ref{lst:ch5-gitlab-github-api}) ujawniła nazewnictwo i architekturę wewnętrznych środowisk wykonawczych:
+\begin{itemize}
+    \item \textbf{Dedykowane runnery sprzętowe:} Projekt \code{spcl/dace} korzysta z własnych węzłów \code{[self-hosted, gpu]} i \code{[self-hosted, linux]}; \code{project-openenzian/fpga-stack/static-shell} używa tagów \code{[vivado, enzian-docker]} oraz rejestru \code{registry.ethz.ch}; \code{public-dkomm/webtp/webtp-core} odwołuje się do runnera \code{["macos"]}, a \code{project-opensockeye/sockeye} do tagu \code{docker-in-docker}.
+    \item \textbf{Architektura GitOps ISG (\code{public-isg/*}):} Plik \code{clusters.txt} wymienia cztery klastry Kubernetes (\code{k8s-isg}, \code{k8s-isg-dev}, \code{k8s-isg-test}, \code{k8s-moredev}), a szablony potoków potwierdzają wykorzystanie ArgoCD, \code{kustomize}, \code{sops}/\code{age}, wewnętrznego proxy rejestru \nolinkurl{registry.inf.ethz.ch}, adresu Ansible \nolinkurl{gitlab.inf.ethz.ch/OU-ISG/ansible/pull.git} oraz uchwytu Docker Hub pracownika \mbox{\anon{Dev_Web_MM}}.
+\end{itemize}
+
+\begin{lstlisting}[caption={Pasywna enumeracja GitLab/GitHub API oraz telemetria klastrów i runnerów CI/CD}, label={lst:ch5-gitlab-github-api}]
+$ curl -sI "https://gitlab.inf.ethz.ch/api/v4/projects?visibility=public"
+HTTP/2 200 ... x-total: 94
+$ curl -s "https://api.github.com/orgs/spcl" | jq '{public_repos, followers}'
+{ "public_repos": 175, "followers": 389 }
+
+# Fragment public-isg/cluster/login/clusters.txt (GitLab D-INFK):
+k8s-isg | k8s-isg-dev | k8s-isg-test | k8s-moredev
+# Wycinki CI/CD (spcl/dace oraz project-openenzian/static-shell):
+# .github/workflows/gpu-ci.yml:
+  runs-on: [self-hosted, gpu]
+# .gitlab-ci.yml:
+  image: "registry.ethz.ch/project-openenzian/ci-images/xilinx-tools:ubuntu-22.04"
+  tags: [vivado, enzian-docker]
+\end{lstlisting}
+
+Przegląd 28 sklonowanych repozytoriów pod kątem przypadkowych wycieków wykazał \textbf{0} kluczy AWS, \textbf{0} tokenów GitLab/GitHub/Slack i \textbf{0} haseł produkcyjnych (znaleziono jedynie testowy certyfikat samopodpisany dla \code{webtigerpython.dev.local}). Higiena sekretów w kodzie jest więc wysoka, choć same definicje CI/CD zdradzają topologię klastrów i tagi runnerów.
 
 \section{Pasywna weryfikacja ekspozycji w wyciekach danych}\label{sec:wycieki-danych}
 
 \subsection{Analiza ekspozycji domenowej w bazach naruszeń}\label{subsec:bazy-naruszen}
-% TO-DO:
-% 1. Wykorzystać darmową i legalną telemetrię naruszeń: Intelligence X (intelx.io), raporty infostealerów (np. Hudson Rock), LeakIX.
-% 2. Zestawić statystyki: dominacja starych incydentów zewnętrznych (serwisy konferencyjne i edukacyjne).
-% 3. Zinterpretować skalę ekspozycji domeny inf.ethz.ch pod kątem dojrzałości higieny haseł (High Security Posture).
+
+Pasywną ocenę ekspozycji w bazach incydentów i błędów konfiguracyjnych wykonano bez pobierania ani łamania haseł, korzystając z trzech otwartych źródeł telemetrii: \textbf{Hudson Rock Cavalier} \cite{ch5_hudsonrock}, \textbf{ProxyNova COMB} (\code{limit=0}) \cite{ch5_proxynova} oraz \textbf{LeakIX} \cite{ch5_leakix} (tabela \ref{tab:ch5-wycieki-telemetria}, listing \ref{lst:ch5-whatsmyname}).
+
+\begin{table}[H]
+    \centering
+    \caption{Pasywna telemetria wycieków danych i błędów konfiguracyjnych dla \code{inf.ethz.ch} oraz kontekstu \code{ethz.ch}}\label{tab:ch5-wycieki-telemetria}
+    \tablefont
+    \begin{tabularx}{\linewidth}{L{0.23\linewidth} R{0.15\linewidth} R{0.11\linewidth} Y}
+        \toprule
+        \hcell{Źródło telemetrii} & \hcell{\code{inf.ethz.ch}} & \hcell{\code{ethz.ch}} & \hcell{Charakterystyka znalezisk} \\
+        \midrule
+        Hudson Rock Cavalier (infostealery) & 1 & 2\,420 & Dla \code{inf.ethz.ch}: 0 pracowników, 0 użytkowników, 1 wpis strony trzeciej. Dla \code{ethz.ch}: 252 pracowników, 2\,032 użytkowników, w tym 18 rekordów \nolinkurl{gitlab.inf.ethz.ch/users/sign_in}. \\
+        ProxyNova COMB (\code{limit=0}) & 29 & 148 & Wyłącznie liczniki historycznych kompilacji wycieków stron trzecich (bez pobierania haseł). \\
+        LeakIX (\code{scope=leak}) & 41 & -- & Wszystkie 41 znalezisk w \code{AS559} (29 w \code{/16}, 9 w \code{/17}, 3 w \code{/18}): \code{.DS_Store}, \code{.git/config}, Docker Registry, Swagger, GraphQL, Ollama. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{lstlisting}[caption={Zanonimizowana korelacja WhatsMyName oraz pasywna telemetria Hudson Rock / ProxyNova}, label={lst:ch5-whatsmyname}]
+# 1. Pasywna weryfikacja WhatsMyName (532 witryny x 7 uchwytow -> zweryfikowane TP):
+$ python3 run_wmn.py --sites 532 --handles 7 --out wmn_verified_tp.json
+{
+  "[Badacz_SRI_MM]": {"Bluesky": 122, "DockerHub": "2024-06-05", "HN": "Show HN PR"},
+  "[Inzynier_NetSec_MF]": {"Bluesky": 132, "Keybase": ["twitter", "github/gist/..."]}
+}
+# 2. Hudson Rock Cavalier oraz ProxyNova COMB (bez pobierania hasel):
+$ curl -s "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/\
+search-by-domain?domain=inf.ethz.ch" | jq '{total, employees, users, third_parties}'
+{ "total": 1, "employees": 0, "users": 0, "third_parties": 1 }
+$ curl -s "https://api.proxynova.com/comb?query=inf.ethz.ch&limit=0"
+{ "domain": "inf.ethz.ch", "count": 29 }
+\end{lstlisting}
+
+Porównanie domen \code{inf.ethz.ch} i \code{ethz.ch} w bazie Hudson Rock wyjaśnia strukturę ryzyka poświadczeń: dla samej strefy \code{inf.ethz.ch} figuruje tylko 1 rekord strony trzeciej (0 pracowników), ponieważ codzienne logowanie odbywa się kontem \code{<nethz>@ethz.ch} przez centralne SSO. Wśród rekordów dla domeny \code{ethz.ch} (2\,420 infekcji infostealerami) widnieje jednak \textbf{18} trafień z adresem \nolinkurl{gitlab.inf.ethz.ch/users/sign_in}, obok poczty \nolinkurl{mail.ethz.ch/owa/auth/logon.aspx} (194), bramy \nolinkurl{sslvpn.ethz.ch} (120 łącznie), federacji \nolinkurl{idbdfedin16.ethz.ch/adfs/ls} (90 łącznie), \nolinkurl{aai-logon.ethz.ch} (83 wśród użytkowników) i \nolinkurl{password.ethz.ch} (82 wśród użytkowników).
+
+Z kolei indeks \textbf{LeakIX} odnotował dla \code{inf.ethz.ch} \textbf{41} ekspozycji w sieci \code{AS559} (rysunek \ref{fig:ch5-leakix-kategorie}). Obok plików \code{.DS_Store} (13) ujawniono publiczne pliki \code{.git/config} (8), otwarte katalogi rejestrów kontenerowych (7, m.in. \nolinkurl{docker-mirror.inf.ethz.ch} ze 100 obrazami), włączoną introspekcję GraphQL (\nolinkurl{gitlab.inf.ethz.ch}, \nolinkurl{spclgitlab.inf.ethz.ch}, \nolinkurl{itc.ivia.inf.ethz.ch}, \nolinkurl{epsilon.peachhub-cntr1.inf.ethz.ch}), otwarte interfejsy Swagger UI (\nolinkurl{registry.inf.ethz.ch}, \nolinkurl{harbor.inf.ethz.ch}, \nolinkurl{appliedcrypto-chat.inf.ethz.ch}, \nolinkurl{chat.rycolab.inf.ethz.ch}) oraz nieautoryzowany punkt końcowy Ollama (\nolinkurl{mds-ollama.inf.ethz.ch}, wersja 0.20.6).
+
+\Figure[0.84]{ch5_leakix_kategorie.png}{Kategorie ekspozycji L7 w indeksie LeakIX dla domeny \code{inf.ethz.ch} (\textit{N} = 41)}{fig:ch5-leakix-kategorie}
 
 \subsection{Ocena ryzyka ataków na poświadczenia}\label{subsec:ryzyko-poswiadczen}
-% TO-DO:
-% 1. Przeprowadzić modelowanie ryzyka: wykazać nieskuteczność credential stuffingu i password sprayingu.
-% 2. Zastosować zasadę High Security Posture: egzekwowanie MFA na bramie Switch edu-ID, rate limiting, blokady kont.
-% 3. Wnioski dla Rozdziału 6: konieczność zastosowania zaawansowanego ataku AitM (Evilginx2) zamiast prostych ataków słownikowych.
+
+Zestawienie danych sieciowych, aplikacyjnych i osobowych prowadzi do trzech praktycznych wniosków na temat zagrożeń dla poświadczeń na wydziale:
+\begin{enumerate}
+    \item \textbf{Niska skuteczność masowych ataków na hasła:} Próby typu \textit{credential stuffing} (na bazie 29 wpisów \code{@inf.ethz.ch} lub 148 \code{@ethz.ch} w COMB) oraz \textit{password spraying} są skutecznie blokowane przez obowiązkowe MFA/OTP na \nolinkurl{access.ethz.ch}, Exchange Online i \nolinkurl{sslvpn.ethz.ch} oraz centralną kontrolę blokad w \nolinkurl{password.ethz.ch}.
+    \item \textbf{Przesunięcie wektora na warstwę sesji i usługi niesfederowane:} Centralizacja uwierzytelniania sprawia, że bardziej realistycznym zagrożeniem staje się kradzież aktywnych tokenów sesyjnych przez złośliwe oprogramowanie na stacji końcowej (co potwierdza 18 trafień \nolinkurl{gitlab.inf.ethz.ch/users/sign_in} w danych infostealerów) oraz ataki pośredniczące w sesji (AitM) tam, gdzie nie wymuszono kluczy FIDO2. Dodatkową powierzchnię stanowią niesfederowane usługi laboratoryjne widoczne w LeakIX (rejestry kontenerów, Swagger UI, endpoint Ollama).
+    \item \textbf{Efekt mozaikowy jako główny atut socjotechniczny:} Połączenie przewidywalnych adresów \code{imie.nazwisko@inf.ethz.ch} (92,9\%), jawnych ról w katalogu, metadanych systemów z PDF, szczegółów CI/CD oraz aktywnych skrzynek funkcyjnych daje napastnikowi znacznie lepszy materiał do wiarygodnej komunikacji socjotechnicznej (rozdział \ref{ch:socjotechnika}) niż próby ataków słownikowych na centralne bramy logowania.
+\end{enumerate}

@@ -1,0 +1,177 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,shapes.multipart
+% Model korelacji pasywnych śladów cyfrowych (efekt mozaiki), telemetrii naruszeń i postawy obronnej D-INFK.
+\begin{tikzpicture}[
+  >= {Stealth[length=2.2mm, width=1.5mm]},
+  src_card/.style = {
+    splitcard,
+    text width=3.85cm,
+    minimum height=2.55cm,
+    inner sep=4pt,
+    font=\scriptsize
+  },
+  mid_card/.style = {
+    splitcard_accent,
+    text width=7.55cm,
+    minimum height=1.90cm,
+    inner sep=4.5pt,
+    font=\scriptsize
+  },
+  breach_card/.style = {
+    splitcard,
+    text width=7.55cm,
+    minimum height=1.90cm,
+    inner sep=4.5pt,
+    font=\scriptsize
+  },
+  out_risk/.style = {
+    splitcard,
+    draw=acadRed,
+    rectangle split part fill={acadRed!6, white},
+    text width=7.55cm,
+    minimum height=2.20cm,
+    inner sep=4.5pt,
+    font=\scriptsize
+  },
+  out_def/.style = {
+    splitcard_accent,
+    text width=7.55cm,
+    minimum height=2.20cm,
+    inner sep=4.5pt,
+    font=\scriptsize
+  },
+  legendbox/.style = {
+    rectangle,
+    draw=none,
+    fill=none,
+    inner sep=2pt,
+    font=\scriptsize
+  }
+]
+
+  % =========================================================================
+  % POZIOM 1: CZTERY WEKTORY PASYWNEGO ZBIERANIA DANYCH (ROW 1)
+  % =========================================================================
+  \node[src_card] (c_dir) at (0, 0) {%
+    \textbf{1. Poczta (\S5.1)}
+    \nodepart{second}
+    Katalog \texttt{people}: 695 os.\\
+    \texttt{imie.nazwisko} (92{,}9\%)\\
+    Aliasy \texttt{nethz} (2--8 zn.)\\
+    11 skrzynek funkcyjnych\\
+    DMARC \texttt{p=none} (Rozdz.~3)%
+  };
+
+  \node[src_card, right=0.38cm of c_dir] (c_pdf) {%
+    \textbf{2. Metadane PDF (\S5.2)}
+    \nodepart{second}
+    Próba: 31 PDF (\texttt{ExifTool})\\
+    Windows 45{,}2\% $\cdot$ TeX 25{,}8\%\\
+    macOS 9{,}7\% $\cdot$ Linux 6{,}5\%\\
+    XMP e-maile, SharePoint\\
+    UUID i \texttt{GrammarlyDocId}%
+  };
+
+  \node[src_card, right=0.38cm of c_pdf] (c_soc) {%
+    \textbf{3. Media i konta (\S5.3)}
+    \nodepart{second}
+    LinkedIn: 18\,250 obs.\\
+    Bluesky: 269 $\cdot$ ORCID: 47\\
+    OpenAlex: 267 prac\\
+    WhatsMyName: 7 kont /\\
+    532 witryn (Docker, HN)%
+  };
+
+  \node[src_card, right=0.38cm of c_soc] (c_git) {%
+    \textbf{4. Kod i CI/CD (\S5.4)}
+    \nodepart{second}
+    GitLab: 94 proj. / 36 grup\\
+    GitHub: 6 org., 517 repo\\
+    812 commitów (55{,}3\% ETH)\\
+    Tagi \texttt{gpu}, \texttt{vivado}, \texttt{k8s-isg}\\
+    0 sekretów (28 repo)%
+  };
+
+  % Ikony zakotwiczone dokładnie nad środkami kart Poziomu 1
+  \node[iconnode, above=0.16cm of c_dir] (ic_dir) {\AffIcon[0.95cm]{sq_ldap}};
+  \node[iconnode, above=0.16cm of c_pdf] (ic_pdf) {\AffIcon[0.95cm]{sq_client}};
+  \node[iconnode, above=0.16cm of c_soc] (ic_soc) {\AffIcon[0.95cm]{sq_cloud}};
+  \node[iconnode, above=0.16cm of c_git] (ic_git) {\AffIcon[0.95cm]{sq_servercluster}};
+
+  % =========================================================================
+  % POZIOM 2: KORELACJA (EFEKT MOZAIKI) ORAZ TELEMETRIA WYCIEKÓW (ROW 2)
+  % =========================================================================
+  \coordinate (row1_mid) at ($(c_pdf.south)!0.5!(c_soc.south)$);
+  \coordinate (bus_y) at ($(row1_mid)+(0,-0.48cm)$);
+
+  \node[mid_card, anchor=north east] (m_cor) at ($(bus_y)+(-0.92cm,-0.52cm)$) {%
+    \textbf{\textcolor{acadBlue}{Korelacja wieloźródłowa i efekt mozaiki (OPSEC)}}
+    \nodepart{second}
+    Powiązanie ról ISG i badaczy (\texttt{\textbackslash anon\{...\}}): adresy\\
+    prywatne (31{,}5\% na GitHub), profile OS (\texttt{Win/macOS/Linux})\\
+    oraz stos CI/CD (\texttt{ArgoCD}, \texttt{GPU}, \texttt{FPGA}) bez ruchu aktywnego.%
+  };
+
+  \node[breach_card, right=1.84cm of m_cor] (m_br) {%
+    \textbf{5. Pasywna telemetria naruszeń i indeksy (\S5.5)}
+    \nodepart{second}
+    Hudson Rock: \texttt{inf.ethz.ch} = 1 (0 prac.) vs \texttt{ethz.ch} = 2\,420\\
+    (w tym 18 \texttt{gitlab.inf}) $\cdot$ ProxyNova COMB: 29 / 148\\
+    LeakIX: 41 znalezisk w \texttt{AS559} (\texttt{.DS\_Store}, \texttt{.git}, \texttt{Ollama})%
+  };
+
+  \node[iconnode, left=0.18cm of m_cor.west, anchor=east] (ic_usr) {\AffIcon[0.85cm]{sq_user}};
+  \node[iconnode, right=0.18cm of m_br.east, anchor=west] (ic_sto) {\AffIcon[0.85cm]{sq_storage}};
+
+  % Szyna korelacyjna między Poziomem 1 a Poziomem 2
+  \draw[thick, draw=acadInk] (c_dir.south) |- (bus_y);
+  \draw[thick, draw=acadInk] (c_pdf.south) -- (c_pdf.south |- bus_y);
+  \draw[thick, draw=acadInk] (c_soc.south) -- (c_soc.south |- bus_y);
+  \draw[thick, draw=acadInk] (c_git.south) |- (bus_y);
+  \draw[flow, draw=acadBlue] (bus_y) -| (m_cor.north);
+  \draw[ctrl] (m_br.west) -- node[flowlabel, above=2pt] {Kontekst} (m_cor.east);
+
+  % =========================================================================
+  % POZIOM 3: POWIERZCHNIA RYZYKA VS. DOJRZAŁOŚĆ OBRONNA (ROW 3)
+  % =========================================================================
+  \node[out_risk, below=1.25cm of m_cor] (o_risk) {%
+    \textbf{\textcolor{acadRed}{Zidentyfikowana powierzchnia ryzyka}}
+    \nodepart{second}
+    - Przewidywalny schemat e-mail + \texttt{DMARC p=none} (spoofing)\\
+    - Wyciek metadanych (\texttt{.DS\_Store}: 13, \texttt{.git/config}: 8, \texttt{Ollama}: 1)\\
+    - Przesunięcie wektora z haseł na kradzież sesji i tokenów (AitM)%
+  };
+
+  \node[out_def, right=1.84cm of o_risk] (o_def) {%
+    \textbf{\textcolor{acadBlue}{Zweryfikowane bariery obronne}}
+    \nodepart{second}
+    - Obowiązkowe MFA/OTP na \texttt{access.ethz.ch}, Exchange i VPN\\
+    - Centralny IAM (\texttt{password.ethz.ch}) blokuje \textit{password spraying}\\
+    - 0 aktywnych sekretów w 28 repozytoriach; 0 infekcji \texttt{@inf} prac.%
+  };
+
+  \node[iconnode, left=0.18cm of o_risk.west, anchor=east] (ic_rsk) {\AffIcon[0.85cm]{sq_scull}};
+  \node[iconnode, right=0.18cm of o_def.east, anchor=west] (ic_def) {\AffIcon[0.85cm]{sq_shield}};
+
+  % Strzałki Poziom 2 -> Poziom 3 (rozdzielone w poziomie, brak kolizji z etykietą)
+  \draw[alert] ([xshift=-1.2cm]m_cor.south) --
+    node[flowlabel, left=3pt, text=acadRed] {Luki OPSEC}
+    ([xshift=-1.2cm]o_risk.north);
+  \draw[ctrl] ([xshift=1.4cm]m_cor.south) -- ++(0,-0.55cm) -|
+    node[flowlabel, pos=0.25, fill=white, inner sep=2pt] {Weryfikacja barier}
+    ([xshift=-1.4cm]o_def.north);
+  \draw[flow, draw=acadBlue] (m_br.south) --
+    node[flowlabel, right=3pt, text=acadBlue] {Bariery MFA / IAM}
+    (o_def.north);
+
+  % =========================================================================
+  % LEGENDA PALETY I STRZAŁEK
+  % =========================================================================
+  \node[legendbox] at ($(o_risk.south)!0.5!(o_def.south)+(0,-0.65cm)$) {%
+    \textbf{Legenda:} \quad
+    \tikz[baseline=-0.5ex]{\draw[flow, draw=acadBlue] (0,0) -- (0.65,0);} korelacja danych i bariery obronne \quad
+    \tikz[baseline=-0.5ex]{\draw[thick, draw=acadInk] (0,0) -- (0.65,0);} zbiór wektorów OSINT \quad
+    \tikz[baseline=-0.5ex]{\draw[ctrl] (0,0) -- (0.65,0);} kontekst i weryfikacja \quad
+    \tikz[baseline=-0.5ex]{\draw[alert] (0,0) -- (0.65,0);} ryzyko i luki OPSEC%
+  };
+
+\end{tikzpicture}
