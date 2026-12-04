@@ -43,9 +43,7 @@
   \node[card] (eth_root) {%
     \textbf{Domena macierzysta \texttt{ethz.ch}}
     \nodepart{second}
-    Centralne \texttt{NS}, \texttt{MX} (EOP) oraz \texttt{DNSSEC},\\
-    polityki \texttt{SPF} / \texttt{DMARC p=none} (\texttt{AS559}),\\
-    brak osobnej delegacji \texttt{NS} dla \texttt{inf.ethz.ch}%
+    Centralne \texttt{NS}, \texttt{MX} (EOP) oraz \texttt{DNSSEC}, polityki \texttt{SPF} / \texttt{DMARC p=none} (\texttt{AS559}), brak osobnej delegacji \texttt{NS} dla \texttt{inf.ethz.ch}%
   };
 
   \node[card, right=0.50cm of eth_root] (eth_idp) {%
@@ -70,7 +68,7 @@
   \node[splitcard_accent, text width=12.4cm, align=center, inner sep=4pt, below=1.65cm of eth_idp] (dinfk_core) {%
     \textbf{\textcolor{acadBlue}{Podstrefa wydziałowa \texttt{*.inf.ethz.ch} \quad (Zakres bezpośredni / D-INFK In-Scope)}}
     \nodepart{second}
-    Unia pasywna: \textbf{1\,931} unikalnych FQDN (\texttt{subfinder}: 1\,866 $\cdot$ \texttt{crt.sh}: 1\,070 $\cdot$ CertSpotter: 690), budynek CAB%
+    Łącznie: \textbf{1\,931} unikalnych FQDN (\texttt{subfinder}: 1\,866 $\cdot$ \texttt{crt.sh}: 1\,070 $\cdot$ CertSpotter: 690), budynek CAB%
   };
 
   \draw[flow, draw=acadBlue] (eth_root.south) -- ++(0,-0.80cm) -|

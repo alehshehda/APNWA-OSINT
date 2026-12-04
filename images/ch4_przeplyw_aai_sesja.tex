@@ -25,7 +25,7 @@
   % =========================================================================
   % CZĘŚĆ A: RZECZYWISTY PRZEPŁYW SAML 2.0 (SWITCHaai / Switch edu-ID)
   % =========================================================================
-  \node[secbanner] (ban_a) at (6.8, 0) {\quad A. ZWERYFIKOWANY PRZEPŁYW FEDERACYJNY SAML 2.0 (SWITCHAAI / SWITCH EDU-ID)};
+  \node[secbanner] (ban_a) at (6.8, 0) {\quad A. PRZEPŁYW LOGOWANIA SAML 2.0 (SWITCHAAI / SWITCH EDU-ID)};
 
   \node[iconnode] (a_u_ic) at (0, -0.82) {\AffIcon[0.95cm]{sq_client}};
   \node[iconlabel, below=0.08cm of a_u_ic] (a_u_lbl) {%
@@ -81,7 +81,7 @@
   % =========================================================================
   % CZĘŚĆ B: GRANICA ZAUFANIA I POWIERZCHNIA RYZYKA NA WARSTWIE SESJI (AitM)
   % =========================================================================
-  \node[secbanner, draw=acadRed, fill=acadRed!6, text=acadRed] (ban_b) at (6.8, -6.30) {\quad B. MODEL ZAGROŻEŃ WARSTWY SESJI: TERMINACJA TLS POZA DOMENĄ \texttt{*.ethz.ch} (AitM)};
+  \node[secbanner, draw=acadRed, fill=acadRed!6, text=acadRed] (ban_b) at (6.8, -6.30) {\quad B. MODEL ZAGROŻEŃ WARSTWY SESJI: PRZECHWYCENIE RUCHU TLS POZA DOMENĄ \texttt{*.ethz.ch} (AitM)};
 
   \node[iconnode] (b_u_ic) at (0, -7.12) {\AffIcon[0.95cm]{sq_client}};
   \node[iconlabel, below=0.08cm of b_u_ic] (b_u_lbl) {%
@@ -131,8 +131,7 @@
     (0, -11.02);
 
   \node[block, draw=acadRed, thick, fill=acadRed!6, text=acadRed, text width=6.1cm, align=center, font=\scriptsize] (risk_box) at (10.2, -11.75) {%
-    \textbf{Granica ryzyka:} ciasteczka (\texttt{Set-Cookie})\\
-    widoczne w proxy; mitygacja: FIDO2 / Passkeys%
+    \textbf{Granica ryzyka:} ciasteczka (\texttt{Set-Cookie}) widoczne w proxy; ochrona: FIDO2 / Passkeys%
   };
 
   % =========================================================================

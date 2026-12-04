@@ -1,59 +1,59 @@
-\chapter{Pasywna enumeracja zasobów webowych i analiza aplikacji}\label{ch:domeny-web}\label{ch:domeny}
+\chapter{Enumeracja zasobów webowych i analiza aplikacji}\label{ch:domeny-web}\label{ch:domeny}
 
-Rozpoznanie warstwy sieciowej i transportowej (L3/L4) w rozdziale \ref{ch:infrastruktura} pokazało ścisłą filtrację perymetru uczelni oraz brak bezpośredniej ekspozycji wrażliwych usług administracyjnych. Z tego względu pasywna analiza przenosi się na warstwę aplikacji (L7). W tym rozdziale zmapowano przestrzeń nazw \code{*.inf.ethz.ch} oraz powiązane domeny wydziałowe, sprawdzono nagłówki HTTP i stos technologiczny publicznych serwisów WWW, zweryfikowano punkty końcowe federacji SAML 2.0, prześledzono historię witryny w Wayback Machine oraz zestawiono dane z publicznej dokumentacji operacyjnej grupy wsparcia ISG D-INFK.
+Rozpoznanie sieci (rozdział \ref{ch:infrastruktura}) pokazało ścisłe filtrowanie ruchu na brzegu sieci uczelni i brak bezpośredniego dostępu do wrażliwych usług administracyjnych. Z tego względu analiza przenosi się na warstwę aplikacji (L7). W tym rozdziale zmapowano przestrzeń nazw \mbox{\code{*.inf.ethz.ch}} oraz powiązane domeny wydziałowe, sprawdzono nagłówki HTTP i stos technologiczny publicznych serwisów WWW. Zweryfikowano także punkty logowania SAML 2.0, sprawdzono historię witryny w Wayback Machine oraz zebrano dane z publicznej dokumentacji operacyjnej grupy wsparcia ISG D-INFK.
 
 \section{Architektura strefy domenowej i subdomenowej D-INFK}\label{sec:struktura-domenowa}
 
 \subsection{Hierarchia przestrzeni nazw i domen powiązanych}\label{subsec:hierarchia-domen}
 
-Przestrzeń nazw Wydziału Informatyki ETH Zürich nie stanowi wydzielonej strefy DNS z własną delegacją \code{NS}. Jak wykazano w rozdziale \ref{ch:infrastruktura}, rekordy wydziału utrzymywane są bezpośrednio w nadrzędnej strefie \code{ethz.ch} \cite{eth_dinfk}. Pasywne sprawdzenie rekordów \code{A}, \code{AAAA} i \code{CNAME} dla 74 nazw FQDN pokazuje podział infrastruktury na trzy warstwy funkcjonalne powiązane z usługami ogólnouczelnianymi (rysunek \ref{fig:architektura-domen}):
+Przestrzeń nazw Wydziału Informatyki ETH Zürich nie stanowi osobnej strefy DNS z własną delegacją \code{NS}. Jak pokazano w rozdziale \ref{ch:infrastruktura}, rekordy wydziału utrzymywane są bezpośrednio w nadrzędnej strefie \mbox{\code{ethz.ch}} \cite{eth_dinfk}. Sprawdzenie rekordów \code{A}, \code{AAAA} i \code{CNAME} dla 74 nazw FQDN dzieli infrastrukturę na trzy warstwy powiązane z usługami całej uczelni (rysunek \ref{fig:architektura-domen}):
 
 \begin{enumerate}
-    \item \textbf{Warstwa centralna wydziału i infrastruktury ISG (\code{*.inf.ethz.ch}):} Obejmuje główny portal \code{inf.ethz.ch} (\code{www.inf.ethz.ch} $\rightarrow$ \code{cms-publish.ethz.ch}) oraz usługi utrzymywane przez grupę \textit{IT Service Group} (ISG D-INFK) \cite{isg_dinfk_wiki}: system zgłoszeń i rezerwacji sal, wydziałowy GitLab \cite{gitlab_dinfk}, kopie zapasowe, bastiony SSH/SFTP oraz hosting \code{people.inf.ethz.ch}. Serwery plików \code{home.inf.ethz.ch}, \code{projects.inf.ethz.ch} i \code{scratch.inf.ethz.ch} nie rozwiązują się w publicznym DNS i są osiągalne wyłącznie z sieci wewnętrznej ETH lub przez VPN \cite{ch4_isg_storage_ssh}.
-    \item \textbf{Warstwa instytutów i laboratoriów badawczych:} Większość katedr utrzymuje własne subdomeny pod \code{*.inf.ethz.ch}, natomiast część jednostek działa pod odrębnymi nazwami w strefie \code{ethz.ch}: \code{systems.ethz.ch}, \code{infsec.ethz.ch}, \code{zisc.ethz.ch} \cite{eth_zisc} (rekord \code{CNAME} na \code{idvm-infk-capkun05.inf.ethz.ch}) oraz \code{syssec.ethz.ch}.
-    \item \textbf{Warstwa dydaktyczna, klastrowa i studencka:} Składają się na nią studenckie węzły GPU oraz JupyterHub (\code{student-cluster*.inf.ethz.ch}), klaster grupy Data Analytics (\code{*.cluster.cake.da.inf.ethz.ch}) i portal stowarzyszenia studentów informatyki VIS (\code{vis.ethz.ch}) \cite{vis_ethz}, działający formalnie pod VSETH (\code{vseth.ethz.ch}), ale z biurami w budynku CAB.
+    \item \textbf{Warstwa centralna wydziału i infrastruktury ISG (\mbox{\code{*.inf.ethz.ch}}):} Obejmuje główny portal \mbox{\code{inf.ethz.ch}} (\mbox{\code{www.inf.ethz.ch}} $\rightarrow$ \mbox{\code{cms-publish.ethz.ch}}) oraz usługi utrzymywane przez grupę \textit{IT Service Group} (ISG D-INFK) \cite{isg_dinfk_wiki}: system zgłoszeń i rezerwacji sal, wydziałowy GitLab \cite{gitlab_dinfk}, kopie zapasowe, bastiony SSH/SFTP oraz hosting \mbox{\code{people.inf.ethz.ch}}. Serwery plików \mbox{\code{home.inf.ethz.ch}}, \mbox{\code{projects.inf.ethz.ch}} i \mbox{\code{scratch.inf.ethz.ch}} nie mają wpisów w publicznym DNS i działają wyłącznie z sieci wewnętrznej ETH lub przez VPN \cite{ch4_isg_storage_ssh}.
+    \item \textbf{Warstwa instytutów i laboratoriów badawczych:} Większość katedr utrzymuje własne subdomeny pod \mbox{\code{*.inf.ethz.ch}}, natomiast część jednostek działa pod osobnymi nazwami w strefie \mbox{\code{ethz.ch}}: \mbox{\code{systems.ethz.ch}}, \mbox{\code{infsec.ethz.ch}}, \mbox{\code{zisc.ethz.ch}} \cite{eth_zisc} (rekord \code{CNAME} na \mbox{\code{idvm-infk-capkun05.inf.ethz.ch}}) oraz \mbox{\code{syssec.ethz.ch}}.
+    \item \textbf{Warstwa dydaktyczna, klastrowa i studencka:} Składają się na nią studenckie węzły GPU oraz JupyterHub (\mbox{\code{student-cluster*.inf.ethz.ch}}), klaster grupy Data Analytics (\mbox{\code{*.cluster.cake.da.inf.ethz.ch}}) i portal stowarzyszenia studentów informatyki VIS (\mbox{\code{vis.ethz.ch}}) \cite{vis_ethz}, działający formalnie pod VSETH (\mbox{\code{vseth.ethz.ch}}), ale z biurami w budynku CAB.
 \end{enumerate}
 
-Na styku tych warstw pracują systemy centralne ETH Zürich: brama federacji tożsamości \code{aai-logon.ethz.ch} (SSO przez \code{access.ethz.ch}) i \code{eduid.ch} (\code{login.eduid.ch}) \cite{switch_eduid,ch4_switch_metadata}, zarządzanie kontami \code{password.ethz.ch} \cite{eth_password_iam}, koncentrator \code{sslvpn.ethz.ch}, platformy \code{expert.ethz.ch} i \code{moodle-app2.let.ethz.ch}, klaster \code{euler.ethz.ch} oraz SharePoint \code{inf.sp.ethz.ch}.
+Na styku tych warstw pracują systemy centralne ETH Zürich: brama federacji tożsamości \mbox{\code{aai-logon.ethz.ch}} (SSO przez \mbox{\code{access.ethz.ch}}) i \mbox{\code{eduid.ch}} (\mbox{\code{login.eduid.ch}}) \cite{switch_eduid,ch4_switch_metadata}, zarządzanie kontami \mbox{\code{password.ethz.ch}} \cite{eth_password_iam}, koncentrator \mbox{\code{sslvpn.ethz.ch}}, platformy \mbox{\code{expert.ethz.ch}} i \mbox{\code{moodle-app2.let.ethz.ch}}, klaster \mbox{\code{euler.ethz.ch}} oraz SharePoint \mbox{\code{inf.sp.ethz.ch}}.
 
 \TikzFigure[0.82]{ch4_architektura_domen.tex}{Trójwarstwowa architektura przestrzeni nazw DNS związanej z wydziałem D-INFK}{fig:architektura-domen}
 
-\subsection{Enumeracja i taksonomia subdomen}\label{subsec:wyniki-enumeracji}
+\subsection{Enumeracja i podział subdomen}\label{subsec:wyniki-enumeracji}
 
-Enumerację strefy \code{*.inf.ethz.ch} przeprowadzono pasywnie, bez zapytań do serwerów nazw ETH. Połączono wyniki z narzędzia \code{subfinder} (v2.17.0) \cite{ch4_subfinder}, logów \textit{Certificate Transparency} (CT) w serwisach \code{crt.sh} \cite{crt_sh} i \textbf{CertSpotter} \cite{ch4_certspotter} oraz bazy pasywnego DNS HackerTarget. Zestawienie źródeł przedstawia tabela \ref{tab:zrodla-enumeracji} oraz rysunek \ref{fig:ct-zrodla-ca}.
+Enumerację strefy \mbox{\code{*.inf.ethz.ch}} przeprowadzono bez wysyłania zapytań do serwerów nazw ETH. Połączono wyniki z narzędzia \code{subfinder} (v2.17.0) \cite{ch4_subfinder}, logów \textit{Certificate Transparency} (CT) w serwisach \mbox{\code{crt.sh}} \cite{crt_sh} i \textbf{CertSpotter} \cite{ch4_certspotter} oraz bazy DNS HackerTarget. Zestawienie źródeł pokazuje tabela \ref{tab:zrodla-enumeracji} oraz rysunek \ref{fig:ct-zrodla-ca}.
 
 \begin{table}[H]
     \centering
-    \caption{Zasięg pasywnych źródeł enumeracji subdomen dla strefy *.inf.ethz.ch}\label{tab:zrodla-enumeracji}
+    \caption{Zasięg źródeł enumeracji subdomen dla strefy \mbox{\code{*.inf.ethz.ch}}}\label{tab:zrodla-enumeracji}
     \tablefont
     \begin{tabularx}{\linewidth}{L{0.29\linewidth} R{0.10\linewidth} R{0.10\linewidth} Y}
         \toprule
         \hcell{Źródło / Narzędzie} & \hcell{Rekordy} & \hcell{FQDN} & \hcell{Zakres czasowy i obserwacje} \\
         \midrule
         \code{subfinder} v2.17.0 & -- & 1\,866 & Najszersze pokrycie; wnosi 620 unikalnych FQDN. \\
-        \code{crt.sh} & 6\,997 & 1\,070 & 2006-06-22 -- 2026-10-12; 6 wildcardów, 21 e-maili SAN. \\
-        \code{crt.sh} (\code{q=inf.ethz.ch}) & 4\,105 & 796 & Wycinek do 2021-11-19 (795 poddomen + apex). \\
-        \code{crt.sh} (\code{exclude=expired}) & 385 & 361 & Wyłącznie aktywne certyfikaty (2026); 2 wildcardy (\code{*.shrdb*}). \\
+        \mbox{\code{crt.sh}} & 6\,997 & 1\,070 & 2006-06-22 -- 2026-10-12; 6 wildcardów, 21 e-maili SAN. \\
+        \mbox{\code{crt.sh}} (\mbox{\code{q=inf.ethz.ch}}) & 4\,105 & 796 & Wycinek do 2021-11-19 (795 poddomen + apex). \\
+        \mbox{\code{crt.sh}} (\code{exclude=expired}) & 385 & 361 & Wyłącznie aktywne certyfikaty (2026); 2 wildcardy (\mbox{\code{*.shrdb*}}). \\
         CertSpotter API v1 & 860 & 690 & Wydania z 2026 r.; 5 wildcardów, 64 unikalne FQDN. \\
-        HackerTarget & -- & 51 & Rekordy \code{A}/\code{NS} dla strefy \code{*.inf.ethz.ch}. \\
+        HackerTarget & -- & 51 & Rekordy \code{A}/\code{NS} dla strefy \mbox{\code{*.inf.ethz.ch}}. \\
         \midrule
-        \textbf{Unia wieloźródłowa (dedupl.)} & -- & \textbf{1\,931} & Łączny zbiór nazw \code{inf.ethz.ch} po usunięciu \code{*.}. \\
+        \textbf{Suma bez duplikatów} & -- & \textbf{1\,931} & Łączny zbiór nazw \mbox{\code{inf.ethz.ch}} po usunięciu \code{*.}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\Figure[0.90]{ch4_ct_zrodla_ca.png}{Zasięg pasywnych źródeł enumeracji subdomen (a) oraz udział wystawców certyfikatów X.509 w logach Certificate Transparency (b)}{fig:ct-zrodla-ca}
+\Figure[0.90]{ch4_ct_zrodla_ca.png}{Zasięg źródeł enumeracji subdomen (a) oraz udział wystawców certyfikatów X.509 w logach Certificate Transparency (b)}{fig:ct-zrodla-ca}
 
-Dla powiązanych domen wydziałowych pod \code{*.ethz.ch} te same źródła wykazały dodatkowo 351 subdomen dla \code{vis.ethz.ch}, 36 dla \code{systems.ethz.ch} (825 certyfikatów CT), 10 dla \code{syssec.ethz.ch} (355 certyfikatów), 6 dla \code{infsec.ethz.ch} (177 certyfikatów) oraz 3 dla \code{zisc.ethz.ch} (59 certyfikatów). Z zebranych wpisów CT i DNS wynikają trzy konkretne obserwacje:
+Dla powiązanych domen wydziałowych pod \mbox{\code{*.ethz.ch}} te same źródła wykazały dodatkowo 351 subdomen dla \mbox{\code{vis.ethz.ch}}, 36 dla \mbox{\code{systems.ethz.ch}} (825 certyfikatów CT), 10 dla \mbox{\code{syssec.ethz.ch}} (355 certyfikatów), 6 dla \mbox{\code{infsec.ethz.ch}} (177 certyfikatów) oraz 3 dla \mbox{\code{zisc.ethz.ch}} (59 certyfikatów). Z zebranych wpisów CT i DNS wynikają trzy obserwacje:
 \begin{itemize}
-    \item \textbf{Automatyzacja certyfikatów ACME:} W puli celowanej \code{crt.sh} dominuje \textit{Let's Encrypt} (89,8\%) przed \textit{QuoVadis} / SWITCH PKI (9,4\%) i mniejszymi urzędami (0,8\%). W wydaniach rejestrowanych przez CertSpotter udział \textit{Let's Encrypt} sięga 99,3\%, co wynika z masowej automatyzacji odnowień co 90 dni.
-    \item \textbf{Certyfikaty wildcard i nazwy wewnętrzne w SAN:} W logach CT figuruje 9 wzorców wildcard (\code{*.pages}, \code{*.flexo}, \code{*.idvm-infk-isg68}, \code{*.stud10-spare}, \code{*.shrdb}, \code{*.shrdb-test}, \code{*.harbor-registry}, \code{*.netsec-ovirt}, \code{*.ribhu.inf.ethz.ch}) oraz nazwy usług wewnętrznych i deweloperskich (\code{argocd/dex/grafana.k8s-isg-dev}, \code{keycloak-admin}, \code{mds-ollama}, \code{pma.mysql.inf.ethz.ch}).
-    \item \textbf{Wpisy S/MIME i aktualność nazw w DNS:} W wycinku \code{crt.sh} pojawiło się 21 adresów e-mail w polu SAN, w tym 5 skrzynek funkcyjnych (\nolinkurl{support@inf.ethz.ch}, \nolinkurl{webmaster-dbis@inf.ethz.ch}, \nolinkurl{sslcert@systems.inf.ethz.ch}, \nolinkurl{sans@lists.inf.ethz.ch}, \nolinkurl{ivcadmin@inf.ethz.ch}. Spośród 74 nazw sprawdzonych w publicznym DNS 62 rozwiązały się poprawnie (\code{NOERROR}), a 12 zwróciło \code{NXDOMAIN} - 8 starszych nazw obecnych jeszcze w logach CT (\code{gitlab-pages-01}, \code{www.cxci}, \code{www.cxhub}, \code{grader.dtf.netsec}, \code{netsec-awx}, \code{netsec-monit}, \code{twiki.acl}, \code{idvm-infk-isg22}) oraz 4 usługi niedostępne publicznie (\code{home}, \code{password}, \code{vpn}, \code{www.spcl.inf.ethz.ch}).
+    \item \textbf{Automatyzacja certyfikatów ACME:} W puli celowanej \mbox{\code{crt.sh}} dominuje \textit{Let's Encrypt} (89,8\%) przed \textit{QuoVadis} / SWITCH PKI (9,4\%) i mniejszymi urzędami (0,8\%). W wydaniach z CertSpotter udział \textit{Let's Encrypt} sięga 99,3\%, co wynika z automatycznego odnawiania co 90 dni.
+    \item \textbf{Certyfikaty wildcard i nazwy wewnętrzne w SAN:} W logach CT figuruje 9 wzorców wildcard (\mbox{\code{*.pages}}, \mbox{\code{*.flexo}}, \mbox{\code{*.idvm-infk-isg68}}, \mbox{\code{*.stud10-spare}}, \mbox{\code{*.shrdb}}, \mbox{\code{*.shrdb-test}}, \mbox{\code{*.harbor-registry}}, \mbox{\code{*.netsec-ovirt}}, \mbox{\code{*.ribhu.inf.ethz.ch}}) oraz nazwy usług wewnętrznych i deweloperskich (\mbox{\code{argocd.k8s-isg-dev}}, \mbox{\code{dex.k8s-isg-dev}}, \mbox{\code{grafana.k8s-isg-dev}}, \mbox{\code{keycloak-admin}}, \mbox{\code{mds-ollama}}, \mbox{\code{pma.mysql.inf.ethz.ch}}).
+    \item \textbf{Wpisy S/MIME i aktualność nazw w DNS:} W wycinku \mbox{\code{crt.sh}} pojawiło się 21 adresów e-mail w polu SAN, w tym pięć skrzynek funkcyjnych: \mbox{\code{support@inf.ethz.ch}} (ISG), \mbox{\code{webmaster-dbis@inf.ethz.ch}} (DBIS), \mbox{\code{sslcert@systems.inf.ethz.ch}} (Systems), \mbox{\code{sans@lists.inf.ethz.ch}} (listy) oraz \mbox{\code{ivcadmin@inf.ethz.ch}} (IVC). Spośród 74 nazw sprawdzonych w publicznym DNS 62 działały poprawnie (\code{NOERROR}), a 12 zwróciło \code{NXDOMAIN}. Było to 8 starszych nazw obecnych jeszcze w logach CT (\mbox{\code{gitlab-pages-01}}, \mbox{\code{www.cxci}}, \mbox{\code{www.cxhub}}, \mbox{\code{grader.dtf.netsec}}, \mbox{\code{netsec-awx}}, \mbox{\code{netsec-monit}}, \mbox{\code{twiki.acl}}, \mbox{\code{idvm-infk-isg22}}) oraz 4 usługi niedostępne z internetu (\code{home}, \code{password}, \code{vpn}, \mbox{\code{www.spcl.inf.ethz.ch}}).
 \end{itemize}
 
-Użyte polecenia wraz z próbką odpowiedzi JSON z \code{crt.sh} pokazano na listingu \ref{lst:crtsh-subfinder}, a podział aktywnych subdomen według ich funkcji przedstawia tabela \ref{tab:taksonomia-subdomen}.
+Użyte polecenia wraz z próbką odpowiedzi JSON z \mbox{\code{crt.sh}} pokazano na listingu \ref{lst:crtsh-subfinder}, a podział aktywnych subdomen według ich funkcji przedstawia tabela \ref{tab:taksonomia-subdomen}.
 
-\begin{lstlisting}[caption={Pasywna enumeracja subdomen (subfinder, crt.sh) wraz z próbką rekordu JSON}, label={lst:crtsh-subfinder}]
+\begin{lstlisting}[caption={Enumeracja subdomen (subfinder, crt.sh) wraz z próbką rekordu JSON}, label={lst:crtsh-subfinder}]
 $ subfinder -d inf.ethz.ch -silent -o subfinder_inf.txt && wc -l subfinder_inf.txt
 1866 subfinder_inf.txt
 $ curl -s "https://crt.sh/?q=%25.inf.ethz.ch&exclude=expired&output=json" > crtsh_active.json
@@ -72,25 +72,25 @@ $ curl -s "https://crt.sh/?q=%25.inf.ethz.ch&exclude=expired&output=json" > crts
 
 \begin{table}[H]
     \centering
-    \caption{Taksonomia funkcjonalna aktywnych subdomen wydziału D-INFK}\label{tab:taksonomia-subdomen}
+    \caption{Podział funkcjonalny aktywnych subdomen wydziału D-INFK}\label{tab:taksonomia-subdomen}
     \tablefont
     \renewcommand{\arraystretch}{1.08}
     \begin{tabularx}{\linewidth}{L{0.20\linewidth} L{0.39\linewidth} Y}
         \toprule
-        \hcell{Kategoria} & \hcell{Zweryfikowane aktywne nazwy FQDN} & \hcell{Rola operacyjna i uwagi DNS} \\
+        \hcell{Kategoria} & \hcell{Aktywne nazwy FQDN} & \hcell{Rola operacyjna i uwagi DNS} \\
         \midrule
         1. Portal główny i ISG &
-        \nolinkurl{inf.ethz.ch}, \nolinkurl{isg.inf}, \nolinkurl{support.inf}, \nolinkurl{bookings.inf}, \nolinkurl{os-kiosk.inf}, \nolinkurl{maximus.inf}, \nolinkurl{optimus.ethz.ch}, \nolinkurl{jumphost1/2.inf}, \nolinkurl{web-login.inf}, \nolinkurl{backupbox.inf}, \nolinkurl{mailhub.inf} &
-        Witryna AEM, Foswiki, Znuny, MRBS, \textit{OS-Kiosk}, bastiony SSH/SFTP i kopie; \nolinkurl{home.inf} i \nolinkurl{projects.inf} tylko wewnątrz ETH. \\
+        \mbox{\code{inf.ethz.ch}}, \mbox{\code{isg.inf}}, \mbox{\code{support.inf}}, \mbox{\code{bookings.inf}}, \mbox{\code{os-kiosk.inf}}, \mbox{\code{maximus.inf}}, \mbox{\code{optimus.ethz.ch}}, \mbox{\code{jumphost1.inf}}, \mbox{\code{jumphost2.inf}}, \mbox{\code{web-login.inf}}, \mbox{\code{backupbox.inf}}, \mbox{\code{mailhub.inf}} &
+        Witryna AEM, Foswiki, Znuny, MRBS, \textit{OS-Kiosk}, bastiony SSH/SFTP i kopie; \mbox{\code{home.inf}} i \mbox{\code{projects.inf}} tylko wewnątrz ETH. \\
         2. Dydaktyka i DevOps &
-        \nolinkurl{gitlab.inf}, \nolinkurl{gitlab-isg.inf}, \nolinkurl{*.pages.inf}, \nolinkurl{svn.inf}, \nolinkurl{course.netsec.inf}, \nolinkurl{cxhub.inf}, \nolinkurl{cxweb-ci.inf}, \nolinkurl{librechat.inf} &
-        GitLab CE (94 publiczne projekty), SVN, Code Expert CI; starsze \nolinkurl{gitlab-pages-01} i \nolinkurl{grader.dtf.netsec} zwracają \code{NXDOMAIN}. \\
+        \mbox{\code{gitlab.inf}}, \mbox{\code{gitlab-isg.inf}}, \mbox{\code{*.pages.inf}}, \mbox{\code{svn.inf}}, \mbox{\code{course.netsec.inf}}, \mbox{\code{cxhub.inf}}, \mbox{\code{cxweb-ci.inf}}, \mbox{\code{librechat.inf}} &
+        GitLab CE (94 publiczne projekty), SVN, Code Expert CI; starsze \mbox{\code{gitlab-pages-01}} i \mbox{\code{grader.dtf.netsec}} zwracają \code{NXDOMAIN}. \\
         3. Instytuty i laboratoria &
-        \nolinkurl{spcl.inf}, \nolinkurl{wiki.spcl.inf}, \nolinkurl{git.spcl.inf}, \nolinkurl{sri.inf}, \nolinkurl{files.sri.inf}, \nolinkurl{netsec.inf}, \nolinkurl{las.inf}, \nolinkurl{da.inf}, \nolinkurl{igl.inf}, \nolinkurl{cgl.inf}, \nolinkurl{bmi/mds.inf}, \nolinkurl{gtc.inf}, \nolinkurl{systems/zisc/syssec/infsec.ethz.ch} &
-        Autonomiczne witryny grup badawczych oraz domeny \code{*.ethz.ch}: od centralnego AEM po samodzielne serwery katedr. \\
+        \mbox{\code{spcl.inf}}, \mbox{\code{wiki.spcl.inf}}, \mbox{\code{git.spcl.inf}}, \mbox{\code{sri.inf}}, \mbox{\code{files.sri.inf}}, \mbox{\code{netsec.inf}}, \mbox{\code{las.inf}}, \mbox{\code{da.inf}}, \mbox{\code{igl.inf}}, \mbox{\code{cgl.inf}}, \mbox{\code{bmi.inf}}, \mbox{\code{mds.inf}}, \mbox{\code{gtc.inf}}, \mbox{\code{systems.ethz.ch}}, \mbox{\code{zisc.ethz.ch}}, \mbox{\code{syssec.ethz.ch}}, \mbox{\code{infsec.ethz.ch}} &
+        Osobne witryny grup badawczych oraz domeny \mbox{\code{*.ethz.ch}}: od centralnego AEM po samodzielne serwery katedr. \\
         4. Klastry i VIS &
-        \nolinkurl{student-cluster.inf}, \nolinkurl{student-cluster1/2}, \nolinkurl{student-jupyter.inf}, \nolinkurl{student-files.inf}, \nolinkurl{*.cluster.cake.da.inf}, \nolinkurl{vis.ethz.ch} &
-        Węzły GPU dla studentów (odrębne od \nolinkurl{euler.ethz.ch}), JupyterHub, klastry K8s/ClearML grupy DA oraz portal VIS w CAB. \\
+        \mbox{\code{student-cluster.inf}}, \mbox{\code{student-cluster1.inf}}, \mbox{\code{student-cluster2.inf}}, \mbox{\code{student-jupyter.inf}}, \mbox{\code{student-files.inf}}, \mbox{\code{*.cluster.cake.da.inf}}, \mbox{\code{vis.ethz.ch}} &
+        Węzły GPU dla studentów (odrębne od \mbox{\code{euler.ethz.ch}}), JupyterHub, klastry K8s/ClearML grupy DA oraz portal VIS w CAB. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -99,12 +99,12 @@ $ curl -s "https://crt.sh/?q=%25.inf.ethz.ch&exclude=expired&output=json" > crts
 
 \subsection{Serwery WWW, systemy CMS i nagłówki HTTP}\label{subsec:technologie-cms}
 
-Pobranie nagłówków HTTP i przekierowań ze stron głównych 25 publicznych serwisów D-INFK oraz punktów styku ETH (\code{curl -sIL}) wykazało duży rozrzut jakości konfiguracji między centralnymi platformami uczelni a serwerami utrzymywanymi przez poszczególne laboratoria (rysunek \ref{fig:naglowki-l7-macierz}, listing \ref{lst:http-headers}, tabela \ref{tab:audyt-naglowkow-http}):
+Pobranie nagłówków HTTP i przekierowań ze stron głównych 25 publicznych serwisów D-INFK oraz punktów styku ETH (\code{curl -sIL}) pokazało wyraźne różnice w konfiguracji między centralnymi platformami uczelni a serwerami poszczególnych laboratoriów (rysunek \ref{fig:naglowki-l7-macierz}, listing \ref{lst:http-headers}, tabela \ref{tab:audyt-naglowkow-http}):
 
 \begin{itemize}
-    \item \textbf{Centralna platforma uczelniana (Varnish + AEM):} Główny portal \code{inf.ethz.ch} (\code{www.inf.ethz.ch} $\rightarrow$ \code{301} bez \code{www}), a także \code{gtc.inf.ethz.ch}, \code{systems.ethz.ch} oraz \code{infsec.ethz.ch} pracują za klastrem \textbf{Varnish} (\code{x-powered-by: ETH Informatikdiensten}, serwery źródłowe \code{wcp-pub-csh21/csh11.ethz.ch}) i systemem \textbf{Adobe Experience Manager (AEM)} (\code{/etc.clientlibs/ethz/design/...}). Wszystkie te adresy wymuszają \code{HSTS} (\code{63072000}), \code{CSP: frame-ancestors 'self'}, \code{XFO: sameorigin} oraz \code{XCTO: nosniff}. Z kolei adres \code{www.pw.inf.ethz.ch} przekierowuje na \code{www.pw.ethz.ch}.
-    \item \textbf{Usługi operacyjne grupy ISG:} Baza wiedzy \code{isg.inf.ethz.ch} działa na \textbf{nginx/1.30.6} z silnikiem \textbf{Foswiki} (\code{x-foswiki-monitor-rendertime}, \code{ETHSkin}, ścieżki \code{/Main/} i \code{/bin/view/Main/}) i ustawia ciasteczko \code{SFOSWIKISID} z flagami \code{Secure}, \code{HttpOnly} i \code{SameSite=Lax}, ale nie wysyła żadnych nagłówków ochronnych HTTP. System zgłoszeń \code{support.inf.ethz.ch} (\code{301} $\rightarrow$ \code{/otrs/customer.pl}) działa na \code{Apache/2.4.62 (Red Hat Enterprise Linux)} z \textbf{Znuny 6.5.19} \cite{ch4_znuny} (obecne \code{CSP}, \code{XFO}, \code{XCTO} i \code{RP}, brak \code{HSTS} oraz brak flagi \code{Secure} na \code{OTRSBrowserHasCookie}). Rezerwacje sal \code{bookings.inf.ethz.ch} (\code{301} $\rightarrow$ \code{booking.inf.ethz.ch}) działają na \textbf{MRBS} \cite{ch4_mrbs} z jawnym odczytem kalendarzy bez logowania. Komplet nagłówków zabezpieczających ma portal \code{os-kiosk.inf.ethz.ch} (\code{308} $\rightarrow$ \code{kiosk.inf.ethz.ch/inventory/host/}) na \code{nginx}, podczas gdy \code{backupbox.inf.ethz.ch} (\code{Apache/2.4.37}, \code{PHP/8.5.13}) zwraca ciasteczko \code{PHPSESSID} bez flag \code{Secure} i \code{HttpOnly}.
-    \item \textbf{Platformy kodu, dydaktyki i witryny badawcze:} Wydziałowy \code{gitlab.inf.ethz.ch} (\textbf{GitLab CE} za \code{nginx}, 94 publiczne projekty, uwierzytelnianie \code{NETHZ} LDAP, \textit{passkeys} i OAuth Google/GitHub) \cite{gitlab_dinfk} zwraca pusty nagłówek \code{Content-Security-Policy: ""}, natomiast \code{student-jupyter.inf.ethz.ch} ujawnia wersje \code{TornadoServer/6.5.8} oraz \code{x-jupyterhub-version: 6.0.0}. Serwer stron osobistych \code{people.inf.ethz.ch} (Apache 2.4 + PHP 8.3, limit 2 GB na \code{public_html}) nie izoluje odczytu między użytkownikami PHP \cite{ch4_isg_storage_ssh}. Trzy serwisy badawcze (\code{netsec.inf.ethz.ch}, \code{las.inf.ethz.ch} oparte na WordPressie oraz \code{cgl.inf.ethz.ch}) działają na \textbf{\code{PHP/7.4.33}} (EOL). Ponadto \code{bmi/mds.inf.ethz.ch} ujawniają nagłówki diagnostyczne \textbf{TYPO3 CMS} (\code{x-typo3-debug-cache}), \code{spcl.inf.ethz.ch} podaje w banerze \code{Apache/2.4.71 (Debian)} bez nagłówków ochronnych (\code{wiki.spcl} używa DokuWiki, a \code{git.spcl.inf.ethz.ch} zgłasza błąd certyfikatu TLS przez wystawienie wyłącznie dla \code{CN=spclgitlab.ethz.ch}), natomiast \code{zisc.ethz.ch} (WordPress 7.1.5) wydaje nieutwardzone \code{PHPSESSID} przy braku nagłówków ochronnych. Generatory statyczne stosują \code{sri.inf.ethz.ch} (GitHub Pages, \textbf{Jekyll v3.10.0}), \code{syssec.ethz.ch} (\code{nginx/1.30.8} + \textbf{Hugo 0.144.2}) \cite{ch4_hugo} oraz portal \code{vis.ethz.ch} oparty na \textbf{\code{envoy}} i \textbf{Astro v7.3.5} \cite{ch4_astro} (w obu serwisach również bez nagłówków ochronnych).
+    \item \textbf{Centralna platforma uczelniana (Varnish + AEM):} Główny portal \mbox{\code{inf.ethz.ch}} (\mbox{\code{www.inf.ethz.ch}} $\rightarrow$ \code{301} bez \code{www}), a także \mbox{\code{gtc.inf.ethz.ch}}, \mbox{\code{systems.ethz.ch}} i \mbox{\code{infsec.ethz.ch}} działają za klastrem \textbf{Varnish} oraz systemem \textbf{Adobe Experience Manager (AEM)} (\code{x-powered-by: ETH Informatikdiensten}, serwery \mbox{\code{wcp-pub-csh21.ethz.ch}} i \mbox{\code{wcp-pub-csh11.ethz.ch}}, zasoby \code{/etc.clientlibs/ethz/design/...}). Wszystkie te adresy wymuszają \code{HSTS} (\code{63072000}), \code{CSP: frame-ancestors 'self'}, \code{XFO: sameorigin} oraz \code{XCTO: nosniff}. Z kolei adres \mbox{\code{www.pw.inf.ethz.ch}} przekierowuje na \mbox{\code{www.pw.ethz.ch}}.
+    \item \textbf{Usługi operacyjne grupy ISG:} Baza wiedzy \mbox{\code{isg.inf.ethz.ch}} działa na \textbf{nginx/1.30.6} z silnikiem \textbf{Foswiki} (\code{x-foswiki-monitor-rendertime}, \code{ETHSkin}, ścieżki \code{/Main/} i \code{/bin/view/Main/}). Ustawia ona ciasteczko \code{SFOSWIKISID} z flagami \code{Secure}, \code{HttpOnly} i \code{SameSite=Lax}, ale nie wysyła nagłówków ochronnych HTTP. System zgłoszeń \mbox{\code{support.inf.ethz.ch}} (\code{301} $\rightarrow$ \code{/otrs/customer.pl}) pracuje na \code{Apache/2.4.62 (Red Hat Enterprise Linux)} z \textbf{Znuny 6.5.19} \cite{ch4_znuny} -- ma \code{CSP}, \code{XFO}, \code{XCTO} i \code{RP}, ale brakuje mu \code{HSTS} i flagi \code{Secure} na \code{OTRSBrowserHasCookie}. Rezerwacje sal \mbox{\code{bookings.inf.ethz.ch}} (\code{301} $\rightarrow$ \mbox{\code{booking.inf.ethz.ch}}) działają na \textbf{MRBS} \cite{ch4_mrbs} z jawnym odczytem kalendarzy bez logowania. Komplet nagłówków zabezpieczających ma portal \mbox{\code{os-kiosk.inf.ethz.ch}} (\code{308} $\rightarrow$ \mbox{\code{kiosk.inf.ethz.ch}}\mbox{\code{/inventory/host/}}) na \code{nginx}. Z kolei \mbox{\code{backupbox.inf.ethz.ch}} (\code{Apache/2.4.37}, \code{PHP/8.5.13}) zwraca ciasteczko \code{PHPSESSID} bez flag \code{Secure} i \code{HttpOnly}.
+    \item \textbf{Platformy kodu, dydaktyki i witryny badawcze:} Serwis \mbox{\code{gitlab.inf.ethz.ch}} (\textbf{GitLab CE} za \code{nginx}, 94 publiczne projekty, logowanie \code{NETHZ} LDAP, \textit{passkeys} i OAuth Google/GitHub) \cite{gitlab_dinfk} zwraca pusty nagłówek \code{Content-Security-Policy: ""}, natomiast \mbox{\code{student-jupyter.inf.ethz.ch}} ujawnia wersje \code{TornadoServer/6.5.8} oraz \code{x-jupyterhub-version: 6.0.0}. Serwer stron osobistych \mbox{\code{people.inf.ethz.ch}} (Apache 2.4 + PHP 8.3, limit 2 GB na \code{public_html}) nie izoluje odczytu między użytkownikami PHP \cite{ch4_isg_storage_ssh}. Trzy serwisy badawcze (\mbox{\code{netsec.inf.ethz.ch}} i \mbox{\code{las.inf.ethz.ch}} na WordPressie oraz \mbox{\code{cgl.inf.ethz.ch}}) działają na wycofanym \textbf{\mbox{\code{PHP/7.4.33}}} (EOL). Ponadto \mbox{\code{bmi.inf.ethz.ch}} i \mbox{\code{mds.inf.ethz.ch}} ujawniają nagłówki diagnostyczne \textbf{TYPO3 CMS} (\code{x-typo3-debug-cache}). Serwer \mbox{\code{spcl.inf.ethz.ch}} podaje w banerze \code{Apache/2.4.71 (Debian)} bez nagłówków ochronnych (\mbox{\code{wiki.spcl}} używa DokuWiki, a \mbox{\code{git.spcl.inf.ethz.ch}} zgłasza błąd certyfikatu TLS wystawionego wyłącznie dla \mbox{\code{CN=spclgitlab.ethz.ch}}), a \mbox{\code{zisc.ethz.ch}} (WordPress 7.1.5) wydaje niezabezpieczone \code{PHPSESSID} bez nagłówków ochronnych. Generatory statyczne stosują \mbox{\code{sri.inf.ethz.ch}} (GitHub Pages, \textbf{Jekyll v3.10.0}), \mbox{\code{syssec.ethz.ch}} (\code{nginx/1.30.8} + \textbf{Hugo 0.144.2}) \cite{ch4_hugo} oraz portal \mbox{\code{vis.ethz.ch}} oparty na \textbf{\code{envoy}} i \textbf{Astro v7.3.5} \cite{ch4_astro} (w obu serwisach również bez nagłówków ochronnych).
 \end{itemize}
 
 \begin{lstlisting}[caption={Nagłówki HTTP wybranych serwisów oraz błąd SAN na git.spcl.inf.ethz.ch}, label={lst:http-headers}]
@@ -133,76 +133,93 @@ $ curl -svI https://git.spcl.inf.ethz.ch/
 * SSL: no alternative certificate subject name matches 'git.spcl.inf.ethz.ch'
 \end{lstlisting}
 
-\Figure[0.84]{ch4_naglowki_l7_macierz.png}{Macierz obecności nagłówków bezpieczeństwa HTTP, higieny ciasteczek oraz wersji PHP dla 25 zweryfikowanych serwisów D-INFK i punktów styku}{fig:naglowki-l7-macierz}
+\Figure[0.84]{ch4_naglowki_l7_macierz.png}{Obecność nagłówków bezpieczeństwa HTTP, zabezpieczenia ciasteczek oraz wersje PHP dla 25 serwisów D-INFK i punktów styku}{fig:naglowki-l7-macierz}
 
 \begin{table}[H]
     \centering
-    \caption{Zestawienie kontrastów konfiguracyjnych L7 i wykrytych anomalii}\label{tab:audyt-naglowkow-http}
+    \caption{Zestawienie różnic w konfiguracji L7 i wykrytych błędów}\label{tab:audyt-naglowkow-http}
     \tablefont
     \shorthandoff{"}
     \renewcommand{\arraystretch}{1.08}
     \begin{tabularx}{\linewidth}{L{0.23\linewidth} L{0.21\linewidth} L{0.23\linewidth} Y}
         \toprule
-        \hcell{Klasa / Hosty} & \hcell{Stos technologiczny} & \hcell{Nagłówki i ciasteczka} & \hcell{Ocena ekspozycji L7} \\
+        \hcell{Klasa / Hosty} & \hcell{Stos technologiczny} & \hcell{Nagłówki i ciasteczka} & \hcell{Ocena zabezpieczeń L7} \\
         \midrule
-        Centralne AEM i SPA ISG (\nolinkurl{inf.ethz.ch}, \nolinkurl{os-kiosk.inf}) &
+        Centralne AEM i SPA ISG (\mbox{\code{inf.ethz.ch}}, \mbox{\code{os-kiosk.inf}}) &
         Varnish + AEM; \code{nginx} SPA &
         Pełne HSTS, CSP, XFO, XCTO (\code{os-kiosk} także RP) &
-        Spójne utwardzenie L7 bez ujawniania wersji oprogramowania. \\
-        Portale operacyjne ISG (\nolinkurl{isg.inf}, \nolinkurl{support.inf}, \nolinkurl{bookings.inf}) &
+        Spójne zabezpieczenie L7 bez ujawniania wersji oprogramowania. \\
+        Portale operacyjne ISG (\mbox{\code{isg.inf}}, \mbox{\code{support.inf}}, \mbox{\code{bookings.inf}}) &
         \code{nginx/1.30.6} + Foswiki; Znuny 6.5.19; MRBS &
         \code{isg}: brak nagłówków; \code{support}: brak HSTS; \code{bookings}: brak CSP/XFO &
-        Zróżnicowana higiena; pełne banery wersji i publiczny odczyt kalendarzy MRBS. \\
-        Platformy kodu i kopii (\nolinkurl{gitlab.inf}, \nolinkurl{backupbox.inf}) &
+        Nierówny poziom zabezpieczeń; pełne banery wersji i publiczny odczyt kalendarzy MRBS. \\
+        Platformy kodu i kopii (\mbox{\code{gitlab.inf}}, \mbox{\code{backupbox.inf}}) &
         GitLab CE (\code{nginx}); \code{Apache/2.4.37} + PHP 8.5 &
         \code{gitlab}: puste \code{CSP: ""}; \code{backupbox}: \code{PHPSESSID} bez flag &
         Poprawna ochrona sesji GitLab; brak flag \code{Secure} i \code{HttpOnly} w \code{backupbox}. \\
-        Grupy badawcze z EOL/CMS (\nolinkurl{netsec}, \nolinkurl{las}, \nolinkurl{cgl}, \nolinkurl{zisc.ethz.ch}) &
+        Grupy badawcze z EOL/CMS (\code{netsec}, \code{las}, \code{cgl}, \mbox{\code{zisc.ethz.ch}}) &
         Apache + \mbox{\code{PHP/7.4.33}}; WordPress 7.1.5 (\code{zisc}) &
         \code{zisc}: brak nagłówków i nagie \code{PHPSESSID}; \code{netsec/las/cgl}: HSTS &
-        \textbf{PHP 7.4.33 EOL} w 3 laboratoriach oraz nieutwardzona sesja PHP na \code{zisc.ethz.ch}. \\
-        Serwery SPCL i statyczne (\nolinkurl{spcl}, \nolinkurl{git.spcl}, \nolinkurl{vis.ethz.ch}, \nolinkurl{syssec}) &
+        \textbf{PHP 7.4.33 EOL} w 3 laboratoriach oraz niezabezpieczona sesja PHP na \mbox{\code{zisc.ethz.ch}}. \\
+        Serwery SPCL i statyczne (\code{spcl}, \mbox{\code{git.spcl}}, \mbox{\code{vis.ethz.ch}}, \code{syssec}) &
         \code{Apache/2.4.71}; \code{envoy} + Astro 7.3.5; Hugo &
-        Brak HSTS, CSP, XFO, XCTO; błąd TLS SAN na \nolinkurl{git.spcl} &
-        Certyfikat \mbox{\code{CN=spclgitlab.ethz.ch}} blokuje walidację \nolinkurl{git.spcl}; brak nagłówków L7 na \code{vis}/\code{syssec}. \\
+        Brak HSTS, CSP, XFO, XCTO; błąd TLS SAN na \mbox{\code{git.spcl}} &
+        Certyfikat \mbox{\code{CN=spclgitlab.ethz.ch}} blokuje walidację \mbox{\code{git.spcl}}; brak nagłówków L7 na \code{vis}/\code{syssec}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-Zestawienie 25 serwisów ujawnia wyraźną dysproporcję między centralnymi platformami \textit{Informatikdienste} a częścią stron katedralnych. Brak HSTS i CSP na \code{isg.inf.ethz.ch}, \code{zisc.ethz.ch} i \code{vis.ethz.ch}, nieutwardzone ciasteczka \code{PHPSESSID} oraz niewspierane \code{PHP/7.4.33} poszerzają powierzchnię ataków klienckich oraz podatność na znane błędy CMS.
+Zestawienie 25 serwisów pokazuje wyraźną różnicę między centralnymi platformami \textit{Informatikdienste} a częścią stron katedralnych. Brak HSTS i CSP na \mbox{\code{isg.inf.ethz.ch}}, \mbox{\code{zisc.ethz.ch}} i \mbox{\code{vis.ethz.ch}}, niezabezpieczone ciasteczka \code{PHPSESSID} oraz niewspierane \mbox{\code{PHP/7.4.33}} zwiększają ryzyko ataków po stronie przeglądarki oraz podatność na znane błędy CMS.
 
 \subsection{Portale logowania i federacja tożsamości (edu-ID, AAI)}\label{subsec:portale-uwierzytelniania}
 
-Pracownicy, doktoranci i studenci D-INFK logują się poprzez krajową federację \textbf{SWITCHaai} oraz system \textbf{Switch edu-ID} \cite{switch_eduid} oparte na \textbf{SAML 2.0}. Analiza publicznych metadanych SWITCH \cite{ch4_switch_metadata} oraz przekierowań z \code{moodle-app2.let.ethz.ch} i \code{password.ethz.ch} wykazała zmianę adresacji po stronie uczelni: identyfikator \code{entityID} ETH Zürich nadal ma postać \nolinkurl{https://aai-logon.ethz.ch/idp/shibboleth}, jednak bezpośrednie zapytanie pod ten adres kończy się błędem \code{HTTP 404} (Tomcat 10.1.45), ponieważ właściwy punkt \code{SingleSignOnService} przeniesiono na \textbf{\nolinkurl{https://access.ethz.ch/switch-aai/SingleSignOnService}} (certyfikat \code{CN=access.ethz.ch}, zakres \code{ethz.ch}, zgodność z profilem \code{SIRTFI}). Podobnie \textbf{Switch edu-ID} (\code{entityID}: \nolinkurl{https://eduid.ch/idp/shibboleth}) kieruje logowanie na \textbf{\nolinkurl{https://login.eduid.ch/idp/profile/SAML2/Redirect/SSO}} \cite{ch4_switch_metadata}, a portal zarządzania hasłami \code{password.ethz.ch} korzysta z punktu końcowego \textbf{\nolinkurl{https://access.ethz.ch/dxaidpWebcenter/SingleSignOnService}} \cite{eth_password_iam}. Osobnym punktem wejścia pozostaje wydziałowy \code{gitlab.inf.ethz.ch/users/sign_in} (logowanie \code{NETHZ} LDAP, konta lokalne z \textit{passkeys} oraz OAuth Google/GitHub) \cite{gitlab_dinfk}.
+Pracownicy, doktoranci i studenci D-INFK logują się przez krajową federację \textbf{SWITCHaai} oraz system \textbf{Switch edu-ID} \cite{switch_eduid} oparte na \textbf{SAML 2.0}. Analiza publicznych metadanych SWITCH \cite{ch4_switch_metadata} oraz przekierowań z \mbox{\code{moodle-app2.let.ethz.ch}} i \mbox{\code{password.ethz.ch}} pokazała zmianę adresacji po stronie uczelni:
+\begin{itemize}
+    \item \textbf{ETH IdP (SWITCHaai):}
+    \begin{itemize}
+        \item \code{entityID}: \mbox{\code{https://aai-logon.ethz.ch}}\code{/idp/shibboleth} (zapytanie pod ten adres zwraca błąd \code{HTTP 404}, Tomcat 10.1.45),
+        \item punkt SSO: \mbox{\code{https://access.ethz.ch}}\code{/switch-aai/SingleSignOnService} (certyfikat \mbox{\code{CN=access.ethz.ch}}, zakres \mbox{\code{ethz.ch}}, profil \code{SIRTFI}).
+    \end{itemize}
+    \item \textbf{Switch edu-ID:}
+    \begin{itemize}
+        \item \code{entityID}: \mbox{\code{https://eduid.ch}}\code{/idp/shibboleth},
+        \item punkt logowania: \mbox{\code{https://login.eduid.ch}}\code{/idp/profile/SAML2/Redirect/SSO} \cite{ch4_switch_metadata}.
+    \end{itemize}
+    \item \textbf{Portal haseł i GitLab:}
+    \begin{itemize}
+        \item punkt SSO dla \mbox{\code{password.ethz.ch}}: \mbox{\code{https://access.ethz.ch}}\code{/dxaidpWebcenter/SingleSignOnService} \cite{eth_password_iam},
+        \item logowanie na wydziałowym GitLabie: \mbox{\code{gitlab.inf.ethz.ch}}\code{/users/sign_in} (\code{NETHZ} LDAP, konta lokalne z \textit{passkeys}, OAuth Google/GitHub) \cite{gitlab_dinfk}.
+    \end{itemize}
+\end{itemize}
 
-Zestawienie punktów końcowych SAML i IAM zawiera tabela \ref{tab:punkty-saml}, a zarejestrowaną wymianę nagłówków HTTP z \code{moodle-app2.let.ethz.ch} - listing \ref{lst:saml-redirect-aai}.
+Zestawienie punktów SAML i IAM zawiera tabela \ref{tab:punkty-saml}, a zarejestrowaną wymianę nagłówków HTTP z \mbox{\code{moodle-app2.let.ethz.ch}} -- listing \ref{lst:saml-redirect-aai}.
 
 \begin{table}[H]
     \centering
-    \caption{Zweryfikowane punkty końcowe federacji SAML 2.0 i portali uwierzytelniania}\label{tab:punkty-saml}
+    \caption{Punkty logowania federacji SAML 2.0 i portali uwierzytelniania}\label{tab:punkty-saml}
     \tablefont
-    \begin{tabularx}{\linewidth}{L{0.19\linewidth} L{0.29\linewidth} L{0.24\linewidth} Y}
+    \begin{tabularx}{\linewidth}{L{0.20\linewidth} L{0.31\linewidth} L{0.22\linewidth} Y}
         \toprule
-        \hcell{Usługa / Rola} & \hcell{Zweryfikowany punkt SSO} & \hcell{Ciasteczka / Atrybuty} & \hcell{Zakres i polityka dostępu} \\
+        \hcell{Usługa / Rola} & \hcell{Punkt logowania (SSO)} & \hcell{Ciasteczka / Atrybuty} & \hcell{Zakres i polityka dostępu} \\
         \midrule
         ETH IdP (\code{aai-logon}) &
-        \nolinkurl{access.ethz.ch/switch-aai/SingleSignOnService} &
-        \code{Scope: ethz.ch}, cert. \code{access.ethz.ch} &
+        \mbox{\code{access.ethz.ch}}\code{/switch-aai/SingleSignOnService} &
+        \code{Scope:} \mbox{\code{ethz.ch}}, cert. \mbox{\code{access.ethz.ch}} &
         Główny punkt SSO SWITCHaai; sam host \code{aai-logon} zwraca 404. \\
         Switch edu-ID IdP &
-        \nolinkurl{login.eduid.ch/idp/profile/SAML2/Redirect/SSO} &
-        \code{Scope: eduid.ch}, \code{sirtfi} &
+        \mbox{\code{login.eduid.ch}}\code{/idp/profile/SAML2/Redirect/SSO} &
+        \code{Scope:} \mbox{\code{eduid.ch}}, \code{sirtfi} &
         Federacyjna tożsamość akademicka powiązana z kontem ETH. \\
-        ETH WebCenter (\code{password.ethz.ch}) &
-        \nolinkurl{access.ethz.ch/dxaidpWebcenter/SingleSignOnService} &
+        ETH WebCenter (\mbox{\code{password.ethz.ch}}) &
+        \mbox{\code{access.ethz.ch}}\code{/dxaidpWebcenter/SingleSignOnService} &
         Podpis \code{rsa-sha256}, ACS: \mbox{\code{/ethzWebcenter/acs}} &
         Hasła LDAP, AD, RADIUS oraz parowanie MFA/OTP. \\
         Moodle LET SP &
-        \nolinkurl{moodle-app2.let.ethz.ch/Shibboleth.sso/Login} &
+        \mbox{\code{moodle-app2.let.ethz.ch}} \code{/Shibboleth.sso/Login} &
         \code{_opensaml_req_*}, \code{MoodleSession} (\code{Lax}) &
-        Przekierowanie (\code{302}) z \code{AuthnRequest} do \code{access.ethz.ch}. \\
+        Przekierowanie (\code{302}) z \code{AuthnRequest} do \mbox{\code{access.ethz.ch}}. \\
         GitLab D-INFK &
-        \nolinkurl{gitlab.inf.ethz.ch/users/sign_in} &
+        \mbox{\code{gitlab.inf.ethz.ch}}\code{/users/sign_in} &
         \code{_gitlab_session} (\code{Secure}, \code{HttpOnly}) &
         Logowanie \code{NETHZ} LDAP, konta lokalne (\textit{passkeys}), OAuth. \\
         \bottomrule
@@ -210,7 +227,7 @@ Zestawienie punktów końcowych SAML i IAM zawiera tabela \ref{tab:punkty-saml},
 \end{table}
 
 \begin{lstlisting}[caption={Nagłówek HTTP 302 z usługi Shibboleth SP oraz zdekodowany element AuthnRequest}, label={lst:saml-redirect-aai}]
-$ curl -sI "https://moodle-app2.let.ethz.ch/Shibboleth.sso/Login?\entityID=https%3A%2F%2Faai-logon.ethz.ch%2Fidp%2Fshibboleth"
+$ curl -sI "https://moodle-app2.let.ethz.ch/Shibboleth.sso/Login?entityID=https%3A%2F%2Faai-logon.ethz.ch%2Fidp%2Fshibboleth"
 
 HTTP/1.1 302 Found
 Set-Cookie: _opensaml_req_ss%3Amem%3A898d863a...=_077d3696581da648...;
@@ -229,18 +246,18 @@ Location: https://access.ethz.ch/switch-aai/SingleSignOnService
 </samlp:AuthnRequest>
 \end{lstlisting}
 
-Centralizacja uwierzytelniania na bramie \code{access.ethz.ch} z wymuszonym MFA/TOTP dobrze broni przed masowymi atakami na hasła (takimi jak \textit{credential stuffing} czy \textit{password spraying}), ale nie zamyka wektora na poziomie warstwy sesji (\textit{Adversary-in-the-Middle} - AitM, rysunek \ref{fig:przeplyw-aai-sesja}). Odwrotne proxy działające poza domeną \code{*.ethz.ch} może pośredniczyć w ruchu TLS, przekazywać jednorazowy kod TOTP w czasie rzeczywistym i przejąć wydane ciasteczka sesyjne (\code{MoodleSession}, \code{_gitlab_session}) mimo flag \code{Secure} i \code{HttpOnly}. Pełną odporność przed takim przechwyceniem dają dopiero poświadczenia powiązane kryptograficznie z nazwą domeny (\textbf{FIDO2 / WebAuthn / \textit{passkeys}}).
+Centralne logowanie na bramie \mbox{\code{access.ethz.ch}} z wymuszonym MFA/TOTP dobrze chroni przed masowymi atakami na hasła (\textit{credential stuffing}, \textit{password spraying}), ale nie zamyka zagrożeń w warstwie sesji (\textit{Adversary-in-the-Middle} -- AitM, rysunek \ref{fig:przeplyw-aai-sesja}). Pośrednik proxy działający poza domeną \mbox{\code{*.ethz.ch}} może pośredniczyć w ruchu TLS, przekazywać kod TOTP na żywo i przejąć wydane ciasteczka sesyjne (\code{MoodleSession}, \code{_gitlab_session}) mimo flag \code{Secure} i \code{HttpOnly}. Pełną ochronę przed takim przechwyceniem dają dopiero poświadczenia powiązane kryptograficznie z nazwą domeny (\textbf{FIDO2 / WebAuthn / \textit{passkeys}}).
 
-\TikzFigure[0.75]{ch4_przeplyw_aai_sesja.tex}{Zweryfikowany przepływ federacyjny SAML 2.0 (SWITCHaai / edu-ID) oraz granica zaufania warstwy sesji}{fig:przeplyw-aai-sesja}
+\TikzFigure[0.75]{ch4_przeplyw_aai_sesja.tex}{Przepływ logowania SAML 2.0 (SWITCHaai / edu-ID) oraz granica zaufania warstwy sesji}{fig:przeplyw-aai-sesja}
 
-\section{Eksploracja archiwów internetowych}\label{sec:archiwa-internetowe}
+\section{Analiza archiwów internetowych}\label{sec:archiwa-internetowe}
 
 \subsection{Archiwalne wersje stron w serwisie Wayback Machine}\label{subsec:wayback-machine}
 
-Rekonesans historyczny przeprowadzono poprzez odpytanie interfejsu \textbf{CDX Server API} projektu Internet Archive \cite{wayback_cdx}. Zapytanie roczne (\code{collapse=timestamp:4}) dla przedziału 1997--2026 zwróciło \textbf{30 migawek} (od najstarszej kopii \code{http://www.inf.ethz.ch:80/} z \code{1997-02-18} i kodem \code{HTTP 200} po \code{2026-01-01}), które zestawiono z indeksem \code{*.inf.ethz.ch/*} oraz archiwum \code{isg.inf.ethz.ch/*}. Inspekcja surowego kodu HTML wybranych migawek z lat 1997, 1998, 2003, 2008, 2012, 2015, 2019 i 2024 (listing \ref{lst:wayback-cdx-api}, tabela \ref{tab:ewolucja-wayback}) pozwoliła odtworzyć trzy etapy ewolucji technologicznej portalu na podstawie zachowanych znaczników \code{<meta>} oraz struktury adresów URL.
+Historię witryny sprawdzono przez interfejs \textbf{CDX Server API} projektu Internet Archive \cite{wayback_cdx}. Zapytanie roczne (\code{collapse=timestamp:4}) dla lat 1997--2026 zwróciło \textbf{30 migawek} (od najstarszej kopii \mbox{\code{http://www.inf.ethz.ch:80/}} z \code{1997-02-18} i kodem \code{HTTP 200} po \code{2026-01-01}), które zestawiono z indeksem \mbox{\code{*.inf.ethz.ch/*}} oraz archiwum \mbox{\code{isg.inf.ethz.ch/*}}. Przegląd kodu HTML wybranych migawek z lat 1997, 1998, 2003, 2008, 2012, 2015, 2019 i 2024 (listing \ref{lst:wayback-cdx-api}, tabela \ref{tab:ewolucja-wayback}) pokazał trzy etapy rozwoju portalu na podstawie znaczników \code{<meta>} i struktury adresów URL.
 
 \begin{lstlisting}[caption={Zapytanie do CDX Server API Wayback Machine oraz znaczniki ewolucji CMS (1997--2026)}, label={lst:wayback-cdx-api}]
-$ curl -s "https://web.archive.org/cdx/search/cdx?url=inf.ethz.ch/&output=json& fl=original,timestamp,mimetype,statuscode&from=1997&to=2026&collapse=timestamp:4"
+$ curl -s "https://web.archive.org/cdx/search/cdx?url=inf.ethz.ch/&output=json&fl=original,timestamp,mimetype,statuscode&from=1997&to=2026&collapse=timestamp:4"
 [
   ["original", "timestamp", "mimetype", "statuscode"],
   ["http://www.inf.ethz.ch:80/", "19970218092250", "text/html", "200"],
@@ -261,11 +278,11 @@ $ curl -s "https://web.archive.org/cdx/search/cdx?url=inf.ethz.ch/&output=json& 
 
 \begin{table}[H]
     \centering
-    \caption{Chronologiczna ewolucja architektury webowej D-INFK w archiwach Wayback Machine (1997--2026)}\label{tab:ewolucja-wayback}
+    \caption{Rozwój architektury webowej D-INFK w archiwach Wayback Machine (1997--2026)}\label{tab:ewolucja-wayback}
     \tablefont
     \begin{tabularx}{\linewidth}{L{0.16\linewidth} L{0.24\linewidth} Y L{0.22\linewidth}}
         \toprule
-        \hcell{Okres/Faza} & \hcell{Zweryfikowana platforma} & \hcell{Artefakty potwierdzone w archiwum} & \hcell{Znaczenie dla OSINT} \\
+        \hcell{Okres/Faza} & \hcell{Platforma} & \hcell{Dane z archiwum} & \hcell{Znaczenie dla OSINT} \\
         \midrule
         1997--2006/I &
         Statyczny HTML (HTTP port 80) &
@@ -273,67 +290,72 @@ $ curl -s "https://web.archive.org/cdx/search/cdx?url=inf.ethz.ch/&output=json& 
         Odtworzenie dawnych struktur katedr i konwencji loginów. \\
         2007--2014/II &
         Zope + Silva CMS; wczesny TWiki ISG &
-        W migawkach 2008/2012 znacznik \code{Zope 2.8.8-final /Silva 1.5.10 ETH-a}; archiwa \code{www2.isg} (2001) i \code{www.isg} TWiki (od 2003). &
+        W migawkach 2008/2012 znacznik \code{Zope 2.8.8-final /Silva 1.5.10 ETH-a}; archiwa \mbox{\code{www2.isg}} (2001) i \mbox{\code{www.isg}} TWiki (od 2003). &
         Utrwalenie schematów URL dokumentacji ISG. \\
         2015--2026/III &
         ETH CMS / AEM + wymuszenie HTTPS &
-        Migracja do ETH CMS już w lutym 2015 r. (\code{ethz_lmd: 2015-02-02T17:47:11Z}), przekierowania \code{302/301} na HTTPS od 2016 r., \code{/etc/designs/ethz/} i \code{/etc.clientlibs/}. &
-        Konsolidacja oficjalnego frontu pod kontrolą \textit{Informatikdienste}. \\
+        Migracja do ETH CMS już w lutym 2015 r. (\code{ethz_lmd: 2015-02-02T17:47:11Z}), przekierowania \code{302/301} na HTTPS od 2016 r., \code{/etc/designs/ethz/} i \mbox{\code{/etc.clientlibs/}}. &
+        Ujednolicenie oficjalnego frontu pod kontrolą \textit{Informatikdienste}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\subsection{Wycofane podstrony i archiwalne artefakty techniczne}\label{subsec:wycofane-zasoby}
+\subsection{Wycofane podstrony i archiwalne dane techniczne}\label{subsec:wycofane-zasoby}
 
-Porównanie dawnych zrzutów z ponad 180 bieżącymi stronami wiki \code{isg.inf.ethz.ch} oddziela ścieżki historyczne od aktualnej architektury dostępowej:
+Porównanie dawnych zrzutów z ponad 180 bieżącymi stronami wiki \mbox{\code{isg.inf.ethz.ch}} oddziela ścieżki historyczne od aktualnych rozwiązań:
 
 \begin{itemize}
-    \item \textbf{Sieciowe systemy plików (NFSv4 i SMB):} Historyczne odwołania migracyjne do ścieżek \code{/net5/} oraz \code{smb://student-files.inf.ethz.ch} nie występują w obecnych instrukcjach ISG. Pamięć masowa działa w oparciu o klaster \textbf{Ceph} (120 TB NVMe na 5 serwerach z potrójną redundancją, sieć 100 Gbit/s, dzienne kopie dyskowe z 10-dniową retencją oraz taśmowe z 90-dniową retencją) i dwa węzły ZFS eksportujące wyłącznie wewnątrz sieci uczelni udziały NFSv4 \nolinkurl{home.inf.ethz.ch:/export/home/<login>} i \nolinkurl{projects.inf.ethz.ch:/export/projects/<ou>} (SMB: \nolinkurl{smb://home.inf.ethz.ch/<login>} oraz \nolinkurl{smb://projects.inf.ethz.ch/projects/<ou>}; domyślne limity: 100 GiB profesorowie, 50 GiB pracownicy, 20 GiB studenci) \cite{ch4_isg_storage_ssh}. Mapowanie tożsamości NFSv4 realizuje otwarty moduł \code{libnfsidmap-regex} \cite{ch4_libnfsidmap_regex} (klucz GPG publikowany pod adresem \nolinkurl{install.inf.ethz.ch/isginf.key}).
-    \item \textbf{Rotacja bram SSH i VPN:} Starsze punkty \code{login.inf.ethz.ch} (nadal widoczny w DNS pod \code{129.132.216.62}) oraz wycofany \code{vpn.inf.ethz.ch} (\code{NXDOMAIN}) zostały zastąpione bastionami \code{jumphost1.inf.ethz.ch} (\code{129.132.227.181}) i \code{jumphost2.inf.ethz.ch} (\code{129.132.227.182}, limit 2 MB na katalog domowy), serwerami studenckimi \code{maximus.inf.ethz.ch} (Ubuntu) i \code{optimus.ethz.ch} (RHEL), hostem SFTP \code{web-login.inf.ethz.ch} oraz centralną bramą \code{sslvpn.ethz.ch} (profile \code{@staff-net.ethz.ch} / \code{@student-net.ethz.ch} z MFA) \cite{ch4_isg_storage_ssh}.
+    \item \textbf{Sieciowe systemy plików (NFSv4 i SMB):} Dawne ścieżki migracyjne \code{/net5/} oraz \mbox{\code{smb://student-files.inf.ethz.ch}} nie występują już w obecnych instrukcjach ISG. Dane przechowuje teraz klaster \textbf{Ceph} (120 TB NVMe na 5 serwerach z potrójną redundancją, sieć 100 Gbit/s, dzienne kopie dyskowe z 10-dniową retencją i taśmowe z 90-dniową retencją) oraz dwa węzły ZFS. Udostępniają one wyłącznie wewnątrz sieci uczelni udziały NFSv4 i SMB:
+    \begin{itemize}
+        \item NFSv4: \mbox{\code{home.inf.ethz.ch}}\code{:/export/home/<login>} i \mbox{\code{projects.inf.ethz.ch}}\code{:/export/projects/<ou>},
+        \item SMB: \mbox{\code{smb://home.inf.ethz.ch/<login>}} oraz \mbox{\code{smb://projects.inf.ethz.ch}}\code{/projects/<ou>}.
+    \end{itemize}
+    Domyślne limity przestrzeni wynoszą 100 GiB dla profesorów, 50 GiB dla pracowników i 20 GiB dla studentów \cite{ch4_isg_storage_ssh}. Mapowanie tożsamości NFSv4 realizuje otwarty moduł \code{libnfsidmap-regex} \cite{ch4_libnfsidmap_regex}, a klucz GPG publikowany jest pod adresem \mbox{\code{install.inf.ethz.ch/isginf.key}}.
+    \item \textbf{Rotacja bram SSH i VPN:} Starszy host \mbox{\code{login.inf.ethz.ch}} (nadal widoczny w DNS pod \code{129.132.216.62}) oraz wycofany \mbox{\code{vpn.inf.ethz.ch}} (\code{NXDOMAIN}) zostały zastąpione bastionami \mbox{\code{jumphost1.inf.ethz.ch}} (\code{129.132.227.181}) i \mbox{\code{jumphost2.inf.ethz.ch}} (\code{129.132.227.182}, limit 2 MB na katalog domowy). Studenci korzystają z serwerów \mbox{\code{maximus.inf.ethz.ch}} (Ubuntu) i \mbox{\code{optimus.ethz.ch}} (RHEL), hosta SFTP \mbox{\code{web-login.inf.ethz.ch}} oraz centralnej bramy \mbox{\code{sslvpn.ethz.ch}} (profile \mbox{\code{@staff-net.ethz.ch}} / \mbox{\code{@student-net.ethz.ch}} z MFA) \cite{ch4_isg_storage_ssh}.
 \end{itemize}
 
 \section{Google Dorking}\label{sec:google-dorking}
 
-\subsection{Indeksowane katalogi i artefakty konfiguracyjne}\label{subsec:dorking-katalogi}
+\subsection{Indeksowane katalogi, pliki konfiguracyjne i dokumenty}\label{subsec:dorking-katalogi}
 
-Za pomocą \textit{Google Dorking} w przestrzeni \code{*.inf.ethz.ch} sprawdzono, jakie dokumenty i katalogi zostały zindeksowane publicznie, a następnie zweryfikowano ich bieżący kod odpowiedzi HTTP (\code{curl -sIL}). Starsze pliki PDF z katalogu \code{/pub/Main/WebHome/} (\code{lab-computer-usage-agreement.pdf}, \code{admin-rights-agreement.pdf}, \code{printers-cab-cnb.pdf}, \code{infk-car-info.pdf}) zostały przeniesione lub wycofane i zwracają \code{HTTP 404}, natomiast pod kodem \code{HTTP 200} dostępne są aktualne regulaminy w podkatalogach ISG oraz w centralnym zbiorze przepisów ETH Zürich \cite{ch4_eth_it_regs} (tabela \ref{tab:google-dorking-macierz}). Brak zindeksowanych sekretów (\code{.env}, zrzutów SQL, kluczy SSH) potwierdza dobrą higienę udostępnianych katalogów.
+Za pomocą \textit{Google Dorking} w przestrzeni \mbox{\code{*.inf.ethz.ch}} sprawdzono, jakie dokumenty i katalogi zostały zindeksowane w wyszukiwarce, a następnie zweryfikowano ich bieżący kod odpowiedzi HTTP (\code{curl -sIL}). Starsze pliki PDF z katalogu \code{/pub/Main/WebHome/} (\code{lab-computer-usage-agreement.pdf}, \code{admin-rights-agreement.pdf}, \code{printers-cab-cnb.pdf}, \code{infk-car-info.pdf}) zostały przeniesione lub wycofane i zwracają \code{HTTP 404}. Pod kodem \code{HTTP 200} dostępne są natomiast aktualne regulaminy w podkatalogach ISG oraz w centralnym zbiorze przepisów ETH Zürich \cite{ch4_eth_it_regs} (tabela \ref{tab:google-dorking-macierz}). Brak zindeksowanych sekretów (\code{.env}, zrzutów SQL, kluczy SSH) potwierdza dobrą kontrolę udostępnianych katalogów.
 
 \begin{table}[H]
     \centering
-    \caption{Macierz zapytań Google Dorking i status HTTP wykrytych zasobów}\label{tab:google-dorking-macierz}
+    \caption{Wyniki zapytań Google Dorking i status HTTP wykrytych zasobów}\label{tab:google-dorking-macierz}
     \tablefont
     \shorthandoff{"}
     \setlength{\tabcolsep}{4pt}
     \renewcommand{\arraystretch}{1.02}
-    \begin{tabularx}{\linewidth}{L{0.24\linewidth} L{0.145\linewidth} Y L{0.135\linewidth}}
+    \begin{tabularx}{\linewidth}{L{0.31\linewidth} L{0.145\linewidth} Y L{0.125\linewidth}}
         \toprule
-        \hcell{Operator / Zapytanie} & \hcell{Cel} & \hcell{Zaobserwowane wyniki i zweryfikowane zasoby (HTTP 200)} & \hcell{Ryzyko} \\
+        \hcell{Operator / Zapytanie} & \hcell{Cel} & \hcell{Wyniki i znalezione zasoby (HTTP 200)} & \hcell{Ryzyko} \\
         \midrule
-        \nolinkurl{site:isg.inf.ethz.ch} \nolinkurl{inurl:bin/view/Main} &
+        \mbox{\code{site:isg.inf.ethz.ch}} \code{inurl:bin/view/Main} &
         Dokumentacja IT &
-        Ponad 180 stron Foswiki (Service Desk, \code{Config5}, \code{home.inf}, pracownie CAB/CNB). &
+        Ponad 180 stron Foswiki (Service Desk, \code{Config5}, \mbox{\code{home.inf}}, pracownie CAB/CNB). &
         Średnie (jawność) \\
-        \nolinkurl{site:isg.inf.ethz.ch} \code{filetype:pdf} &
+        \mbox{\code{site:isg.inf.ethz.ch}} \code{filetype:pdf} &
         Regulaminy &
         PDF (200): \code{Agreement.pdf} (72 KB), \code{Lab_Usage_Agreement.pdf} (74 KB), \code{Lab_Computer_Usage_Agreement.pdf} (68 KB) i 3 instrukcje BOT/CAB. &
         Średnie (rozdz. \ref{ch:personel-slady}) \\
-        \nolinkurl{site:gitlab.inf.ethz.ch} &
+        \mbox{\code{site:gitlab.inf.ethz.ch}} &
         Repozytoria &
         Logowanie GitLab CE i 94 publiczne projekty (API \code{/api/v4/projects?visibility=public}). &
         Niskie / Info \\
-        \nolinkurl{site:files.sri.inf.ethz.ch} OR \nolinkurl{site:spcl.inf.ethz.ch} &
+        \mbox{\code{site:files.sri.inf.ethz.ch}} OR \mbox{\code{site:spcl.inf.ethz.ch}} &
         Zbiory badawcze &
-        Publiczne pakiety naukowe, DokuWiki i nagłówek \code{Apache/2.4.71 (Debian)} na \code{spcl.inf.ethz.ch}. &
+        Publiczne pakiety naukowe, DokuWiki i nagłówek \code{Apache/2.4.71 (Debian)} na \mbox{\code{spcl.inf.ethz.ch}}. &
         Niskie (\textit{Open Science}) \\
-        \nolinkurl{site:people.inf.ethz.ch} &
+        \mbox{\code{site:people.inf.ethz.ch}} &
         Strony personelu &
         Katalogi \code{public_html}, sylabusy i slajdy PDF (metadane ExifTool w rozdz. \ref{ch:personel-slady}). &
         Średnie (metadane) \\
-        \nolinkurl{site:inf.ethz.ch} \code{intitle:"index of"} &
+        \mbox{\code{site:inf.ethz.ch}} \code{intitle:"index of"} &
         Listowania HTTP &
-        Wyłącznie celowo publiczne zbiory (\code{public.bmi.inf}, \code{people.inf}, \code{files.ait.ethz.ch}). &
+        Wyłącznie celowo publiczne zbiory (\mbox{\code{public.bmi.inf}}, \mbox{\code{people.inf}}, \mbox{\code{files.ait.ethz.ch}}). &
         Niskie \\
-        \nolinkurl{site:inf.ethz.ch} \code{filetype:env OR sql OR yml OR txt} &
+        \mbox{\code{site:inf.ethz.ch}} \code{filetype:env OR sql OR yml OR txt} &
         Wycieki sekretów &
         Brak zindeksowanych plików \code{.env}, zrzutów SQL czy kluczy prywatnych SSH. &
         Brak (brak wycieków) \\
@@ -343,35 +365,35 @@ Za pomocą \textit{Google Dorking} w przestrzeni \code{*.inf.ethz.ch} sprawdzono
 
 \subsection{Publiczna dokumentacja operacyjna helpdesku ISG}\label{subsec:dorking-isg}
 
-Lektura bieżących stron \code{isg.inf.ethz.ch} (zakładki \code{ServiceDesk}, \code{AboutUsContact}, \code{ServicesBookings} oraz opis magazynu \code{ServiceDeskWarehouse} i wytycznych Linux/RHEL) pozwala precyzyjnie opisać strukturę wsparcia D-INFK:
+Lektura bieżących stron \mbox{\code{isg.inf.ethz.ch}} (zakładki \code{ServiceDesk}, \code{AboutUsContact}, \code{ServicesBookings} oraz opis magazynu \code{ServiceDeskWarehouse} i wytycznych Linux/RHEL) pozwala dokładnie opisać strukturę wsparcia D-INFK:
 
 \begin{enumerate}
-    \item \textbf{Pokoje Service Desk i kanały zgłoszeń:} Punkt obsługi interesantów \textit{isginf Service Desk} znajduje się w \textbf{CAB E 48}, natomiast biuro szefa grupy (Stefan Walter) i adres korespondencyjny mieszczą się w \textbf{CAB E 46} \cite{isg_dinfk_wiki}. W zestawieniu z tabelą \ref{tab:isg-personel} w rozdziale \ref{ch:organizacja} aktualna dokumentacja wiki przypisuje pokojowi \textbf{CAB E 48} jednocześnie obsługę Service Desk, zakupy sprzętu oraz multimedia (oznaczenie \code{CAB E 41.1} nie występuje w bieżącym wykazie ISG). Zgłoszenia przyjmuje wyłącznie adres \textbf{\nolinkurl{support@inf.ethz.ch}} (system biletowy \code{support.inf.ethz.ch} z numeracją \code{[ISGINF #1xxxxx]}).
-    \item \textbf{Pracownie, OS-Kiosk, Config5 i klauzula Limited Warranty:} Cztery pracownie studenckie (stacje dual-boot Windows/Ubuntu oraz drukarka \code{MFP E87650}) z rezerwacją przez \code{bookings.inf.ethz.ch} uzupełnia portal samoobsługowej reinstalacji \textbf{OS-Kiosk} oraz agent \textbf{Config5} (nadpisujący pliki konfiguracyjne przy uruchomieniu systemu i cyklicznie między 5. a 15. minutą po pełnej godzinie). Użytkownicy otrzymujący uprawnienia \code{root} podlegają zasadzie \textit{Limited Warranty}: w razie awarii wywołanej zmianami administracyjnymi ISG wykonuje pełną reinstalację stacji \cite{ch4_isg_storage_ssh} (tabela \ref{tab:isg-topologia-uslugi}).
+    \item \textbf{Pokoje Service Desk i kanały zgłoszeń:} Punkt obsługi \textit{isginf Service Desk} znajduje się w \textbf{CAB E 48}, natomiast biuro szefa grupy (Stefan Walter) i adres korespondencyjny mieszczą się w \textbf{CAB E 46} \cite{isg_dinfk_wiki}. W zestawieniu z tabelą \ref{tab:isg-personel} w rozdziale \ref{ch:organizacja} aktualna wiki przypisuje pokojowi \textbf{CAB E 48} obsługę Service Desk, zakupy sprzętu i multimedia (oznaczenie \code{CAB E 41.1} nie występuje w bieżącym wykazie ISG). Zgłoszenia przyjmuje wyłącznie adres \textbf{\mbox{\code{support@inf.ethz.ch}}} (system biletowy \mbox{\code{support.inf.ethz.ch}} z numeracją \code{[ISGINF #1xxxxx]}).
+    \item \textbf{Pracownie, OS-Kiosk, Config5 i klauzula Limited Warranty:} Cztery pracownie studenckie (stacje dual-boot Windows/Ubuntu oraz drukarka \code{MFP E87650}) z rezerwacją przez \mbox{\code{bookings.inf.ethz.ch}} uzupełnia portal samoobsługowej reinstalacji \textbf{OS-Kiosk} oraz agent \textbf{Config5}. Nadpisuje on pliki konfiguracyjne przy starcie systemu oraz co godzinę między 5. a 15. minutą. Użytkownicy z uprawnieniami \code{root} podlegają zasadzie \textit{Limited Warranty}: w razie awarii po zmianach administracyjnych ISG wykonuje pełną reinstalację stacji \cite{ch4_isg_storage_ssh} (tabela \ref{tab:isg-topologia-uslugi}).
 \end{enumerate}
 
 \begin{table}[H]
     \centering
-    \caption{Zweryfikowane lokalizacje, kanały wsparcia oraz narzędzia operacyjne ISG D-INFK}\label{tab:isg-topologia-uslugi}
+    \caption{Lokalizacje, kanały wsparcia oraz narzędzia operacyjne ISG D-INFK}\label{tab:isg-topologia-uslugi}
     \tablefont
     \setlength{\tabcolsep}{4pt}
     \renewcommand{\arraystretch}{1.02}
     \begin{tabularx}{\linewidth}{L{0.20\linewidth} L{0.28\linewidth} Y}
         \toprule
-        \hcell{Obszar operacyjny} & \hcell{Lokalizacja / Punkt końcowy} & \hcell{Zweryfikowane parametry techniczne i proceduralne} \\
+        \hcell{Obszar operacyjny} & \hcell{Lokalizacja / Punkt końcowy} & \hcell{Parametry techniczne i procedury} \\
         \midrule
         Service Desk i kierownictwo &
         \textbf{CAB E 48} (Service Desk / Zakupy), \textbf{CAB E 46} (Szef ISG) &
-        Przyjęcia od poniedziałku do piątku 09:30--11:30 i 13:30--16:30; tel. \code{+41 44 632 7210} (wew. 27210), \code{CAB E 46}: \code{+41 44 632 82 15}; wyłącznie \nolinkurl{support@inf.ethz.ch}. \\
+        Przyjęcia od poniedziałku do piątku 09:30--11:30 i 13:30--16:30; tel. \code{+41 44 632 7210} (wew. 27210), \code{CAB E 46}: \code{+41 44 632 82 15}; wyłącznie \mbox{\code{support@inf.ethz.ch}}. \\
         Magazyn ITC i pracownie &
         \textbf{CAB E 42}, \textbf{CAB H 56/57}, \textbf{CAB E 81}, \textbf{CNB D 102} &
-        Magazyn w \code{CAB E 42} (24/7 na \textbf{ETH Card}); 129 stanowisk (\code{H 56}: 26 PC, \code{H 57}: 24 PC, \code{E 81}: 42 PC, \code{CNB D 102}: 37 PC); rezerwacje \nolinkurl{bookings.inf.ethz.ch}. \\
+        Magazyn w \code{CAB E 42} (24/7 na \textbf{ETH Card}); 129 stanowisk (\code{H 56}: 26 PC, \code{H 57}: 24 PC, \code{E 81}: 42 PC, \code{CNB D 102}: 37 PC); rezerwacje \mbox{\code{bookings.inf.ethz.ch}}. \\
         Automatyzacja stacji &
-        \nolinkurl{os-kiosk.inf.ethz.ch}, \code{/usr/supp/config5/bin/config5} &
-        Portal OS-Kiosk (\nolinkurl{kiosk.inf.ethz.ch/inventory/host/}); Config5 z flagami \code{--report files}, \code{--disable}, \code{--enable}; klauzula \textit{Limited Warranty}. \\
+        \mbox{\code{os-kiosk.inf.ethz.ch}}, \code{/usr/supp/config5/bin/config5} &
+        Portal OS-Kiosk (\mbox{\code{kiosk.inf.ethz.ch}}\code{/inventory/host/}); Config5 z flagami \code{--report files}, \code{--disable}, \code{--enable}; klauzula \textit{Limited Warranty}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
 \lead{Ocena warstwy aplikacji L7}
-Pasywny przegląd usług webowych D-INFK pokazuje wyraźny podział na dwie strefy. Centralne portale uczelniane i główne systemy ISG (\code{inf.ethz.ch}, \code{os-kiosk.inf.ethz.ch}, \code{access.ethz.ch} z wymuszonym MFA) mają spójną i dobrze zabezpieczoną konfigurację, natomiast część witryn laboratoryjnych i pomocniczych odstaje pod względem higieny L7 - brakuje tam nagłówków bezpieczeństwa (\code{isg.inf.ethz.ch}, \code{zisc.ethz.ch}, \code{vis.ethz.ch}), występują nieutwardzone ciasteczka \code{PHPSESSID}, błąd nazwy SAN w certyfikacie na \code{git.spcl.inf.ethz.ch} oraz wycofane środowisko \code{PHP/7.4.33} w trzech grupach badawczych. Jawna dokumentacja procedur ISG (\code{CAB E 48}, \code{Config5}, regulaminy PDF) stanowi bezpośrednie przejście do analizy personelu, metadanych plików i repozytoriów w rozdziale \ref{ch:personel-slady}.
+Przegląd usług webowych D-INFK pokazuje wyraźny podział na dwie strefy. Centralne portale uczelniane i główne systemy ISG (\mbox{\code{inf.ethz.ch}}, \mbox{\code{os-kiosk.inf.ethz.ch}}, \mbox{\code{access.ethz.ch}} z wymuszonym MFA) mają spójną i dobrze zabezpieczoną konfigurację. Część witryn laboratoryjnych i pomocniczych ma natomiast słabsze zabezpieczenia L7: brakuje tam nagłówków bezpieczeństwa (\mbox{\code{isg.inf.ethz.ch}}, \mbox{\code{zisc.ethz.ch}}, \mbox{\code{vis.ethz.ch}}), występują niezabezpieczone ciasteczka \code{PHPSESSID}, błąd nazwy SAN w certyfikacie na \mbox{\code{git.spcl.inf.ethz.ch}} oraz wycofane środowisko \mbox{\code{PHP/7.4.33}} w trzech grupach badawczych. Jawna dokumentacja procedur ISG (\code{CAB E 48}, \code{Config5}, regulaminy PDF) otwiera przejście do analizy personelu, metadanych plików i repozytoriów w rozdziale \ref{ch:personel-slady}.
