@@ -64,11 +64,8 @@
   \node[src_card, right=0.38cm of c_dir] (c_pdf) {%
     \textbf{2. Metadane PDF (\S5.2)}
     \nodepart{second}
-    Próba: 31 PDF (\texttt{ExifTool})\\
-    Windows 45{,}2\% $\cdot$ TeX 25{,}8\%\\
-    macOS 9{,}7\% $\cdot$ Linux 6{,}5\%\\
-    XMP e-maile, SharePoint\\
-    UUID i \texttt{GrammarlyDocId}%
+    Próbka 31 PDF (\texttt{ExifTool})\\
+    Windows 45{,}2\% $\cdot$ TeX 25{,}8\% macOS 9{,}7\% $\cdot$ Linux 6{,}5\% XMP e-maile, SharePoint UUID i \texttt{GrammarlyDocId}
   };
 
   \node[src_card, right=0.38cm of c_pdf] (c_soc) {%
@@ -78,7 +75,7 @@
     Bluesky: 269 $\cdot$ ORCID: 47\\
     OpenAlex: 267 prac\\
     WhatsMyName: 7 kont /\\
-    532 witryn (Docker, HN)%
+    532 witryn (Docker, HN)
   };
 
   \node[src_card, right=0.38cm of c_soc] (c_git) {%
@@ -88,7 +85,7 @@
     GitHub: 6 org., 517 repo\\
     812 commitów (55{,}3\% ETH)\\
     Tagi \texttt{gpu}, \texttt{vivado}, \texttt{k8s-isg}\\
-    0 sekretów (28 repo)%
+    0 sekretów (28 repo)
   };
 
   % Ikony zakotwiczone dokładnie nad środkami kart Poziomu 1
@@ -106,17 +103,14 @@
   \node[mid_card, anchor=north east] (m_cor) at ($(bus_y)+(-0.92cm,-0.52cm)$) {%
     \textbf{\textcolor{acadBlue}{Korelacja wieloźródłowa i efekt mozaiki (OPSEC)}}
     \nodepart{second}
-    Powiązanie ról ISG i badaczy (\texttt{\textbackslash anon\{...\}}): adresy\\
-    prywatne (31{,}5\% na GitHub), profile OS (\texttt{Win/macOS/Linux})\\
-    oraz stos CI/CD (\texttt{ArgoCD}, \texttt{GPU}, \texttt{FPGA}) bez ruchu aktywnego.%
+    Powiązanie ról ISG i badaczy : adresy prywatne (31{,}5\% na GitHub), profile OS (\texttt{Win/macOS/Linux}) oraz stos CI/CD (\texttt{ArgoCD}, \texttt{GPU}, \texttt{FPGA}).
   };
 
   \node[breach_card, right=1.84cm of m_cor] (m_br) {%
     \textbf{5. Pasywna telemetria naruszeń i indeksy (\S5.5)}
     \nodepart{second}
-    Hudson Rock: \texttt{inf.ethz.ch} = 1 (0 prac.) vs \texttt{ethz.ch} = 2\,420\\
-    (w tym 18 \texttt{gitlab.inf}) $\cdot$ ProxyNova COMB: 29 / 148\\
-    LeakIX: 41 znalezisk w \texttt{AS559} (\texttt{.DS\_Store}, \texttt{.git}, \texttt{Ollama})%
+    Hudson Rock: \texttt{inf.ethz.ch} = 1 (0 prac.) vs \texttt{ethz.ch} = 2\,420 (w tym 18 \texttt{gitlab.inf})\\
+    ProxyNova COMB: 29 / 148 LeakIX: 41 znalezisk w \texttt{AS559} (\texttt{.DS\_Store}, \texttt{.git}, \texttt{Ollama})
   };
 
   \node[iconnode, left=0.18cm of m_cor.west, anchor=east] (ic_usr) {\AffIcon[0.85cm]{sq_user}};
@@ -138,15 +132,15 @@
     \nodepart{second}
     - Przewidywalny schemat e-mail + \texttt{DMARC p=none} (spoofing)\\
     - Wyciek metadanych (\texttt{.DS\_Store}: 13, \texttt{.git/config}: 8, \texttt{Ollama}: 1)\\
-    - Przesunięcie wektora z haseł na kradzież sesji i tokenów (AitM)%
+    - Przesunięcie wektora z haseł na kradzież sesji i tokenów (AitM)
   };
 
   \node[out_def, right=1.84cm of o_risk] (o_def) {%
     \textbf{\textcolor{acadBlue}{Zweryfikowane bariery obronne}}
     \nodepart{second}
     - Obowiązkowe MFA/OTP na \texttt{access.ethz.ch}, Exchange i VPN\\
-    - Centralny IAM (\texttt{password.ethz.ch}) blokuje \textit{password spraying}\\
-    - 0 aktywnych sekretów w 28 repozytoriach; 0 infekcji \texttt{@inf} prac.%
+    - Centralny IAM (\texttt{password.ethz.ch})\\
+    - 0 aktywnych sekretów w 28 repozytoriach
   };
 
   \node[iconnode, left=0.18cm of o_risk.west, anchor=east] (ic_rsk) {\AffIcon[0.85cm]{sq_scull}};
@@ -167,7 +161,6 @@
   % LEGENDA PALETY I STRZAŁEK
   % =========================================================================
   \node[legendbox] at ($(o_risk.south)!0.5!(o_def.south)+(0,-0.65cm)$) {%
-    \textbf{Legenda:} \quad
     \tikz[baseline=-0.5ex]{\draw[flow, draw=acadBlue] (0,0) -- (0.65,0);} korelacja danych i bariery obronne \quad
     \tikz[baseline=-0.5ex]{\draw[thick, draw=acadInk] (0,0) -- (0.65,0);} zbiór wektorów OSINT \quad
     \tikz[baseline=-0.5ex]{\draw[ctrl] (0,0) -- (0.65,0);} kontekst i weryfikacja \quad
