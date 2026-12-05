@@ -1,6 +1,6 @@
 \chapter{Personel, ślady cyfrowe, metadane dokumentów i repozytoria}\label{ch:personel-slady}
 
-Rozpoznanie sieciowe (rozdział \ref{ch:infrastruktura}) i aplikacyjne (rozdział \ref{ch:domeny-web}) pokazało szczelną ochronę głównego brzegu sieci ETH Zürich przy dużej samodzielności technicznej poszczególnych katedr D-INFK. Kolejny etap dotyczy ludzi oraz śladów powstających w codziennej pracy badawczej, dydaktycznej i administracyjnej. Zebrano dane z pięciu źródeł: schematów poczty i katalogów osobowych, metadanych publicznych plików PDF, oficjalnych kanałów społecznościowych, baz naukowych, publicznych repozytoriów kodu oraz otwartych baz wycieków. Model korelacji tych źródeł pokazuje rysunek \ref{fig:ch5-korelacja-opsec}.
+Rozpoznanie sieciowe (rozdział \ref{ch:infrastruktura}) i aplikacyjne (rozdział \ref{ch:domeny-web}) pokazało szczelną ochronę głównego brzegu sieci ETH Zürich przy dużej samodzielności technicznej poszczególnych katedr D-INFK. Kolejny etap dotyczy ludzi oraz śladów powstających w codziennej pracy badawczej, dydaktycznej i administracyjnej. Zebrano dane z pięciu źródeł: schematów poczty i katalogów osobowych, metadanych publicznych plików PDF, oficjalnych kanałów społecznościowych i baz naukowych, publicznych repozytoriów kodu oraz otwartych baz wycieków. Model korelacji tych źródeł pokazuje rysunek \ref{fig:ch5-korelacja-opsec}.
 
 \TikzFigure[0.88]{ch5_korelacja_opsec.tex}{Model korelacji danych o personelu, metadanych, repozytoriach i wyciekach dla wydziału D-INFK}{fig:ch5-korelacja-opsec}
 
@@ -57,12 +57,12 @@ Skrzynki funkcyjne mają duże znaczenie w atakach socjotechnicznych. Wiadomośc
 
 Metadane publicznych plików PDF pozwalają poznać środowisko pracy autorów. Pobrano próbę \textbf{31} plików PDF z sześciu oficjalnych zasobów D-INFK i jednostek powiązanych:
 \begin{itemize}
-    \item Repozytorium AEM wydziału (\mbox{\code{ethz.ch}}\code{/content/dam/ethz/special-interest/infk/}) -- prezentacje powitalne, regulaminy studiów i formularze (13 plików).
-    \item Zbioru regulacji uczelnianych powiązanego z wiki ISG (\mbox{\code{rechtssammlung.sp.ethz.ch}}) -- dyrektywy IT (4 pliki) oraz 2 pliki z katalogu \code{/pub/Main/AboutUsDocuments/} w serwisie \mbox{\code{isg.inf.ethz.ch}}.
-    \item Publikacji i prezentacji trzech grup badawczych: \mbox{\code{spcl.inf.ethz.ch}} (5 plików), \mbox{\code{netsec.ethz.ch}} (4 pliki) oraz \mbox{\code{files.sri.inf.ethz.ch}} (3 pliki).
+    \item repozytorium AEM wydziału (\mbox{\code{ethz.ch}}\code{/content/dam/ethz/special-interest/infk/}) - prezentacje powitalne, regulaminy studiów i formularze (13 plików),
+    \item zbioru regulacji uczelnianych powiązanego z wiki ISG (\mbox{\code{rechtssammlung.sp.ethz.ch}}) - dyrektywy IT (4 pliki) oraz 2 pliki z katalogu \code{/pub/Main/AboutUsDocuments/} w serwisie \mbox{\code{isg.inf.ethz.ch}},
+    \item publikacji i prezentacji trzech grup badawczych: \mbox{\code{spcl.inf.ethz.ch}} (5 plików), \mbox{\code{netsec.ethz.ch}} (4 pliki) oraz \mbox{\code{files.sri.inf.ethz.ch}} (3 pliki).
 \end{itemize}
 
-Wszystkie pliki zbadano narzędziem \textbf{ExifTool }z modułami \code{perl-IO-Compress} i \code{perl-Compress-Raw-Zlib}, które rozpakowują strumienie \code{FlateDecode} i \code{ObjStm} \cite{ch5_exiftool}. Polecenie \code{exiftool -j -G1} odczytało słowniki \code{PDF}, bloki \code{XMP} oraz profile kolorów ICC (listing \ref{lst:ch5-exiftool-json}).
+Wszystkie pliki zbadano narzędziem \textbf{ExifTool} z modułami \code{perl-IO-Compress} i \code{perl-Compress-Raw-Zlib}, które rozpakowują strumienie \code{FlateDecode} i \code{ObjStm} \cite{ch5_exiftool}. Polecenie \code{exiftool -j -G1} odczytało słowniki \code{PDF}, bloki \code{XMP} oraz profile kolorów ICC (listing \ref{lst:ch5-exiftool-json}).
 
 \begin{lstlisting}[caption={Ekstrakcja metadanych PDF narzędziem ExifTool}, label={lst:ch5-exiftool-json}]
 $ exiftool -j -G1 pdfs/ > exiftool_dump.json
@@ -138,7 +138,7 @@ Specjalizację techniczną pracowników sprawdzono w otwartych bazach naukowych 
 
 \subsection{Powiązanie pseudonimów i kont (WhatsMyName)}\label{subsec:korelacja-whatsmyname}
 
-Z publicznych repozytoriów wybrano 7 charakterystycznych pseudonimów technicznych i sprawdzono je w \textbf{532} serwisach z bazy \textbf{WhatsMyName} (\code{wmn-data.json} b) \cite{whatsmyname_app}. Po odrzuceniu fałszywych dopasowań ze stron SPA (m.in. Duolingo, Roblox, Picsart, Scribd) z 90 surowych odpowiedzi HTTP potwierdzono rzeczywiste profile zestawione w tabeli \ref{tab:ch5-whatsmyname-korelacja} oraz na listingu \ref{lst:ch5-whatsmyname}.
+Z publicznych repozytoriów wybrano 7 charakterystycznych pseudonimów technicznych i sprawdzono je w \textbf{532} serwisach z bazy \textbf{WhatsMyName} (\code{wmn-data.json}) \cite{whatsmyname_app}. Po odrzuceniu fałszywych dopasowań ze stron SPA (m.in. Duolingo, Roblox, Picsart, Scribd) z 90 surowych odpowiedzi HTTP potwierdzono rzeczywiste profile zestawione w tabeli \ref{tab:ch5-whatsmyname-korelacja} oraz na listingu \ref{lst:ch5-whatsmyname}.
 
 \begin{table}[H]
     \centering
@@ -276,5 +276,5 @@ Zestawienie danych sieciowych, aplikacyjnych i osobowych daje trzy praktyczne wn
 \begin{enumerate}
     \item \textbf{Niska skuteczność masowych ataków na hasła:} Próby typu \textit{credential stuffing} (na bazie 29 wpisów \mbox{\code{@inf.ethz.ch}} lub 148 \mbox{\code{@ethz.ch}} w COMB) oraz \textit{password spraying} blokuje obowiązkowe MFA/OTP na \mbox{\code{access.ethz.ch}}, Exchange Online i \mbox{\code{sslvpn.ethz.ch}} oraz centralna kontrola blokad w \mbox{\code{password.ethz.ch}}.
     \item \textbf{Główne ryzyko: przejęcie sesji i osobne usługi laboratoryjne:} Centralne logowanie sprawia, że bardziej realistycznym zagrożeniem jest kradzież aktywnych tokenów sesyjnych przez złośliwe oprogramowanie na komputerze użytkownika (potwierdza to 18 trafień \mbox{\code{gitlab.inf.ethz.ch}}\code{/users/sign_in} w bazie infostealerów) oraz ataki pośredniczące w sesji (AitM) tam, gdzie nie wymuszono kluczy FIDO2. Dodatkowe ryzyko stwarzają osobne usługi laboratoryjne widoczne w LeakIX (rejestry kontenerów, Swagger UI, endpoint Ollama).
-    \item \textbf{Łączenie danych z wielu źródeł jako baza do socjotechniki:} Przewidywalne adresy \mbox{\code{imie.nazwisko@inf.ethz.ch}} (92,9\%), jawne role w katalogu, metadane systemów z PDF, szczegóły CI/CD oraz aktywne skrzynki funkcyjne dają atakującemu bardzo dobry materiał do wiarygodnej socjotechniki (rozdział \ref{ch:socjotechnika}) -- znacznie skuteczniejszy niż ataki słownikowe na główne bramy logowania.
+    \item \textbf{Łączenie danych z wielu źródeł jako baza do socjotechniki:} Przewidywalne adresy \mbox{\code{imie.nazwisko@inf.ethz.ch}} (92,9\%), jawne role w katalogu, metadane systemów z PDF, szczegóły CI/CD oraz aktywne skrzynki funkcyjne dają atakującemu bardzo dobry materiał do wiarygodnej socjotechniki (rozdział \ref{ch:socjotechnika}), znacznie skuteczniejszy niż ataki słownikowe na główne bramy logowania.
 \end{enumerate}

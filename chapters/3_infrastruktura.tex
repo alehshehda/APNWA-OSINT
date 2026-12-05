@@ -1,13 +1,5 @@
 \chapter{Pasywny rekonesans infrastruktury sieciowej i protokołów}\label{ch:infrastruktura}
 
-% ==============================================================================
-% ROZDZIAŁ 3 - WSKAZÓWKI I TO-DO DLA AGENTA PISZĄCEGO:
-% Rola: Osoba 1 (Infrastruktura sieciowa, protokoły L3/L4, krypto TLS, Shodan).
-% Cel: Pasywne zmapowanie BGP, pul IP, DNS/MX, rygoru SPF/DMARC, TLS i portów L4.
-% Interpretacja: Brak luk na L4 traktować jako High Security Posture (perymetr chroniony).
-% Objętość docelowa: ~7-8 stron.
-% ==============================================================================
-
 \section{Przestrzeń adresowa IP i routing autonomiczny}\label{sec:asn-ip}
 
 \subsection{System autonomiczny AS559 i routing BGP}\label{subsec:asn-bgp}
@@ -18,15 +10,15 @@ Podstawę łączności zewnętrznej Politechniki Federalnej w Zurychu (ETH Züri
 
 Analiza telemetryczna przeprowadzona z wykorzystaniem platform \textit{RIPE Stat} oraz \textit{Hurricane Electric BGP Toolkit} ujawnia architekturę tranzytową o najwyższym stopniu redundancji operacyjnej. Węzeł AS559 utrzymuje bezpośrednie sesje BGP z \textbf{1302 sąsiadami} (\textit{observed BGP neighbours}), osiągając globalną widoczność routingu na poziomie \textbf{99{,}7\%} dla monitorów IPv4 RIS (320 pełnych węzłów tranzytowych) oraz \textbf{100{,}0\%} dla węzłów IPv6 RIS (309 monitorów), co zilustrowano na rysunku \ref{fig:ripe-routing-status}.
 
-\Figure[0.70]{ripe_as559_routing_status.png}{Status globalnej widoczności routingu BGP oraz wolumen rozgłaszanych prefiksów AS559 -- platforma RIPE Stat}{fig:ripe-routing-status}
+\Figure[0.70]{ripe_as559_routing_status.png}{Status globalnej widoczności routingu BGP oraz wolumen rozgłaszanych prefiksów AS559 (platforma RIPE Stat)}{fig:ripe-routing-status}
 
 \lead{Węzły tranzytowe Tier-1 i partnerzy peeringowi (BGP Peers)}
 
 Propagacja tras BGP systemu AS559 opiera się na wielościeżkowym modelu \textit{multi-homed}, wykluczającym wystąpienie pojedynczego punktu awarii. Główny tranzyt międzykontynentalny realizowany jest przez wiodących globalnych operatorów Tier-1:
 \begin{itemize}
-    \item \textbf{Arelion (dawniej Telia Carrier, AS1299)} oraz \textbf{Hurricane Electric (AS6939)} -- dominujący dostawcy tranzytu globalnego i liderzy wdrożenia IPv6 (grube linie przepływu w grafie propagacji).
-    \item \textbf{Lumen / Level 3 (AS3356)}, \textbf{GTT Communications (AS3257)} oraz \textbf{Zayo Bandwidth (AS6461)} -- pomocnicze łącza tranzytowe zapewniające symetrię routingu.
-    \item \textbf{GÉANT Vereniging (AS20965)} -- dedykowane, ultra-wysokoprzepustowe łącze do ogólnoeuropejskiej sieci naukowo-badawczej.
+    \item \textbf{Arelion (dawniej Telia Carrier, AS1299)} oraz \textbf{Hurricane Electric (AS6939)} - dominujący dostawcy tranzytu globalnego i liderzy wdrożenia IPv6 (grube linie przepływu w grafie propagacji).
+    \item \textbf{Lumen / Level 3 (AS3356)}, \textbf{GTT Communications (AS3257)} oraz \textbf{Zayo Bandwidth (AS6461)} - pomocnicze łącza tranzytowe zapewniające symetrię routingu.
+    \item \textbf{GÉANT Vereniging (AS20965)} - dedykowane, ultra-wysokoprzepustowe łącze do ogólnoeuropejskiej sieci naukowo-badawczej.
 \end{itemize}
 
 \Figure[0.65]{as559_route_propagation.png}{Graf propagacji tras BGP AS559 do globalnych operatorów tranzytowych Tier-1 (Hurricane Electric BGP Toolkit)}{fig:as559-route-propagation}
@@ -37,7 +29,7 @@ Szczegółowa dekompozycja sesji peeringowych w podziale na protokoły IPv4 oraz
 
 \lead{Fizyczne punkty obecności i węzły wymiany ruchu (IXP)}
 
-Równolegle SWITCH utrzymuje bezpośrednią, fizyczną obecność w strategicznych europejskich i szwajcarskich punktach wymiany ruchu internetowego (\textit{Internet Exchange Points -- IXP}), zestawionych na rysunku \ref{fig:as559-ix}:
+Równolegle SWITCH utrzymuje bezpośrednią, fizyczną obecność w strategicznych europejskich i szwajcarskich punktach wymiany ruchu internetowego (\textit{Internet Exchange Points}, IXP), zestawionych na rysunku \ref{fig:as559-ix}:
 \begin{itemize}
     \item \textbf{SwissIX (Zurych, CH):} lokalny szwajcarski punkt wymiany (porty IPv4: \code{91.206.52.245}, \code{91.206.52.53}; porty IPv6: \code{2001:7f8:24::15}, \code{2001:7f8:24::35}), gwarantujący bezpośrednią, beztranzytową komunikację z głównymi szwajcarskimi dostawcami usług komercyjnych (Swisscom, Sunrise, Init7).
     \item \textbf{Equinix Zurich (Zurych, CH):} kluczowy komercyjny węzeł kolokacyjny w aglomeracji Zurychu (\code{194.42.48.11}).
@@ -92,7 +84,7 @@ Z perspektywy rekonesansu D-INFK kluczowe znaczenie ma identyfikacja bloków nal
 
 \subsection{Podsieci IPv4 i IPv6 dedykowane dla D-INFK}\label{subsec:pule-ip}
 
-Choć z perspektywy globalnej tablicy routingu BGP cała przestrzeń adresowa Politechniki Federalnej w Zurychu jest rozgłaszana jako pojedynczy, zagregowany blok \code{129.132.0.0/16} (\textit{netname: ETH-ETHER}), z punktu widzenia rekonesansu ukierunkowanego na Wydział Informatyki (D-INFK) kluczowe znaczenie ma rozpoznanie wewnętrznej struktury tej sieci. Analiza bazy RIPE Database potwierdziła, że w publicznym rejestrze nie wydzielono mniejszych obiektów \code{inetnum} przypisanych bezpośrednio do poszczególnych wydziałów czy budynków. Całość podziału adresacji na podsieci wydziałowe realizowana jest wewnętrznie przez centralny dział IT uczelni (\textit{Informatikdienste -- ID}) we współpracy z wyspecjalizowanymi grupami wsparcia technicznego jednostek, w tym z grupą \textbf{ISG D-INFK} (\textit{Infrastructure Services Group}).
+Choć z perspektywy globalnej tablicy routingu BGP cała przestrzeń adresowa Politechniki Federalnej w Zurychu jest rozgłaszana jako pojedynczy, zagregowany blok \code{129.132.0.0/16} (\textit{netname: ETH-ETHER}), z punktu widzenia rekonesansu ukierunkowanego na Wydział Informatyki (D-INFK) kluczowe znaczenie ma rozpoznanie wewnętrznej struktury tej sieci. Analiza bazy RIPE Database potwierdziła, że w publicznym rejestrze nie wydzielono mniejszych obiektów \code{inetnum} przypisanych bezpośrednio do poszczególnych wydziałów czy budynków. Całość podziału adresacji na podsieci wydziałowe realizowana jest wewnętrznie przez centralny dział IT uczelni (\textit{Informatikdienste}, ID) we współpracy z wyspecjalizowanymi grupami wsparcia technicznego jednostek, w tym z grupą \textbf{ISG D-INFK} (\textit{Infrastructure Services Group}).
 
 Jak wynika z publicznie dostępnej dokumentacji procesowej ISG, zarządzanie adresacją w obrębie kampusu opiera się na sformalizowanych przepływach pracy koordynatorów IT. Przyłączenia przewodowe w budynkach wydziałowych wykorzystują mechanizm dynamicznego przypisywania sieci VLAN (w tym dedykowanych sieci typu CX-VLAN) w oparciu o standard uwierzytelniania IEEE 802.1X oraz centralny serwer DHCP. Dodatkowo, w celu uniknięcia kolizji routingu z krytycznymi usługami wewnątrz bloku \code{129.132.0.0/16}, dokumentacja ISG nakazuje stosowanie przez pracowników i studentów odizolowanej przestrzeni prywatnej \code{10.233.0.0/16} dla lokalnych środowisk kontenerowych (Docker oraz Podman).
 
@@ -102,13 +94,13 @@ Cennym źródłem informacji wywiadowczych o topologii wewnętrznej bez konieczn
 \begin{center}
 \code{<jednostka>-<grupa\_isg>-<budynek>-<rola>-<identyfikator>.ethz.ch}
 \end{center}
-Zastosowanie tak opisowego schematu stanowi istotną informację z perspektywy rekonesansu OSINT (\textit{Information Disclosure}). Pozwala ono atakującemu zidentyfikować nie tylko przynależność wydziałową hosta (np. \code{infk} dla D-INFK, \code{itet} dla D-ITET), ale również jego rolę operacyjną (\code{idvm} dla maszyn wirtualnych, \code{cntr} dla hostów kontenerowych, \code{icinga2.inf.ethz.ch} dla systemu monitoringu czy serię serwerów \code{isginf1}--\code{isginf6.inf.ethz.ch} w puli \code{129.132.0.0/24}, widoczną na rysunku~\ref{fig:he-ptr}). Adresy nieprzypisane do stałych usług otrzymują natomiast generyczne nazwy w domenie \code{net4.ethz.ch} (np. \code{129-132-0-116.net4.ethz.ch}).
+Zastosowanie tak opisowego schematu stanowi istotną informację z perspektywy rekonesansu OSINT (\textit{Information Disclosure}). Pozwala ono atakującemu zidentyfikować nie tylko przynależność wydziałową hosta (np. \code{infk} dla D-INFK, \code{itet} dla D-ITET), ale również jego rolę operacyjną (\code{idvm} dla maszyn wirtualnych, \code{cntr} dla hostów kontenerowych, \code{icinga2.inf.ethz.ch} dla systemu monitoringu czy serię serwerów \code{isginf1}--\code{isginf6.inf.ethz.ch} w puli \code{129.132.0.0/24}, widoczną na rysunku \ref{fig:he-ptr}). Adresy nieprzypisane do stałych usług otrzymują natomiast generyczne nazwy w domenie \code{net4.ethz.ch} (np. \code{129-132-0-116.net4.ethz.ch}).
 
 \Figure[0.52]{he_129_132_dns_ptr.png}{Rekordy PTR węzłów D-INFK (\code{icinga2}, \code{isginf1--6}) oraz puli \code{net4.ethz.ch} w sieci 129.132.0.0/24 (Hurricane Electric BGP Toolkit)}{fig:he-ptr}
 
 \lead{Kluczowe segmenty sieciowe i punkty dostępowe D-INFK}
 
-Korelacja danych z publicznej dokumentacji technicznej \code{isg.inf.ethz.ch}, pasywnych rekordów DNS (\textit{A}, \textit{AAAA}, \textit{CNAME}, \textit{TXT}) oraz pasywnych baz skanerów internetowych (\textit{Shodan}) pozwoliła wyodrębnić główne strefy sieciowe obsługujące zasoby D-INFK. Ich szczegółową klasyfikację przedstawiono w tabeli~\ref{tab:dinfk-podsieci}.
+Korelacja danych z publicznej dokumentacji technicznej \code{isg.inf.ethz.ch}, pasywnych rekordów DNS (\textit{A}, \textit{AAAA}, \textit{CNAME}, \textit{TXT}) oraz pasywnych baz skanerów internetowych (\textit{Shodan}) pozwoliła wyodrębnić główne strefy sieciowe obsługujące zasoby D-INFK. Ich szczegółową klasyfikację przedstawiono w tabeli \ref{tab:dinfk-podsieci}.
 
 \begin{table}[H]
 \caption{Zidentyfikowane segmenty sieciowe i węzły infrastruktury D-INFK (ISG, DNS, Shodan)}
@@ -168,9 +160,9 @@ Analiza zmapowanych podsieci wskazuje na wyraźne rozwarstwienie funkcjonalne in
 
 Zestawienie danych z dokumentacji ISG oraz pasywnej ekspozycji zewnętrznej pozwala precyzyjnie ocenić architekturę bezpieczeństwa budynku CAB (\textit{Universitätstrasse 6}):
 \begin{enumerate}
-    \item \textbf{Pełna izolacja stacji roboczych i laboratoriów studenckich w CAB:} Dokumentacja ISG jednoznacznie potwierdza, że stacje robocze w publicznych salach komputerowych (\code{CAB H 56}, \code{CAB H 57}) oraz otwartych strefach roboczych (\code{CAB F 31}, \code{CAB G 41}) są całkowicie odizolowane od bezpośredniego ruchu przychodzącego z sieci Internet. Dostęp zdalny do zasobów wewnętrznych wymaga przejścia przez uwierzytelnione bastiony SSH (\code{jumphost1/2.inf.ethz.ch}, rysunek~\ref{fig:isg-jumphosts}) lub bramę \code{sslvpn.ethz.ch}. Co istotne, brama VPN wymusza ścisłą separację logiczną ról poprzez odrębne grupy dostępowe i sufiksy domenowe: \code{@staff-net.ethz.ch} (\code{-g staff-net}) dla pracowników i doktorantów oraz \code{@student-net.ethz.ch} (\code{-g student-net}) dla studentów (rysunek~\ref{fig:isg-vpn}), co skutecznie ogranicza ruch boczny.
+    \item \textbf{Pełna izolacja stacji roboczych i laboratoriów studenckich w CAB:} Dokumentacja ISG jednoznacznie potwierdza, że stacje robocze w publicznych salach komputerowych (\code{CAB H 56}, \code{CAB H 57}) oraz otwartych strefach roboczych (\code{CAB F 31}, \code{CAB G 41}) są całkowicie odizolowane od bezpośredniego ruchu przychodzącego z sieci Internet. Dostęp zdalny do zasobów wewnętrznych wymaga przejścia przez uwierzytelnione bastiony SSH (\code{jumphost1/2.inf.ethz.ch}, rysunek \ref{fig:isg-jumphosts}) lub bramę \code{sslvpn.ethz.ch}. Co istotne, brama VPN wymusza ścisłą separację logiczną ról poprzez odrębne grupy dostępowe i sufiksy domenowe: \code{@staff-net.ethz.ch} (\code{-g staff-net}) dla pracowników i doktorantów oraz \code{@student-net.ethz.ch} (\code{-g student-net}) dla studentów (rysunek \ref{fig:isg-vpn}), co skutecznie ogranicza ruch boczny.
     \item \textbf{Fizyczna koncentracja infrastruktury krytycznej:} Kluczowe serwery wydziałowe oraz sprzęt sieciowy zlokalizowano w wydzielonych, chronionych serwerowniach budynku CAB (\code{CAB D 53.1} oraz \code{CAB D 56}), oddzielonych fizycznie i logicznie od ogólnodostępnych pracowni studenckich. Gniazda Ethernet w pomieszczeniach biurowych i dydaktycznych podlegają dynamicznemu krosowaniu VLAN-ów poprzez 802.1X, co uniemożliwia trywialne wpięcie nieautoryzowanego urządzenia do podsieci serwerowej.
-    \item \textbf{Asymetria bezpieczeństwa na węzłach badawczych (Shadow IT / Research Nodes):} Pomimo wzorowej izolacji stacji klienckich w budynku CAB, pasywna analiza \textit{Shodan} ujawniła, że wybrane serwery obliczeniowe i katedralne pozostają bezpośrednio wystawione na ruch zewnętrzny bez restrykcyjnej filtracji brzegowej. Przykładem są serwery \code{ast-epyc1} oraz \code{ast-epyc3--5} z otwartą usługą RPC \code{portmapper} (port 111 TCP/UDP), serwer katedralny \code{htor.inf.ethz.ch} działający na przestarzałym silniku Apache 2.4.25 z dodatkowymi portami niestandardowymi (6666, 9999, 10443) oraz sieciowa drukarka 3D \code{ultimakers5.inf.ethz.ch}. Stanowi to dowód na istnienie zdecentralizowanej administracji na poziomie pojedynczych katedr badawczych, co zostanie szczegółowo przeanalizowane w podrozdziale~\ref{sec:shodan-censys}.
+    \item \textbf{Asymetria bezpieczeństwa na węzłach badawczych (Shadow IT / Research Nodes):} Pomimo wzorowej izolacji stacji klienckich w budynku CAB, pasywna analiza \textit{Shodan} ujawniła, że wybrane serwery obliczeniowe i katedralne pozostają bezpośrednio wystawione na ruch zewnętrzny bez restrykcyjnej filtracji brzegowej. Przykładem są serwery \code{ast-epyc1} oraz \code{ast-epyc3--5} z otwartą usługą RPC \code{portmapper} (port 111 TCP/UDP), serwer katedralny \code{htor.inf.ethz.ch} działający na przestarzałym silniku Apache 2.4.25 z dodatkowymi portami niestandardowymi (6666, 9999, 10443) oraz sieciowa drukarka 3D \code{ultimakers5.inf.ethz.ch}. Stanowi to dowód na istnienie zdecentralizowanej administracji na poziomie pojedynczych katedr badawczych, co zostanie szczegółowo przeanalizowane w podrozdziale \ref{sec:shodan-censys}.
 \end{enumerate}
 
 \section{Analiza rejestracyjna WHOIS i RDAP}\label{sec:whois-rdap}
@@ -183,9 +175,9 @@ W celu ustalenia statusu prawnego oraz parametrów delegacji zasobów sieciowych
 
 \lead{Analiza obiektów RIPE \code{inetnum} oraz \code{inet6num}}
 
-Przegląd wpisów w bazie RIPE potwierdził, że główna pula adresowa IPv4 uczelni (\code{129.132.0.0 - 129.132.255.255}) figuruje pod nazwą \code{ETH-ETHER}. Zasób ten posiada status historyczny \code{LEGACY} z datą utworzenia oznaczoną jako \code{1970-01-01T00:00:00Z} oraz ostatnią modyfikacją z dnia \code{2016-04-14} (rysunek~\ref{fig:ripe-inetnum}). Brak jakichkolwiek zmian w obiekcie od ponad dekady świadczy o wyjątkowej stabilności zarządzania przestrzenią adresową.
+Przegląd wpisów w bazie RIPE potwierdził, że główna pula adresowa IPv4 uczelni (\code{129.132.0.0 - 129.132.255.255}) figuruje pod nazwą \code{ETH-ETHER}. Zasób ten posiada status historyczny \code{LEGACY} z datą utworzenia oznaczoną jako \code{1970-01-01T00:00:00Z} oraz ostatnią modyfikacją z dnia \code{2016-04-14} (rysunek \ref{fig:ripe-inetnum}). Brak jakichkolwiek zmian w obiekcie od ponad dekady świadczy o wyjątkowej stabilności zarządzania przestrzenią adresową.
 
-Równolegle zweryfikowano obiekt \code{inet6num} dla bloku \code{2001:67c:10ec::/48} (rysunek~\ref{fig:ripe-inet6num}). W przeciwieństwie do historycznej alokacji IPv4, przestrzeń IPv6 nosi nazwę \code{ETHZ-NET-IPv6}, posiada status \code{ASSIGNED PI} oraz powiązany obiekt \code{route6} rozgłaszany bezpośrednio z systemu autonomicznego \code{AS559} (\code{mnt-by: AS559-MNT}). Przestrzeń ta została przydzielona 18 września 2012 roku i podobnie jak blok IPv4 ostatnią aktualizację przeszła w dniu 14 kwietnia 2016 roku.
+Równolegle zweryfikowano obiekt \code{inet6num} dla bloku \code{2001:67c:10ec::/48} (rysunek \ref{fig:ripe-inet6num}). W przeciwieństwie do historycznej alokacji IPv4, przestrzeń IPv6 nosi nazwę \code{ETHZ-NET-IPv6}, posiada status \code{ASSIGNED PI} oraz powiązany obiekt \code{route6} rozgłaszany bezpośrednio z systemu autonomicznego \code{AS559} (\code{mnt-by: AS559-MNT}). Przestrzeń ta została przydzielona 18 września 2012 roku i podobnie jak blok IPv4 ostatnią aktualizację przeszła w dniu 14 kwietnia 2016 roku.
 
 \begin{figure}[H]
     \centering
@@ -205,7 +197,7 @@ Równolegle zweryfikowano obiekt \code{inet6num} dla bloku \code{2001:67c:10ec::
 
 \lead{Weryfikacja domeny \code{ethz.ch} w rejestrze SWITCH NIC i RDAP}
 
-Analiza rejestracyjna domeny nadrzędnej \code{ethz.ch} (z której subdomena wydziałowa \code{inf.ethz.ch} dziedziczy strefę delegacji oraz politykę własnościową) przeprowadzona za pomocą interfejsu \code{nic.ch} oraz protokołu \textit{RDAP} (\code{https://rdap.nic.ch/domain/ethz.ch}) wykazała następujące parametry (rysunek~\ref{fig:nic-ethz}):
+Analiza rejestracyjna domeny nadrzędnej \code{ethz.ch} (z której subdomena wydziałowa \code{inf.ethz.ch} dziedziczy strefę delegacji oraz politykę własnościową) przeprowadzona za pomocą interfejsu \code{nic.ch} oraz protokołu \textit{RDAP} (\code{https://rdap.nic.ch/domain/ethz.ch}) wykazała następujące parametry (rysunek \ref{fig:nic-ethz}):
 \begin{itemize}
     \item \textbf{Rejestrator (\textit{Registrar}):} szwajcarski operator \textbf{Infomaniak Network SA} (Les Acacias, CH-1227, \code{support@infomaniak.com}), co potwierdza przechowywanie delegacji domeny w zaufanej, krajowej jurysdykcji szwajcarskiej.
     \item \textbf{Wiek i status rejestracji:} pierwsza rejestracja domeny nastąpiła przed 1 stycznia 1996 roku, a aktualny status w protokole RDAP to \code{active}.
@@ -215,7 +207,7 @@ Analiza rejestracyjna domeny nadrzędnej \code{ethz.ch} (z której subdomena wyd
 
 \Figure[0.58]{nic_ethz_ch_whois.png}{Wpis rejestracyjny domeny ethz.ch w krajowym rejestrze SWITCH NIC (nic.ch)}{fig:nic-ethz}
 
-Wszystkie kluczowe parametry rejestracyjne zasobów adresowych i domenowych zestawiono zbiorczo w tabeli~\ref{tab:whois-zestawienie}.
+Wszystkie kluczowe parametry rejestracyjne zasobów adresowych i domenowych zestawiono zbiorczo w tabeli \ref{tab:whois-zestawienie}.
 
 \begin{table}[H]
 \caption{Zestawienie wpisów rejestracyjnych WHOIS/RDAP dla zasobów ETH Zürich i D-INFK}
@@ -238,9 +230,9 @@ Domena \code{ethz.ch} (nadrzędna dla \code{inf.ethz.ch}) & SWITCH NIC / RDAP \n
 
 Szczegółowa inspekcja powiązanych obiektów organizacyjnych i kontaktowych w bazie RIPE Database pozwoliła dokładnie zrekonstruować strukturę odpowiedzialności operacyjnej oraz kanały reagowania na incydenty bezpieczeństwa w ETH Zürich:
 \begin{itemize}
-    \item \textbf{Obiekt organizacyjny \code{ORG-ETHZ1-RIPE}:} Zarejestrowany pod adresem głównym uczelni, ze skrzynką administracyjną \code{hostmaster@ethz.ch} oraz powiadomieniami zmian kierowanymi do operatora akademickiego (\code{ref-nfy: hostmaster@switch.ch}). Obiekt jest utrzymywany przez \code{SWITCH-MNT} i był aktualizowany w dniu \code{2026-05-13} (rysunek~\ref{fig:ripe-org}).
-    \item \textbf{Rola techniczna i nadużyć \code{HE688-RIPE} (\code{Hostmaster ETHZ}):} Atrybuty \code{tech-c} oraz \code{abuse-c} wskazują na zbiorczy obiekt funkcyjny jednostki \textit{ID ICT-Networks} (utworzony 22 czerwca 2005 r., ostatnia modyfikacja 30 listopada 2017 r.), który definiuje oficjalną skrzynkę zgłoszeń incydentów \code{abuse-mailbox: abuse@ethz.ch} oraz centralny numer telefonu działu sieciowego \code{+41 44 632 3555} (rysunek~\ref{fig:ripe-role}).
-    \item \textbf{Kontakt imienny \code{AW1297-RIPE}:} Jako główny kontakt administracyjny (\code{admin-c}) dla obiektu \code{ORG-ETHZ1-RIPE}, roli \code{HE688-RIPE} oraz puli IPv6 wskazano imiennego pracownika działu \textit{ID ICT-Networks} -- \anon{Administrator_ID_ICT_01} (obiekt utworzony 17 marca 2009 r., modyfikowany w listopadzie 2017 r.).
+    \item \textbf{Obiekt organizacyjny \code{ORG-ETHZ1-RIPE}:} Zarejestrowany pod adresem głównym uczelni, ze skrzynką administracyjną \code{hostmaster@ethz.ch} oraz powiadomieniami zmian kierowanymi do operatora akademickiego (\code{ref-nfy: hostmaster@switch.ch}). Obiekt jest utrzymywany przez \code{SWITCH-MNT} i był aktualizowany w dniu \code{2026-05-13} (rysunek \ref{fig:ripe-org}).
+    \item \textbf{Rola techniczna i nadużyć \code{HE688-RIPE} (\code{Hostmaster ETHZ}):} Atrybuty \code{tech-c} oraz \code{abuse-c} wskazują na zbiorczy obiekt funkcyjny jednostki \textit{ID ICT-Networks} (utworzony 22 czerwca 2005 r., ostatnia modyfikacja 30 listopada 2017 r.), który definiuje oficjalną skrzynkę zgłoszeń incydentów \code{abuse-mailbox: abuse@ethz.ch} oraz centralny numer telefonu działu sieciowego \code{+41 44 632 3555} (rysunek \ref{fig:ripe-role}).
+    \item \textbf{Kontakt imienny \code{AW1297-RIPE}:} Jako główny kontakt administracyjny (\code{admin-c}) dla obiektu \code{ORG-ETHZ1-RIPE}, roli \code{HE688-RIPE} oraz puli IPv6 wskazano imiennego pracownika działu \textit{ID ICT-Networks}, \anon{Administrator_ID_ICT_01} (obiekt utworzony 17 marca 2009 r., modyfikowany w listopadzie 2017 r.).
 \end{itemize}
 
 \begin{figure}[H]
@@ -271,7 +263,7 @@ Z perspektywy oceny powierzchni ataku na warstwę administracyjną i rejestracyj
 \begin{enumerate}
     \item \textbf{Brak ryzyka przejęcia domeny (\textit{Domain Hijacking}):} Ponad trzydziestoletnia historia rejestracji domeny \code{ethz.ch} (przed 1996 r.), obsługa przez szwajcarskiego rejestratora korporacyjnego Infomaniak Network SA oraz aktywne zabezpieczenie \textbf{DNSSEC} praktycznie eliminują możliwość nieuprawnionego transferu domeny lub podmiany rekordów delegacji. Subdomena \code{inf.ethz.ch} nie stanowi odrębnego bytu rejestracyjnego, przez co jest w pełni chroniona polityką domeny głównej.
     \item \textbf{Wielopoziomowa ochrona obiektów w RIPE NCC:} Obiekty \code{inetnum} i \code{inet6num} nie uległy żadnej modyfikacji od kwietnia 2016 roku, a obiekty kontaktowe (\code{HE688-RIPE}, \code{AW1297-RIPE}) pozostają niezmienne od listopada 2017 roku. Wszystkie wpisy są chronione przez mechanizmy uwierzytelniające \code{SWITCH-MNT} (z powiadamianiem \code{hostmaster@switch.ch}) oraz opiekunów rejestru RIPE, co wyklucza ryzyko przejęcia bloków IP.
-    \item \textbf{Jawność danych osobowych jako wektor socjotechniczny:} Choć bezpośrednie zgłoszenia nadużyć kierowane są na zbiorcze skrzynki \code{abuse@ethz.ch} i \code{hostmaster@ethz.ch}, to publiczne powiązanie konkretnego pracownika w obiekcie \code{AW1297-RIPE} (\textit{ID ICT-Networks}) oraz ujawnienie imiennego składu całego zespołu ETH CSIRT wraz z lokalizacją (\code{OCT G 12}) i numerami telefonów stanowi wartościowy materiał wywiadowczy dla ukierunkowanych ataków socjotechnicznych (\textit{spear-phishing} / \textit{vishing}), co zostanie wykorzystane przy projektowaniu scenariuszy w Rozdziale~\ref{ch:socjotechnika}.
+    \item \textbf{Jawność danych osobowych jako wektor socjotechniczny:} Choć bezpośrednie zgłoszenia nadużyć kierowane są na zbiorcze skrzynki \code{abuse@ethz.ch} i \code{hostmaster@ethz.ch}, to publiczne powiązanie konkretnego pracownika w obiekcie \code{AW1297-RIPE} (\textit{ID ICT-Networks}) oraz ujawnienie imiennego składu całego zespołu ETH CSIRT wraz z lokalizacją (\code{OCT G 12}) i numerami telefonów stanowi wartościowy materiał wywiadowczy dla ukierunkowanych ataków socjotechnicznych (\textit{spear-phishing} / \textit{vishing}), co zostanie wykorzystane przy projektowaniu scenariuszy w Rozdziale \ref{ch:socjotechnika}.
 \end{enumerate}
 
 \section{Konfiguracja DNS i bezpieczeństwo poczty}\label{sec:dns-poczta}
@@ -284,10 +276,10 @@ Pasywne odpytanie rekordów strefowych dla domeny nadrzędnej \code{ethz.ch} ora
 
 \lead{Model Hidden Primary (SOA, NS) i brak odrębnej delegacji subdomeny}
 
-Kluczową obserwacją architektoniczną jest fakt, że subdomena \code{inf.ethz.ch} nie posiada własnych rekordów \code{NS} ani osobnej podstrefy delegowanej na serwery wydziałowe -- wszystkie rekordy D-INFK są utrzymywane bezpośrednio wewnątrz monolitycznej strefy głównej \code{ethz.ch}. Analiza rekordu \code{SOA} oraz audyt delegacji na poziomie serwera rejestru krajowego \code{f.nic.ch} w narzędziu \textit{IntoDNS} (rysunek~\ref{fig:intodns-ns}) ujawniają klasyczną architekturę ukrytego serwera nadrzędnego:
+Kluczową obserwacją architektoniczną jest fakt, że subdomena \code{inf.ethz.ch} nie posiada własnych rekordów \code{NS} ani osobnej podstrefy delegowanej na serwery wydziałowe: wszystkie rekordy D-INFK są utrzymywane bezpośrednio wewnątrz monolitycznej strefy głównej \code{ethz.ch}. Analiza rekordu \code{SOA} oraz audyt delegacji na poziomie serwera rejestru krajowego \code{f.nic.ch} w narzędziu \textit{IntoDNS} (rysunek \ref{fig:intodns-ns}) ujawniają klasyczną architekturę ukrytego serwera nadrzędnego:
 \begin{itemize}
     \item jako serwer źródłowy (\code{MNAME}) wskazano niepublikowany na zewnątrz węzeł \code{ns.ethz.ch} (kontakt: \code{hostmaster@ethz.ch}, numer seryjny \code{472701}, parametry synchronizacji: \code{refresh 10800 s}, \code{retry 3600 s}, \code{expire 604800 s} oraz krótki domyślny czas życia \code{TTL 300 s} ułatwiający szybkie przełączanie awaryjne),
-    \item ruch zapytań publicznych obsługują trzy serwery wtórne (\code{TTL 3600 s}) z poprawnie skonfigurowanymi rekordami sklejającymi (\textit{Glue Records} zgodnie z RFC~1912), rozproszone pomiędzy dwie niezależne sieci autonomiczne: dwa węzły kampusowe (\code{ns1.ethz.ch} -- \code{129.132.98.8} / \code{2001:67c:10ec::a} oraz \code{ns2.ethz.ch} -- \code{129.132.250.8} / \code{2001:67c:10ec::b}) oraz zewnętrzny węzeł zapasowy operatora akademickiego SWITCH (\code{ns2.switch.ch} -- \code{130.59.31.29} / \code{2001:620:0:ff::2f}).
+    \item ruch zapytań publicznych obsługują trzy serwery wtórne (\code{TTL 3600 s}) z poprawnie skonfigurowanymi rekordami sklejającymi (\textit{Glue Records} zgodnie z RFC 1912), rozproszone pomiędzy dwie niezależne sieci autonomiczne: dwa węzły kampusowe (\code{ns1.ethz.ch}: \code{129.132.98.8} / \code{2001:67c:10ec::a} oraz \code{ns2.ethz.ch}: \code{129.132.250.8} / \code{2001:67c:10ec::b}) oraz zewnętrzny węzeł zapasowy operatora akademickiego SWITCH (\code{ns2.switch.ch}: \code{130.59.31.29} / \code{2001:620:0:ff::2f}).
 \end{itemize}
 Ukrycie głównego serwera \code{ns.ethz.ch} za serwerami wtórnymi skutecznie chroni proces zarządzania strefą przed ukierunkowanymi atakami odmowy usługi oraz próbami bezpośredniej eksploatacji interfejsu administracyjnego DNS.
 
@@ -295,15 +287,15 @@ Ukrycie głównego serwera \code{ns.ethz.ch} za serwerami wtórnymi skutecznie c
 
 \lead{Kryptograficzna walidacja łańcucha DNSSEC}
 
-Weryfikacja przeprowadzona narzędziem \textit{Verisign DNSSEC Analyzer} (rysunek~\ref{fig:verisign-dnssec}) potwierdziła pełną spójność i poprawność podpisów kryptograficznych od strefy głównej (\code{.}) przez rejestr krajowy \code{ch} (\code{DS=58745/SHA-256}) aż do strefy \code{ethz.ch} (\code{DS=43502/SHA-256}). Uczelnia wykorzystuje nowoczesny algorytm krzywych eliptycznych \textbf{ECDSAP256SHA256} (klucz podpisujący \code{DNSKEY=43502/SEP}), którym bezpośrednio uwierzytelniane są rekordy adresowe wydziału (w tym rekord \code{A 129.132.19.216} dla \code{inf.ethz.ch} opatrzony podpisem \code{RRSIG=43502}). Rozwiązanie to gwarantuje pełną odporność na ataki podmiany odpowiedzi DNS w tranzycie.
+Weryfikacja przeprowadzona narzędziem \textit{Verisign DNSSEC Analyzer} (rysunek \ref{fig:verisign-dnssec}) potwierdziła pełną spójność i poprawność podpisów kryptograficznych od strefy głównej (\code{.}) przez rejestr krajowy \code{ch} (\code{DS=58745/SHA-256}) aż do strefy \code{ethz.ch} (\code{DS=43502/SHA-256}). Uczelnia wykorzystuje nowoczesny algorytm krzywych eliptycznych \textbf{ECDSAP256SHA256} (klucz podpisujący \code{DNSKEY=43502/SEP}), którym bezpośrednio uwierzytelniane są rekordy adresowe wydziału (w tym rekord \code{A 129.132.19.216} dla \code{inf.ethz.ch} opatrzony podpisem \code{RRSIG=43502}). Rozwiązanie to gwarantuje pełną odporność na ataki podmiany odpowiedzi DNS w tranzycie.
 
 \Figure[0.56]{verisign_dnssec_inf.png}{Pełna walidacja łańcucha zaufania DNSSEC dla subdomeny inf.ethz.ch z algorytmem ECDSAP256SHA256 (Verisign DNSSEC Analyzer)}{fig:verisign-dnssec}
 
 \lead{Infrastruktura pocztowa (MX) i rekordy usługowe (TXT)}
 
-Analiza rekordów kierowania poczty (\code{MX}) wykazała odejście od tradycyjnych, lokalnych bramek pocztowych na rzecz chmurowego filtra brzegowego \textbf{Microsoft Exchange Online Protection (EOP)} w systemie autonomicznym \code{AS8075} (rysunek~\ref{fig:dns-inf-overview}). Zarówno domena główna (\code{0 ethz-ch.mail.protection.outlook.com}), jak i subdomena wydziałowa (\code{0 inf-ethz-ch.mail.protection.outlook.com}) posiadają dedykowane punkty końcowe z obsługą czterech adresów IPv4 (\code{52.101.185.12}--\code{.14}, \code{52.101.187.1}) oraz czterech adresów IPv6 (\code{2a01:111:f403:ca3c::...}), zlokalizowanych w szwajcarskim regionie przetwarzania danych Microsoftu. Integrację z chmurą Microsoft 365 potwierdza również token weryfikacyjny w rekordzie \code{TXT} (\code{MS=C9ACE593AD931F66157E2F02E496E44774E970BB}).
+Analiza rekordów kierowania poczty (\code{MX}) wykazała odejście od tradycyjnych, lokalnych bramek pocztowych na rzecz chmurowego filtra brzegowego \textbf{Microsoft Exchange Online Protection (EOP)} w systemie autonomicznym \code{AS8075} (rysunek \ref{fig:dns-inf-overview}). Zarówno domena główna (\code{0 ethz-ch.mail.protection.outlook.com}), jak i subdomena wydziałowa (\code{0 inf-ethz-ch.mail.protection.outlook.com}) posiadają dedykowane punkty końcowe z obsługą czterech adresów IPv4 (\code{52.101.185.12}--\code{.14}, \code{52.101.187.1}) oraz czterech adresów IPv6 (\code{2a01:111:f403:ca3c::...}), zlokalizowanych w szwajcarskim regionie przetwarzania danych Microsoftu. Integrację z chmurą Microsoft 365 potwierdza również token weryfikacyjny w rekordzie \code{TXT} (\code{MS=C9ACE593AD931F66157E2F02E496E44774E970BB}).
 
-Dodatkowym artefaktem technologicznym wykrytym w strefie \code{TXT} domeny \code{inf.ethz.ch} jest wpis \code{x-sciondiscovery=8041}, wskazujący punkt odkrywania topologii dla architektury sieciowej nowej generacji \textbf{SCION}, rozwijanej badawczo bezpośrednio na Wydziale Informatyki ETH Zürich. Zbiorcze zestawienie zidentyfikowanych rekordów strefowych ujęto w tabeli~\ref{tab:dns-rekordy}.
+Dodatkowym artefaktem technologicznym wykrytym w strefie \code{TXT} domeny \code{inf.ethz.ch} jest wpis \code{x-sciondiscovery=8041}, wskazujący punkt odkrywania topologii dla architektury sieciowej nowej generacji \textbf{SCION}, rozwijanej badawczo bezpośrednio na Wydziale Informatyki ETH Zürich. Zbiorcze zestawienie zidentyfikowanych rekordów strefowych ujęto w tabeli \ref{tab:dns-rekordy}.
 
 \Figure[0.88]{dns_records_inf_overview.jpg}{Zestawienie rekordów A, AAAA, MX (Microsoft EOP w regionie szwajcarskim) oraz TXT dla domeny inf.ethz.ch}{fig:dns-inf-overview}
 
@@ -336,7 +328,7 @@ Pasywny audyt rekordów uwierzytelniania nadawców (\code{TXT} oraz \code{CNAME}
 
 \lead{Analiza polityki SPF i spłaszczania rekordów (\code{\_id.ethz.ch})}
 
-Dla domeny nadrzędnej \code{ethz.ch} opublikowano zwięzły rekord \code{v=spf1 include:\_id.ethz.ch -all}, natomiast subdomena \code{inf.ethz.ch} rozszerza tę listę o dziewięć jawnie autoryzowanych hostów wydziałowych (rysunek~\ref{fig:mxtoolbox-spf}):
+Dla domeny nadrzędnej \code{ethz.ch} opublikowano zwięzły rekord \code{v=spf1 include:\_id.ethz.ch -all}, natomiast subdomena \code{inf.ethz.ch} rozszerza tę listę o dziewięć jawnie autoryzowanych hostów wydziałowych (rysunek \ref{fig:mxtoolbox-spf}):
 \begin{quote}
 \code{v=spf1 include:\_id.ethz.ch ip4:129.132.216.38 ip4:129.132.17.197 ip4:129.132.17.198 ip4:129.132.216.55 ip4:129.132.216.45 ip4:129.132.161.149 ip4:129.132.216.35 ip4:129.132.216.59 ip4:129.132.10.116 -all}
 \end{quote}
@@ -344,11 +336,11 @@ Zestawienie to potwierdza \textbf{hybrydową architekturę pocztową}: o ile ruc
 
 \Figure[0.88]{mxtoolbox_spf_inf.png}{Rozkład dyrektyw rekordu SPF dla domeny inf.ethz.ch z kwalifikatorem -all (MXToolbox)}{fig:mxtoolbox-spf}
 
-Rekursywne rozwinięcie dyrektywy \code{include:\_id.ethz.ch} wykazało zastosowanie mechanizmu spłaszczania SPF (\textit{SPF Flattening}) rozbitego na osiem zagnieżdżonych rekordów (\code{\_id.ethz.ch} $\rightarrow$ \code{spf1} $\rightarrow$ \dots $\rightarrow$ \code{spf7.\_id.ethz.ch}). Oznacza to wykorzystanie \textbf{8 z 10 dopuszczalnych zapytań DNS} przewidzianych w standardzie RFC~7208, pozostawiając niewielki margines przed wystąpieniem błędu \code{PermError}. Ponadto w spłaszczonych blokach autoryzowano nie tylko zakresy Microsoft 365 (\code{40.92.0.0/15}, \code{52.100.0.0/15}, \code{104.47.0.0/17}), lecz także szerokie pule współdzielonych usług pocztowych \textbf{Google} (\code{74.125.0.0/16}, \code{209.85.128.0/17}) oraz \textbf{SendGrid} (\code{149.72.0.0/16}, \code{167.89.0.0/17}, \code{168.245.0.0/17}). Choć rekord kończy się rygorystycznym kwalifikatorem \code{-all} (\textit{Hard Fail}), tak szeroki zakres autoryzowanych dostawców chmurowych poszerza potencjalną powierzchnię nadużyć.
+Rekursywne rozwinięcie dyrektywy \code{include:\_id.ethz.ch} wykazało zastosowanie mechanizmu spłaszczania SPF (\textit{SPF Flattening}) rozbitego na osiem zagnieżdżonych rekordów (\code{\_id.ethz.ch} $\rightarrow$ \code{spf1} $\rightarrow$ \dots $\rightarrow$ \code{spf7.\_id.ethz.ch}). Oznacza to wykorzystanie \textbf{8 z 10 dopuszczalnych zapytań DNS} przewidzianych w standardzie RFC 7208, pozostawiając niewielki margines przed wystąpieniem błędu \code{PermError}. Ponadto w spłaszczonych blokach autoryzowano nie tylko zakresy Microsoft 365 (\code{40.92.0.0/15}, \code{52.100.0.0/15}, \code{104.47.0.0/17}), lecz także szerokie pule współdzielonych usług pocztowych \textbf{Google} (\code{74.125.0.0/16}, \code{209.85.128.0/17}) oraz \textbf{SendGrid} (\code{149.72.0.0/16}, \code{167.89.0.0/17}, \code{168.245.0.0/17}). Choć rekord kończy się rygorystycznym kwalifikatorem \code{-all} (\textit{Hard Fail}), tak szeroki zakres autoryzowanych dostawców chmurowych poszerza potencjalną powierzchnię nadużyć.
 
 \lead{Weryfikacja podpisów kryptograficznych DKIM}
 
-Sprawdzenie standardowych selektorów Microsoft 365 w narzędziu \textit{EasyDMARC} (rysunek~\ref{fig:easydmarc-dkim}) wykazało aktywne podpisywanie wiadomości wychodzących dla obu badanych stref:
+Sprawdzenie standardowych selektorów Microsoft 365 w narzędziu \textit{EasyDMARC} (rysunek \ref{fig:easydmarc-dkim}) wykazało aktywne podpisywanie wiadomości wychodzących dla obu badanych stref:
 \begin{itemize}
     \item \code{selector1.\_domainkey.inf.ethz.ch} wskazuje poprzez rekord \code{CNAME} na \code{selector1-inf-ethz-ch.\_domainkey.ethz.onmicrosoft.com}, udostępniając poprawny klucz publiczny \textbf{RSA 2048-bit},
     \item analogiczny klucz \textbf{RSA 2048-bit} opublikowano dla domeny głównej pod selektorem \code{selector1.\_domainkey.ethz.ch},
@@ -363,7 +355,7 @@ Najistotniejszym znaleziskiem audytu pocztowego jest konfiguracja mechanizmu \te
 \begin{quote}
 \code{v=DMARC1; p=none; sp=none}
 \end{quote}
-Konfiguracja ta (potwierdzona audytem \textit{MXToolbox} na rysunku~\ref{fig:mxtoolbox-dmarc} oraz kompleksową oceną \textit{Hardenize} na rysunku~\ref{fig:hardenize-summary}) stanowi realną lukę w ochronie tożsamości pocztowej:
+Konfiguracja ta (potwierdzona audytem \textit{MXToolbox} na rysunku \ref{fig:mxtoolbox-dmarc} oraz kompleksową oceną \textit{Hardenize} na rysunku \ref{fig:hardenize-summary}) stanowi realną lukę w ochronie tożsamości pocztowej:
 \begin{itemize}
     \item tryb \code{p=none} oraz jawne \code{sp=none} instruują serwery odbiorcze, aby \textbf{nie odrzucały ani nie kierowały do kwarantanny} wiadomości łamiących wyrównanie nagłówka nadawcy \code{From:} zarówno dla \code{@ethz.ch}, jak i dla wszystkich subdomen (\code{@inf.ethz.ch}),
     \item całkowity brak dyrektyw raportowania \code{rua=} oraz \code{ruf=} sprawia, że zespół ETH CSIRT nie otrzymuje zbiorczych ani kryminalistycznych raportów o kampaniach podszywających się pod domenę uczelni,
@@ -374,7 +366,7 @@ Konfiguracja ta (potwierdzona audytem \textit{MXToolbox} na rysunku~\ref{fig:mxt
 
 \Figure[0.36]{hardenize_inf_summary.png}{Zbiorczy raport stanu zabezpieczeń DNS, poczty (brak MTA-STS, TLS-RPT, DANE oraz ostrzeżenie DMARC) i WWW dla inf.ethz.ch (Hardenize)}{fig:hardenize-summary}
 
-Zbiorcze porównanie stanu zabezpieczeń poczty elektronicznej zestawiono w tabeli~\ref{tab:mail-security}.
+Zbiorcze porównanie stanu zabezpieczeń poczty elektronicznej zestawiono w tabeli \ref{tab:mail-security}.
 
 \begin{table}[H]
 \caption{Ocena mechanizmów uwierzytelniania i ochrony poczty elektronicznej dla inf.ethz.ch oraz ethz.ch}
@@ -384,7 +376,7 @@ Zbiorcze porównanie stanu zabezpieczeń poczty elektronicznej zestawiono w tabe
 \toprule
 \hcell{Mechanizm} & \hcell{Wykryta konfiguracja} & \hcell{Ocena ryzyka} & \hcell{Implikacja dla bezpieczeństwa} \\
 \midrule
-\code{SPF} & \code{include:\_id.ethz.ch} + 9 IP D-INFK, \code{-all} (8/10 zapytań) & Średnie / Niskie & Twardy rygor \code{-all}, lecz bliskie limitu RFC~7208 oraz szerokie pule chmurowe (SendGrid, Google) \\
+\code{SPF} & \code{include:\_id.ethz.ch} + 9 IP D-INFK, \code{-all} (8/10 zapytań) & Średnie / Niskie & Twardy rygor \code{-all}, lecz bliskie limitu RFC 7208 oraz szerokie pule chmurowe (SendGrid, Google) \\
 \midrule
 \code{DKIM} & \code{selector1} (RSA 2048-bit), brak \code{selector2} & Niskie & Silne podpisy kryptograficzne, brak przygotowanego klucza zapasowego do rotacji \\
 \midrule
@@ -395,29 +387,29 @@ Zbiorcze porównanie stanu zabezpieczeń poczty elektronicznej zestawiono w tabe
 \end{tabularx}
 \end{table}
 
-\lead{Wnioski operacyjne (Actionable Intelligence dla Rozdziału~\ref{ch:socjotechnika})}
+\lead{Wnioski operacyjne (Actionable Intelligence dla Rozdziału \ref{ch:socjotechnika})}
 
-Zidentyfikowana konfiguracja \code{DMARC (p=none; sp=none)} bez raportowania \code{rua} tworzy istotną lukę na styku uwierzytelniania nadawcy. Ponieważ sam rekord \code{SPF -all} chroni wyłącznie kopertowy adres nadawcy (\code{MAIL FROM}), atakujący może wysłać wiadomość z własnej domeny spełniającej wymogi SPF, umieszczając jednocześnie w widocznym dla ofiary nagłówku \code{From:} autentyczny adres w domenie \code{@inf.ethz.ch}, bez wywołania twardego odrzucenia DMARC. W praktyce jednak, przy wysyłce bezpośrednio do wewnętrznych skrzynek ETH chronionych przez chmurową heurystykę Microsoft EOP (\code{AS8075}), bezpośredni \textit{email spoofing} obarczony jest podwyższonym ryzykiem oflagowania jako spam. Z tego względu w scenariuszach socjotechnicznych Rozdziału~\ref{ch:socjotechnika} słabość \code{DMARC p=none} stanowi efektywny wektor w komunikacji z podmiotami zewnętrznymi (np. dostawcami i partnerami wydziału), natomiast w atakach kierowanych bezpośrednio na pracowników D-INFK najwyższą dostarczalność zapewnia użycie domeny \textit{lookalike/typosquatting} z własną pełną konfiguracją SPF/DKIM/DMARC, wsparte atakiem głosowym (\textit{vishing}).
+Zidentyfikowana konfiguracja \code{DMARC (p=none; sp=none)} bez raportowania \code{rua} tworzy istotną lukę na styku uwierzytelniania nadawcy. Ponieważ sam rekord \code{SPF -all} chroni wyłącznie kopertowy adres nadawcy (\code{MAIL FROM}), atakujący może wysłać wiadomość z własnej domeny spełniającej wymogi SPF, umieszczając jednocześnie w widocznym dla ofiary nagłówku \code{From:} autentyczny adres w domenie \code{@inf.ethz.ch}, bez wywołania twardego odrzucenia DMARC. W praktyce jednak, przy wysyłce bezpośrednio do wewnętrznych skrzynek ETH chronionych przez chmurową heurystykę Microsoft EOP (\code{AS8075}), bezpośredni \textit{email spoofing} obarczony jest podwyższonym ryzykiem oflagowania jako spam. Z tego względu w scenariuszach socjotechnicznych Rozdziału \ref{ch:socjotechnika} słabość \code{DMARC p=none} stanowi efektywny wektor w komunikacji z podmiotami zewnętrznymi (np. dostawcami i partnerami wydziału), natomiast w atakach kierowanych bezpośrednio na pracowników D-INFK najwyższą dostarczalność zapewnia użycie domeny \textit{lookalike/typosquatting} z własną pełną konfiguracją SPF/DKIM/DMARC, wsparte atakiem głosowym (\textit{vishing}).
 
 \section{Analiza certyfikatów kryptograficznych TLS}\label{sec:certyfikaty-tls}
 
-Kolejnym filarem pasywnego rozpoznania infrastruktury brzegowej jest analiza warstwy kryptograficznej protokołu TLS oraz publicznych rejestrów przejrzystości certyfikatów (\textit{Certificate Transparency -- CT}). Badanie wystawianych certyfikatów X.509, polityk autoryzacji urzędów certyfikacji (\code{DNS CAA}) oraz wspieranych zestawów szyfrów pozwala ocenić poziom automatyzacji zarządzania kluczami w organizacji, wykryć przestarzałe lub słabe konfiguracje kryptograficzne oraz zweryfikować wdrożenie nowoczesnych mechanizmów obronnych, takich jak HSTS czy kryptografia postkwantowa (PQC). Analizę tę rozpoczyna przegląd logów CT oraz polityki doboru urzędów certyfikacji dla domeny \code{ethz.ch} i subdomeny \code{inf.ethz.ch}.
+Kolejnym filarem pasywnego rozpoznania infrastruktury brzegowej jest analiza warstwy kryptograficznej protokołu TLS oraz publicznych rejestrów przejrzystości certyfikatów (\textit{Certificate Transparency}, CT). Badanie wystawianych certyfikatów X.509, polityk autoryzacji urzędów certyfikacji (\code{DNS CAA}) oraz wspieranych zestawów szyfrów pozwala ocenić poziom automatyzacji zarządzania kluczami w organizacji, wykryć przestarzałe lub słabe konfiguracje kryptograficzne oraz zweryfikować wdrożenie nowoczesnych mechanizmów obronnych, takich jak HSTS czy kryptografia postkwantowa (PQC). Analizę tę rozpoczyna przegląd logów CT oraz polityki doboru urzędów certyfikacji dla domeny \code{ethz.ch} i subdomeny \code{inf.ethz.ch}.
 
 \subsection{Eksploracja logów Certificate Transparency (crt.sh)}\label{subsec:ct-logs}
 
-Wszystkie kluczowe serwisy internetowe Wydziału Informatyki (\code{inf.ethz.ch}, \code{isg.inf.ethz.ch}, \code{gitlab.inf.ethz.ch}) publikują swoje certyfikaty w publicznych logach \textit{Certificate Transparency} (atrybut \code{Certificate Transparency: Yes} wbudowany bezpośrednio w rozszerzenia SCT certyfikatów). Korelacja historii wpisów w rejestrach CT z aktywną polityką \code{DNS CAA} opublikowaną dla domeny nadrzędnej \code{ethz.ch} (rysunek~\ref{fig:ssllabs-caa}) pozwala prześledzić wyraźną ewolucję ekosystemu PKI uczelni:
+Wszystkie kluczowe serwisy internetowe Wydziału Informatyki (\code{inf.ethz.ch}, \code{isg.inf.ethz.ch}, \code{gitlab.inf.ethz.ch}) publikują swoje certyfikaty w publicznych logach \textit{Certificate Transparency} (atrybut \code{Certificate Transparency: Yes} wbudowany bezpośrednio w rozszerzenia SCT certyfikatów). Korelacja historii wpisów w rejestrach CT z aktywną polityką \code{DNS CAA} opublikowaną dla domeny nadrzędnej \code{ethz.ch} (rysunek \ref{fig:ssllabs-caa}) pozwala prześledzić wyraźną ewolucję ekosystemu PKI uczelni:
 \begin{itemize}
     \item \textbf{Warstwa historyczna i komercyjne CA:} W rekordach \code{CAA} nadal figurują autoryzacje dla tradycyjnych, komercyjnych oraz akademickich urzędów certyfikacji wykorzystywanych historycznie w ramach programu SWITCH PKI oraz GÉANT TCS: \code{quovadisglobal.com}, \code{sectigo.com}, \code{digicert.com}, a także dostawców chmurowych (\code{pki.goog}, \code{amazon.com}, \code{amazontrust.com}, \code{amazonaws.com}).
-    \item \textbf{Dominacja zautomatyzowanego Let's Encrypt (ACME):} Współczesna infrastruktura produkcyjna D-INFK przeszła niemal całkowicie na zautomatyzowane certyfikaty krótkoterminowe (90-dniowy cykl życia) wystawiane przez urząd \textbf{Let's Encrypt} -- zarówno przez pośrednie urzędy krzywych eliptycznych (\code{YE1}), jak i RSA (\code{YR1}, \code{YR2} w łańcuchu \code{Root YR} $\rightarrow$ \code{ISRG Root X1}).
+    \item \textbf{Dominacja zautomatyzowanego Let's Encrypt (ACME):} Współczesna infrastruktura produkcyjna D-INFK przeszła niemal całkowicie na zautomatyzowane certyfikaty krótkoterminowe (90-dniowy cykl życia) wystawiane przez urząd \textbf{Let's Encrypt}, zarówno przez pośrednie urzędy krzywych eliptycznych (\code{YE1}), jak i RSA (\code{YR1}, \code{YR2} w łańcuchu \code{Root YR} $\rightarrow$ \code{ISRG Root X1}).
     \item \textbf{Automatyzacja w środowiskach kontenerowych i laboratoriach:} Wdrożenie automatycznego odnawiania certyfikatów widoczne jest zarówno w centralnym klastrze Kubernetes grupy ISG (\code{isg.inf.ethz.ch}), jak i na wydziałowych serwerach kontenerowych (np. moduł \code{letsencrypt-nginx-proxy-companion} wykryty na \code{edtools-cntr1.inf.ethz.ch}). Na obrzeżach infrastruktury (serwery pojedynczych katedr, np. \code{edu.abz.inf.ethz.ch}, \code{hilliges-ait.inf.ethz.ch}) spotyka się jednak domyślny certyfikat zastępczy \code{tls-not-configured.inf.ethz.ch}, wskazujący na wirtualne hosty pozbawione aktywnej konfiguracji ACME.
-    \item \textbf{Ujawnienie wewnętrznego punktu PKI w rekordzie CAA:} Rekord \code{iodef} w polityce CAA wskazuje bezpośrednio adres \code{mailto:id-bd-ws-pki-lra@id.ethz.ch}, ujawniając strukturę wewnętrznego Lokalnego Urzędu Rejestracji (\textit{Local Registration Authority -- LRA}) w ramach działu IT uczelni.
+    \item \textbf{Ujawnienie wewnętrznego punktu PKI w rekordzie CAA:} Rekord \code{iodef} w polityce CAA wskazuje bezpośrednio adres \code{mailto:id-bd-ws-pki-lra@id.ethz.ch}, ujawniając strukturę wewnętrznego Lokalnego Urzędu Rejestracji (\textit{Local Registration Authority}, LRA) w ramach działu IT uczelni.
 \end{itemize}
 
 \Figure[0.82]{ssllabs_inf_cert_caa.png}{Szczegóły certyfikatu ECDSA Let's Encrypt (YE1), statusu Certificate Transparency oraz pełnej polityki DNS CAA domeny ethz.ch (Qualys SSL Labs)}{fig:ssllabs-caa}
 
 \subsection{Urzędy certyfikacji i parametry kryptograficzne}\label{subsec:analiza-certyfikatow}
 
-W celu oceny jakości konfiguracji kryptograficznej przeprowadzono pasywny audyt \textit{Qualys SSL Labs} dla trzech reprezentatywnych, krytycznych usług Wydziału Informatyki: głównego portalu \code{inf.ethz.ch}, klastra grupy wsparcia \code{isg.inf.ethz.ch} oraz serwera repozytoriów kodu \code{gitlab.inf.ethz.ch}. Zestawienie ocen ogólnych przedstawiono na rysunku~\ref{fig:ssllabs-ratings}, natomiast szczegółowe parametry kryptograficzne zebrano w tabeli~\ref{tab:tls-parametry}.
+W celu oceny jakości konfiguracji kryptograficznej przeprowadzono pasywny audyt \textit{Qualys SSL Labs} dla trzech reprezentatywnych, krytycznych usług Wydziału Informatyki: głównego portalu \code{inf.ethz.ch}, klastra grupy wsparcia \code{isg.inf.ethz.ch} oraz serwera repozytoriów kodu \code{gitlab.inf.ethz.ch}. Zestawienie ocen ogólnych przedstawiono na rysunku \ref{fig:ssllabs-ratings}, natomiast szczegółowe parametry kryptograficzne zebrano w tabeli \ref{tab:tls-parametry}.
 
 \begin{figure}[H]
     \centering
@@ -458,14 +450,14 @@ W celu oceny jakości konfiguracji kryptograficznej przeprowadzono pasywny audyt
 
 Analiza porównawcza dowodzi bardzo wysokiego poziomu higieny kryptograficznej (\textit{High Security Posture}) w obrębie centralnych usług D-INFK:
 \begin{enumerate}
-    \item \textbf{Całkowite wycofanie przestarzałych protokołów:} Żaden z badanych serwisów nie wspiera podatnych protokołów SSL~2.0, SSL~3.0, TLS~1.0 ani TLS~1.1. Wszystkie połączenia negocjowane są wyłącznie w wersjach \textbf{TLS~1.2} oraz \textbf{TLS~1.3} z zachowaniem pełnej tajności przekazywania (\textit{Forward Secrecy} opartej o \code{ECDHE}).
-    \item \textbf{Wczesne wdrożenie kryptografii postkwantowej (PQC):} Szczególnie wyróżniającą obserwacją jest produkcyjna obsługa hybrydowego mechanizmu wymiany kluczy \textbf{\code{X25519MLKEM768}} (kombinacja X25519 oraz postkwantowego standardu ML-KEM-768) na serwerach \code{isg.inf.ethz.ch} oraz \code{gitlab.inf.ethz.ch} (rysunek~\ref{fig:ssllabs-ciphers}), co zabezpiecza ruch przed scenariuszem \textit{Harvest Now, Decrypt Later}.
-    \item \textbf{Drobne różnice w utwardzaniu konfiguracji:} Wzorcem jest \code{gitlab.inf.ethz.ch} (ocena A+, PQC, HSTS oraz wyłącznie szyfry uwierzytelnione AEAD: \code{AES-GCM} i \code{ChaCha20-Poly1305}). Dla porównania \code{inf.ethz.ch} nie wdrożył jeszcze PQC i pozostawia pojedynczy szyfr CBC w TLS~1.2, natomiast klaster \code{isg.inf.ethz.ch} (ocena A) nie wysyła nagłówka HSTS oraz dopuszcza dwa starsze szyfry \code{CBC-SHA}. Mimo tych drobnych rozbieżności warstwa kryptograficzna TLS głównych serwisów wydziałowych nie przedstawia bezpośredniego wektora ataku kryptograficznego.
+    \item \textbf{Całkowite wycofanie przestarzałych protokołów:} Żaden z badanych serwisów nie wspiera podatnych protokołów SSL 2.0, SSL 3.0, TLS 1.0 ani TLS 1.1. Wszystkie połączenia negocjowane są wyłącznie w wersjach \textbf{TLS 1.2} oraz \textbf{TLS 1.3} z zachowaniem pełnej tajności przekazywania (\textit{Forward Secrecy} opartej o \code{ECDHE}).
+    \item \textbf{Wczesne wdrożenie kryptografii postkwantowej (PQC):} Szczególnie wyróżniającą obserwacją jest produkcyjna obsługa hybrydowego mechanizmu wymiany kluczy \textbf{\code{X25519MLKEM768}} (kombinacja X25519 oraz postkwantowego standardu ML-KEM-768) na serwerach \code{isg.inf.ethz.ch} oraz \code{gitlab.inf.ethz.ch} (rysunek \ref{fig:ssllabs-ciphers}), co zabezpiecza ruch przed scenariuszem \textit{Harvest Now, Decrypt Later}.
+    \item \textbf{Drobne różnice w utwardzaniu konfiguracji:} Wzorcem jest \code{gitlab.inf.ethz.ch} (ocena A+, PQC, HSTS oraz wyłącznie szyfry uwierzytelnione AEAD: \code{AES-GCM} i \code{ChaCha20-Poly1305}). Dla porównania \code{inf.ethz.ch} nie wdrożył jeszcze PQC i pozostawia pojedynczy szyfr CBC w TLS 1.2, natomiast klaster \code{isg.inf.ethz.ch} (ocena A) nie wysyła nagłówka HSTS oraz dopuszcza dwa starsze szyfry \code{CBC-SHA}. Mimo tych drobnych rozbieżności warstwa kryptograficzna TLS głównych serwisów wydziałowych nie przedstawia bezpośredniego wektora ataku kryptograficznego.
 \end{enumerate}
 
 \section{Pasywna ekspozycja portów i usług (Shodan, Censys)}\label{sec:shodan-censys}
 
-Ostatnim etapem rozpoznania warstwy infrastrukturalnej jest ocena zewnętrznej powierzchni ataku w warstwie transportowej (L4) oraz identyfikacja banerów usług udostępnianych bezpośrednio w sieci Internet. Zgodnie z rygorystyczną metodyką pasywnego OSINT przyjętą w niniejszej pracy, analiza ta została przeprowadzona bez wysyłania jakichkolwiek pakietów skanujących w stronę infrastruktury ETH Zürich -- wyłącznie na podstawie zagregowanych, publicznych indeksów wyszukiwarek \textit{Shodan} oraz \textit{Censys}. Pozwoliło to zweryfikować skuteczność polityk filtracji zapór brzegowych oraz rozstrzygnąć, czy perymetr sieciowy D-INFK dopuszcza bezpośrednią eksploatację usług warstwy L4.
+Ostatnim etapem rozpoznania warstwy infrastrukturalnej jest ocena zewnętrznej powierzchni ataku w warstwie transportowej (L4) oraz identyfikacja banerów usług udostępnianych bezpośrednio w sieci Internet. Zgodnie z rygorystyczną metodyką pasywnego OSINT przyjętą w niniejszej pracy, analiza ta została przeprowadzona bez wysyłania jakichkolwiek pakietów skanujących w stronę infrastruktury ETH Zürich, wyłącznie na podstawie zagregowanych, publicznych indeksów wyszukiwarek \textit{Shodan} oraz \textit{Censys}. Pozwoliło to zweryfikować skuteczność polityk filtracji zapór brzegowych oraz rozstrzygnąć, czy perymetr sieciowy D-INFK dopuszcza bezpośrednią eksploatację usług warstwy L4.
 
 \subsection{Indeksacja zasobów wydziałowych w warstwie L4}\label{subsec:wyniki-shodan-censys}
 
@@ -473,10 +465,10 @@ W celu precyzyjnego wyodrębnienia zasobów Wydziału Informatyki z ogólnej prz
 \begin{quote}
 \code{net:129.132.0.0/16 hostname:inf.ethz.ch}
 \end{quote}
-Analiza fasetowa (\textit{Facet Analysis}) zwróciła łącznie \textbf{598 zaindeksowanych usług} (rysunek~\ref{fig:shodan-facets}). Struktura wykrytych portów oraz produktów ujawnia wyraźną dominację standardowych usług webowych i administracyjnych opartych o systemy z rodziny Linux/Unix (101 ogólnych sygnatur \code{Linux}, 29 \code{Ubuntu}, 3 \code{Debian} wobec zaledwie 2 hostów \code{Windows}):
+Analiza fasetowa (\textit{Facet Analysis}) zwróciła łącznie \textbf{598 zaindeksowanych usług} (rysunek \ref{fig:shodan-facets}). Struktura wykrytych portów oraz produktów ujawnia wyraźną dominację standardowych usług webowych i administracyjnych opartych o systemy z rodziny Linux/Unix (101 ogólnych sygnatur \code{Linux}, 29 \code{Ubuntu}, 3 \code{Debian} wobec zaledwie 2 hostów \code{Windows}):
 \begin{itemize}
-    \item \textbf{Dominacja ruchu WWW i SSH (93{,}0\% całej ekspozycji):} Trzy podstawowe porty -- \code{80/TCP} (218 wystąpień), \code{443/TCP} (210 wystąpień) oraz \code{22/TCP} (128 wystąpień, dodatkowo 4 instancje na niestandardowym porcie \code{2222/TCP}) -- odpowiadają łącznie za 556 z 598 wszystkich wykrytych usług.
-    \item \textbf{Profil oprogramowania serwerowego:} W warstwie produktowej dominują \code{Apache httpd} (230 instancji), \code{OpenSSH} (135 instancji) oraz \code{nginx} (119 instancji). Obok standardowych serwerów WWW zidentyfikowano specjalistyczne platformy deweloperskie i badawcze: \code{GitLab Self-Managed}, rejestr kontenerów \code{Harbor}, środowisko obliczeniowe \code{JupyterHub 6.0.0} (\code{student-jupyter.inf.ethz.ch}, \code{129.132.161.147}, rysunek~\ref{fig:shodan-jupyter}), a także 8 instancji \code{Ncat http proxy} oraz pojedyncze węzły \code{Postfix smtpd}, \code{Squid}, \code{Node.js} i \code{ntpd}.
+    \item \textbf{Dominacja ruchu WWW i SSH (93{,}0\% całej ekspozycji):} Trzy podstawowe porty (\code{80/TCP}: 218 wystąpień, \code{443/TCP}: 210 wystąpień oraz \code{22/TCP}: 128 wystąpień, dodatkowo 4 instancje na niestandardowym porcie \code{2222/TCP}) odpowiadają łącznie za 556 z 598 wszystkich wykrytych usług.
+    \item \textbf{Profil oprogramowania serwerowego:} W warstwie produktowej dominują \code{Apache httpd} (230 instancji), \code{OpenSSH} (135 instancji) oraz \code{nginx} (119 instancji). Obok standardowych serwerów WWW zidentyfikowano specjalistyczne platformy deweloperskie i badawcze: \code{GitLab Self-Managed}, rejestr kontenerów \code{Harbor}, środowisko obliczeniowe \code{JupyterHub 6.0.0} (\code{student-jupyter.inf.ethz.ch}, \code{129.132.161.147}, rysunek \ref{fig:shodan-jupyter}), a także 8 instancji \code{Ncat http proxy} oraz pojedyncze węzły \code{Postfix smtpd}, \code{Squid}, \code{Node.js} i \code{ntpd}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -499,7 +491,7 @@ Analiza fasetowa (\textit{Facet Analysis}) zwróciła łącznie \textbf{598 zain
 
 \subsection{Ekspozycja usług zdalnego dostępu i ocena perymetru}\label{subsec:banery-uslug}
 
-Szczegółowa klasyfikacja wykrytych portów oraz banerów usług (zestawiona w tabeli~\ref{tab:shodan-porty}) pozwala rozróżnić celowo udostępnione punkty dostępowe od pojedynczych anomalii na węzłach badawczych.
+Szczegółowa klasyfikacja wykrytych portów oraz banerów usług (zestawiona w tabeli \ref{tab:shodan-porty}) pozwala rozróżnić celowo udostępnione punkty dostępowe od pojedynczych anomalii na węzłach badawczych.
 
 \begin{table}[H]
 \caption{Zestawienie wykrytych portów L4, usług zdalnego dostępu oraz anomalii w sieci D-INFK (Shodan)}
@@ -530,9 +522,9 @@ Szczegółowa klasyfikacja wykrytych portów oraz banerów usług (zestawiona w 
 
 \lead{Ocena perymetru (High Security Posture) i uzasadnienie zmiany wektora ataku}
 
-Synteza wyników z całego Rozdziału~\ref{ch:infrastruktura} prowadzi do jednoznacznej oceny dojrzałości infrastruktury sieciowej D-INFK:
+Synteza wyników z całego Rozdziału \ref{ch:infrastruktura} prowadzi do jednoznacznej oceny dojrzałości infrastruktury sieciowej D-INFK:
 \begin{enumerate}
     \item \textbf{Brak krytycznych luk na brzegu sieci L4:} Pasywny audyt \textit{Shodan} potwierdził \textbf{całkowity brak ekspozycji} portów bazodanowych (\code{MySQL 3306}, \code{PostgreSQL 5432}, \code{MongoDB 27017}, \code{Redis 6379}) oraz protokołów zdalnego pulpitu i współdzielenia plików (\code{RDP 3389}, \code{VNC 5900}, \code{SMB 445}). Stanowi to dowód skutecznej filtracji na zaporach brzegowych ETH Zürich i potwierdza wysoką odporność perymetru (\textit{High Security Posture}).
-    \item \textbf{Lokalne odstępstwa na węzłach badawczych:} Wykryte pojedyncze anomalie -- takie jak siedem serwerów obliczeniowych z otwartym portem \code{111} (\code{portmapper}, rysunek~\ref{fig:shodan-rpc}), trzy węzły z agentem monitoringu \code{Munin} (\code{4949/TCP}), przestarzały serwer katedralny \code{htor.inf.ethz.ch} (\code{Apache/2.4.25}) czy sieciowa drukarka 3D \code{ultimakers5.inf.ethz.ch} (\code{Nginx 1.14.2}) -- mają charakter izolowanych węzłów badawczych i nie zapewniają bezpośredniego dostępu do centralnej sieci biurowej w budynku CAB.
-    \item \textbf{Przesunięcie wektorów ataku na warstwę L7 i czynnik ludzki:} Połączenie odpornego routingu BGP z RPKI (podrozdział~\ref{subsec:asn-bgp}), ścisłej segmentacji stacji roboczych za bastionami SSH i SSL VPN (podrozdział~\ref{subsec:pule-ip}), kryptografii DNSSEC i TLS~1.3 z PQC (podrozdziały~\ref{subsec:rekordy-dns} oraz~\ref{subsec:analiza-certyfikatow}) oraz szczelnej filtracji portów krytycznych L4 sprawia, że bezpośredni atak sieciowy na perymetr jest nieefektywny. Jednocześnie zidentyfikowane słabości -- w szczególności brak egzekwowania polityki \textbf{DMARC (\code{p=none; sp=none})} oraz jawność danych kadrowych -- jednoznacznie uzasadniają przesunięcie ciężaru dalszego rekonesansu na warstwę aplikacji webowych L7 (Rozdział~\ref{ch:domeny}) oraz ataki socjotechniczne (Rozdział~\ref{ch:socjotechnika}).
+    \item \textbf{Lokalne odstępstwa na węzłach badawczych:} Wykryte pojedyncze anomalie, takie jak siedem serwerów obliczeniowych z otwartym portem \code{111} (\code{portmapper}, rysunek \ref{fig:shodan-rpc}), trzy węzły z agentem monitoringu \code{Munin} (\code{4949/TCP}), przestarzały serwer katedralny \code{htor.inf.ethz.ch} (\code{Apache/2.4.25}) czy sieciowa drukarka 3D \code{ultimakers5.inf.ethz.ch} (\code{Nginx 1.14.2}), mają charakter izolowanych węzłów badawczych i nie zapewniają bezpośredniego dostępu do centralnej sieci biurowej w budynku CAB.
+    \item \textbf{Przesunięcie wektorów ataku na warstwę L7 i czynnik ludzki:} Połączenie odpornego routingu BGP z RPKI (podrozdział \ref{subsec:asn-bgp}), ścisłej segmentacji stacji roboczych za bastionami SSH i SSL VPN (podrozdział \ref{subsec:pule-ip}), kryptografii DNSSEC i TLS 1.3 z PQC (podrozdziały \ref{subsec:rekordy-dns} oraz \ref{subsec:analiza-certyfikatow}) oraz szczelnej filtracji portów krytycznych L4 sprawia, że bezpośredni atak sieciowy na perymetr jest nieefektywny. Jednocześnie zidentyfikowane słabości, w szczególności brak egzekwowania polityki \textbf{DMARC (\code{p=none; sp=none})} oraz jawność danych kadrowych, jednoznacznie uzasadniają przesunięcie ciężaru dalszego rekonesansu na warstwę aplikacji webowych L7 (Rozdział \ref{ch:domeny}) oraz ataki socjotechniczne (Rozdział \ref{ch:socjotechnika}).
 \end{enumerate}
