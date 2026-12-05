@@ -169,7 +169,7 @@ $ curl -svI https://git.spcl.inf.ethz.ch/
     \end{tabularx}
 \end{table}
 
-Zestawienie 25 serwisów pokazuje wyraźną różnicę między centralnymi platformami \textit{Informatikdienste} a częścią stron katedralnych. Brak HSTS i CSP na \mbox{\code{isg.inf.ethz.ch}}, \mbox{\code{zisc.ethz.ch}} i \mbox{\code{vis.ethz.ch}}, niezabezpieczone ciasteczka \code{PHPSESSID} oraz niewspierane \mbox{\code{PHP/7.4.33}} zwiększają ryzyko ataków po stronie przeglądarki oraz podatność na znane błędy CMS.
+Zestawienie 25 serwisów pokazuje wyraźną różnicę między centralnymi platformami \textit{Informatikdienste} a częścią stron katedralnych. Brak HSTS i CSP na \mbox{\code{isg.inf.ethz.ch}}, \mbox{\code{zisc.ethz.ch}} i \mbox{\code{vis.ethz.ch}}, niezabezpieczone ciasteczka \code{PHPSESSID} oraz niewspierane \mbox{\code{PHP/7.4.33}} zwiększają ryzyko ataków po stronie przeglądarki oraz na znane błędy CMS.
 
 \subsection{Portale logowania i federacja tożsamości (edu-ID, AAI)}\label{subsec:portale-uwierzytelniania}
 
@@ -346,7 +346,7 @@ Za pomocą \textit{Google Dorking} w przestrzeni \mbox{\code{*.inf.ethz.ch}} spr
         \mbox{\code{site:files.sri.inf.ethz.ch}} OR \mbox{\code{site:spcl.inf.ethz.ch}} &
         Zbiory badawcze &
         Publiczne pakiety naukowe, DokuWiki i nagłówek \code{Apache/2.4.71 (Debian)} na \mbox{\code{spcl.inf.ethz.ch}}. &
-        Niskie (\textit{Open Science}) \\
+        Niskie (Open Science) \\
         \mbox{\code{site:people.inf.ethz.ch}} &
         Strony personelu &
         Katalogi \code{public_html}, sylabusy i slajdy PDF (metadane ExifTool w rozdz. \ref{ch:personel-slady}). &
@@ -368,7 +368,7 @@ Za pomocą \textit{Google Dorking} w przestrzeni \mbox{\code{*.inf.ethz.ch}} spr
 Lektura bieżących stron \mbox{\code{isg.inf.ethz.ch}} (zakładki \code{ServiceDesk}, \code{AboutUsContact}, \code{ServicesBookings} oraz opis magazynu \code{ServiceDeskWarehouse} i wytycznych Linux/RHEL) pozwala dokładnie opisać strukturę wsparcia D-INFK:
 
 \begin{enumerate}
-    \item \textbf{Pokoje Service Desk i kanały zgłoszeń:} Punkt obsługi \textit{isginf Service Desk} znajduje się w \textbf{CAB E 48}, natomiast biuro szefa grupy (Stefan Walter) i adres korespondencyjny mieszczą się w \textbf{CAB E 46} \cite{isg_dinfk_wiki}. W zestawieniu z tabelą \ref{tab:isg-personel} w rozdziale \ref{ch:organizacja} aktualna wiki przypisuje pokojowi \textbf{CAB E 48} obsługę Service Desk, zakupy sprzętu i multimedia (oznaczenie \code{CAB E 41.1} nie występuje w bieżącym wykazie ISG). Zgłoszenia przyjmuje wyłącznie adres \textbf{\mbox{\code{support@inf.ethz.ch}}} (system biletowy \mbox{\code{support.inf.ethz.ch}} z numeracją \code{[ISGINF #1xxxxx]}).
+    \item \textbf{Pokoje Service Desk i kanały zgłoszeń:} Punkt obsługi \textit{isginf Service Desk} znajduje się w \textbf{CAB E 48}, natomiast biuro szefa grupy (Stefan Walter) i adres korespondencyjny mieszczą się w \textbf{CAB E 46} \cite{isg_dinfk_wiki}. W zestawieniu z tabelą \ref{tab:isg-personel} w rozdziale \ref{ch:organizacja} aktualna wiki przypisuje pokojowi \textbf{CAB E 48} obsługę Service Desk, zakupy sprzętu i multimedia. Zgłoszenia przyjmuje wyłącznie adres \textbf{\mbox{\code{support@inf.ethz.ch}}} (system biletowy \mbox{\code{support.inf.ethz.ch}} z numeracją \code{[ISGINF #1xxxxx]}).
     \item \textbf{Pracownie, OS-Kiosk, Config5 i klauzula Limited Warranty:} Cztery pracownie studenckie (stacje dual-boot Windows/Ubuntu oraz drukarka \code{MFP E87650}) z rezerwacją przez \mbox{\code{bookings.inf.ethz.ch}} uzupełnia portal samoobsługowej reinstalacji \textbf{OS-Kiosk} oraz agent \textbf{Config5}. Nadpisuje on pliki konfiguracyjne przy starcie systemu oraz co godzinę między 5. a 15. minutą. Użytkownicy z uprawnieniami \code{root} podlegają zasadzie \textit{Limited Warranty}: w razie awarii po zmianach administracyjnych ISG wykonuje pełną reinstalację stacji \cite{ch4_isg_storage_ssh} (tabela \ref{tab:isg-topologia-uslugi}).
 \end{enumerate}
 
