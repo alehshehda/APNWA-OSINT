@@ -1,8 +1,8 @@
 \chapter{Personel, ślady cyfrowe, metadane dokumentów i repozytoria}\label{ch:personel-slady}
 
-Rozpoznanie sieciowe (rozdział \ref{ch:infrastruktura}) i aplikacyjne (rozdział \ref{ch:domeny-web}) pokazało szczelną ochronę głównego brzegu sieci ETH Zürich przy dużej samodzielności technicznej poszczególnych katedr D-INFK. Kolejny etap dotyczy ludzi oraz śladów powstających w codziennej pracy badawczej, dydaktycznej i administracyjnej. Zebrano dane z pięciu źródeł: schematów poczty i katalogów osobowych, metadanych publicznych plików PDF, oficjalnych kanałów społecznościowych i baz naukowych, publicznych repozytoriów kodu oraz otwartych baz wycieków. Model łączenia tych źródeł pokazuje rysunek \ref{fig:ch5-korelacja-opsec}.
+Rozpoznanie sieciowe (rozdział \ref{ch:infrastruktura}) i aplikacyjne (rozdział \ref{ch:domeny-web}) pokazało szczelną ochronę głównego brzegu sieci ETH Zürich przy dużej samodzielności technicznej poszczególnych katedr D-INFK. Kolejny etap dotyczy ludzi oraz śladów powstających w codziennej pracy badawczej, dydaktycznej i administracyjnej. Zebrano dane z pięciu źródeł: schematów poczty i katalogów osobowych, metadanych publicznych plików PDF, oficjalnych kanałów społecznościowych i baz naukowych, publicznych repozytoriów kodu oraz otwartych baz wycieków. Model korelacji tych źródeł pokazuje rysunek \ref{fig:ch5-korelacja-opsec}.
 
-\TikzFigure[0.88]{ch5_korelacja_opsec.tex}{Model łączenia danych o personelu, metadanych, repozytoriach i wyciekach dla wydziału D-INFK}{fig:ch5-korelacja-opsec}
+\TikzFigure[0.88]{ch5_korelacja_opsec.tex}{Model korelacji danych o personelu, metadanych, repozytoriach i wyciekach dla wydziału D-INFK}{fig:ch5-korelacja-opsec}
 
 \section{Struktura adresacji e-mail i punkty kontaktowe}\label{sec:struktura-email}
 
@@ -12,7 +12,7 @@ Zasady adresacji poczty wydziałowej opisują strony wsparcia ISG (\code{Service
 
 Polityka \code{ServicesMail} wprowadza trzy stałe konwencje adresowe:
 \begin{itemize}
-    \item \textbf{Profesorowie, doktoranci, personel techniczny i administracyjny:} Otrzymują dwa aktywne adresy -- format imienny \mbox{\code{<imie>.<nazwisko>@inf.ethz.ch}} oraz alias \mbox{\code{<nethz>@inf.ethz.ch}}. Na stronie \code{AboutUsPeople} pięciu z dziewięciu pracowników ISG podaje adres imienny, a czterech login \code{nethz} (np. Stefan Walter: \mbox{\code{walteste@inf.ethz.ch}}) \cite{eth_isg}.
+    \item \textbf{Profesorowie, doktoranci, personel techniczny i administracyjny:} Otrzymują dwa aktywne adresy - format imienny \mbox{\code{<imie>.<nazwisko>@inf.ethz.ch}} oraz alias \mbox{\code{<nethz>@inf.ethz.ch}}. Na stronie \code{AboutUsPeople} pięciu z dziewięciu pracowników ISG podaje adres imienny, a czterech login \code{nethz} (np. Stefan Walter: \mbox{\code{walteste@inf.ethz.ch}}) \cite{eth_isg}.
     \item \textbf{Studenci:} Korzystają z adresu \mbox{\code{<nethz>@student.ethz.ch}} z równoległym przekierowaniem \mbox{\code{<nethz>@ethz.ch}} oraz możliwością dodania do 10 aliasów w panelu \mbox{\code{password.ethz.ch}} \cite{eth_password_iam,ch5_isg_mail}.
     \item \textbf{Goście i współpracownicy:} Mają wyłącznie adres \mbox{\code{<nethz>@inf.ethz.ch}}.
 \end{itemize}
@@ -57,14 +57,14 @@ Skrzynki funkcyjne mają duże znaczenie w atakach socjotechnicznych. Wiadomośc
 
 Metadane publicznych plików PDF pozwalają poznać środowisko pracy autorów. Pobrano próbę \textbf{31} plików PDF z sześciu oficjalnych zasobów D-INFK i jednostek powiązanych:
 \begin{itemize}
-    \item Repozytorium AEM wydziału (\mbox{\code{ethz.ch}}\code{/content/dam/ethz/special-interest/infk/}) -- prezentacje powitalne, regulaminy studiów i formularze (13 plików).
-    \item Zbioru regulacji uczelnianych powiązanego z wiki ISG (\mbox{\code{rechtssammlung.sp.ethz.ch}}) -- dyrektywy IT (4 pliki) oraz 2 pliki z katalogu \code{/pub/Main/AboutUsDocuments/} w serwisie \mbox{\code{isg.inf.ethz.ch}}.
-    \item Publikacji i prezentacji trzech grup badawczych: \mbox{\code{spcl.inf.ethz.ch}} (5 plików), \mbox{\code{netsec.ethz.ch}} (4 pliki) oraz \mbox{\code{files.sri.inf.ethz.ch}} (3 pliki).
+    \item repozytorium AEM wydziału (\mbox{\code{ethz.ch}}\code{/content/dam/ethz/special-interest/infk/}) - prezentacje powitalne, regulaminy studiów i formularze (13 plików),
+    \item zbioru regulacji uczelnianych powiązanego z wiki ISG (\mbox{\code{rechtssammlung.sp.ethz.ch}}) - dyrektywy IT (4 pliki) oraz 2 pliki z katalogu \code{/pub/Main/AboutUsDocuments/} w serwisie \mbox{\code{isg.inf.ethz.ch}},
+    \item publikacji i prezentacji trzech grup badawczych: \mbox{\code{spcl.inf.ethz.ch}} (5 plików), \mbox{\code{netsec.ethz.ch}} (4 pliki) oraz \mbox{\code{files.sri.inf.ethz.ch}} (3 pliki).
 \end{itemize}
 
-Wszystkie pliki zbadano lokalnie narzędziem \textbf{ExifTool 13.55} w systemie Linux z modułami \code{perl-IO-Compress} i \code{perl-Compress-Raw-Zlib}, które rozpakowują strumienie \code{FlateDecode} i \code{ObjStm} \cite{ch5_exiftool}. Polecenie \code{exiftool -j -G1} odczytało słowniki \code{PDF}, bloki \code{XMP} oraz profile kolorów ICC (listing \ref{lst:ch5-exiftool-json}).
+Wszystkie pliki zbadano narzędziem \textbf{ExifTool} z modułami \code{perl-IO-Compress} i \code{perl-Compress-Raw-Zlib}, które rozpakowują strumienie \code{FlateDecode} i \code{ObjStm} \cite{ch5_exiftool}. Polecenie \code{exiftool -j -G1} odczytało słowniki \code{PDF}, bloki \code{XMP} oraz profile kolorów ICC (listing \ref{lst:ch5-exiftool-json}).
 
-\begin{lstlisting}[caption={Ekstrakcja metadanych PDF narzędziem ExifTool 13.55 (dane osobowe zanonimizowane)}, label={lst:ch5-exiftool-json}]
+\begin{lstlisting}[caption={Ekstrakcja metadanych PDF narzędziem ExifTool}, label={lst:ch5-exiftool-json}]
 $ exiftool -j -G1 pdfs/ > exiftool_dump.json
 # Wybrane pola (zanonimizowane) z 31 przeanalizowanych plikow PDF:
 [
@@ -89,11 +89,11 @@ Wyniki wyraźnie dzielą środowisko wydziałowe na część administracyjną i 
 
 \Figure[0.84]{ch5_exiftool_srodowiska.png}{Środowiska autorskie i systemy operacyjne w metadanych publicznych plików PDF (\textit{N} = 31)}{fig:ch5-exiftool-srodowiska}
 
-Zaledwie w 1 z 31 plików usunięto pole \code{Producer}. W pozostałych dokumentach zachowały się dokładne wersje pakietów biurowych i edytorów PDF (często po niemiecku), numery kompilacji macOS (\code{13.5.2 Build 22G91}, \code{26.5.1 25F80}), architektura \code{AARCH64} stacji badawczej, identyfikator wtyczki \code{GrammarlyDocumentId} oraz wewnętrzne tagi SharePoint (\code{Tag__ProjectPhase}). Wybrane przykłady pokazano w tabeli \ref{tab:ch5-exiftool-probka}. Pozwala to łatwo odróżnić narzędzia administracji (Windows, Microsoft 365, SharePoint) od środowiska kadry naukowej (Linux, macOS, LaTeX).
+W 1 z 31 plików usunięto pole \code{Producer}. W pozostałych dokumentach zachowały się dokładne wersje pakietów biurowych i edytorów PDF, numery kompilacji macOS (\code{13.5.2 Build 22G91}, \code{26.5.1 25F80}), architektura \code{AARCH64} stacji badawczej, identyfikator wtyczki \code{GrammarlyDocumentId} oraz wewnętrzne tagi SharePoint (\code{Tag__ProjectPhase}). Wybrane przykłady pokazano w tabeli \ref{tab:ch5-exiftool-probka}. Pozwala to łatwo odróżnić narzędzia administracji (Windows, Microsoft 365, SharePoint) od środowiska kadry naukowej (Linux, macOS, LaTeX).
 
 \begin{table}[H]
     \centering
-    \caption{Zanonimizowane zestawienie wybranych metadanych z próby 31 plików PDF (ExifTool 13.55)}\label{tab:ch5-exiftool-probka}
+    \caption{Zanonimizowane zestawienie wybranych metadanych z próby 31 plików PDF}\label{tab:ch5-exiftool-probka}
     \scriptsize
     \setlength{\tabcolsep}{3.5pt}
     \renewcommand{\arraystretch}{1.12}
@@ -132,13 +132,13 @@ W stopce strony głównej \mbox{\code{inf.ethz.ch}} wydział podaje linki do czt
 
 Specjalizację techniczną pracowników sprawdzono w otwartych bazach naukowych \textbf{ORCID} \cite{ch5_orcid} i \textbf{OpenAlex} \cite{ch5_openalex}, a także w opisach ról na stronie ISG i w repozytoriach kodu. Rejestr \textbf{ORCID} zwrócił \textbf{47} profili powiązanych z D-INFK lub \mbox{\code{inf.ethz.ch}} (przegląd 5 wybranych profili pokazał częste linki do prywatnych blogów, kont społecznościowych i ACM DL), natomiast indeks \textbf{OpenAlex} wskazał \textbf{267} publikacji przypisanych do wydziału. Zestawienie tych danych z wykazem \code{AboutUsPeople} i sześcioma organizacjami GitHub wyraźnie dzieli personel na dwie grupy:
 \begin{enumerate}
-    \item \textbf{Kadra badawcza:} Pracuje głównie w Pythonie, C++, C, Go i Ruście, zajmując się obliczeniami rozproszonymi CUDA/HPC (\code{spcl}), weryfikacją formalną i dużymi modelami językowymi (\code{eth-sri}), systemami serverless (\code{eth-easl}) oraz siecią SCION (\code{netsec-ethz}).
+    \item \textbf{Kadra badawcza:} Pracuje głównie w Pythonie, C++, C, Go i Rust, zajmując się obliczeniami rozproszonymi CUDA/HPC (\code{spcl}), weryfikacją formalną i dużymi modelami językowymi (\code{eth-sri}), systemami serverless (\code{eth-easl}) oraz siecią SCION (\code{netsec-ethz}).
     \item \textbf{Kadra inżynieryjna (ISG D-INFK):} Dziewięciu specjalistów utrzymujących infrastrukturę wydziału: Windows AD/GPO, macOS, Linux, klastry Kubernetes \code{k8s-isg}, Helm, ArgoCD, \code{sops}/\code{age}, Ansible, potoki GitLab CI/Kaniko oraz uruchamianie sieciowe iPXE/TFTP.
 \end{enumerate}
 
 \subsection{Powiązanie pseudonimów i kont (WhatsMyName)}\label{subsec:korelacja-whatsmyname}
 
-Z publicznych repozytoriów wybrano 7 charakterystycznych pseudonimów technicznych i sprawdzono je w \textbf{532} serwisach z bazy \textbf{WhatsMyName} (\code{wmn-data.json}, bez witryn dla dorosłych) \cite{whatsmyname_app}. Po odrzuceniu fałszywych dopasowań ze stron SPA (m.in. Duolingo, Roblox, Picsart, Scribd) z 90 surowych odpowiedzi HTTP potwierdzono rzeczywiste profile zestawione w tabeli \ref{tab:ch5-whatsmyname-korelacja} oraz na listingu \ref{lst:ch5-whatsmyname}.
+Z publicznych repozytoriów wybrano 7 charakterystycznych pseudonimów technicznych i sprawdzono je w \textbf{532} serwisach z bazy \textbf{WhatsMyName} (\code{wmn-data.json}) \cite{whatsmyname_app}. Po odrzuceniu fałszywych dopasowań ze stron SPA (m.in. Duolingo, Roblox, Picsart, Scribd) z 90 surowych odpowiedzi HTTP potwierdzono rzeczywiste profile zestawione w tabeli \ref{tab:ch5-whatsmyname-korelacja} oraz na listingu \ref{lst:ch5-whatsmyname}.
 
 \begin{table}[H]
     \centering
@@ -166,7 +166,7 @@ Porównanie samych krótkich loginów z bazą Hudson Rock pokazało po jednym wp
 
 \subsection{Publiczne repozytoria GitLab D-INFK oraz GitHub}\label{subsec:projekty-gitlab-github}
 
-Zasady wersjonowania kodu ISG (\textit{ServicesVersionControl}) zakładają korzystanie z własnej instancji \textbf{GitLab CE} pod adresem \mbox{\code{gitlab.inf.ethz.ch}}, a dla projektów otwartych na świat zewnętrzny zalecają serwis \textbf{GitHub} \cite{gitlab_dinfk,isg_dinfk_wiki}. Komunikaty ISG wspominają też o czasowym ograniczeniu dostępu z zewnątrz do wydziałowego GitLaba między 28 września a 20 listopada 2026 r. z powodu podatności w środowisku Ruby.
+Zasady wersjonowania kodu ISG (\textit{ServicesVersionControl}) zakładają korzystanie z własnej instancji \textbf{GitLab CE} pod adresem \mbox{\code{gitlab.inf.ethz.ch}}, a dla projektów otwartych na świat zalecają serwis \textbf{GitHub} \cite{gitlab_dinfk,isg_dinfk_wiki}. Komunikaty ISG wspominają też o czasowym ograniczeniu dostępu z zewnątrz do wydziałowego GitLaba między 28 września a 20 listopada 2026 r. z powodu podatności w środowisku Ruby.
 
 Zapytanie do publicznego API \mbox{\code{gitlab.inf.ethz.ch}} (ścieżki \code{/api/v4/projects} z parametrem \code{visibility=public} oraz \code{/groups}) ujawniło \textbf{94} otwarte projekty w \textbf{36} grupach (nagłówki \code{X-Total}). Wśród nich znalazły się \code{project-openenzian}, \code{project-opensockeye} (14 projektów), \code{public-isg} wraz z \code{public-isg/cluster} (13 projektów K8s/bootstrap), \code{PUB-ROSCOE} (\code{xv6-labs-2026}) i \code{PUB-SYSTEMS}. Na platformie GitHub \cite{ch5_github_dinfk} działa \textbf{6} aktywnych organizacji D-INFK z \textbf{517} publicznymi repozytoriami, \textbf{23\,010} gwiazdkami i \textbf{3\,533} forkami (tabela \ref{tab:ch5-repozytoria-dinfk}); organizacja \code{ethz-asl} należy do sąsiedniego wydziału D-MAVT i została pominięta.
 
@@ -195,7 +195,7 @@ Zapytanie do publicznego API \mbox{\code{gitlab.inf.ethz.ch}} (ścieżki \code{/
 
 \subsection{Analiza historii commitów i potoków CI/CD}\label{subsec:analiza-commitow}
 
-Płytkie klony \textbf{28} projektów z obu platform dostarczyły \textbf{812} commitów (\textbf{89} unikalnych adresów e-mail) oraz \textbf{36} plików konfiguracyjnych CI/CD. Rozkład domen autorów pokazuje rysunek \ref{fig:ch5-commity-email}. Adresy w domenach ETH stanowią 55,3\% próby (449 commitów: 256 z \mbox{\code{@inf.ethz.ch}}, 139 z \mbox{\code{@ethz.ch}} i 54 z \mbox{\code{@student.ethz.ch}}). Widać przy tym wyraźną różnicę między platformami: na wydziałowym GitLabie (\textit{N} = 514) dominują adresy ETH (66,7\% wobec 8,6\% poczty prywatnej), natomiast na GitHubie (\textit{N} = 298) ich udział spada do 35,6\%, a poczta prywatna (\mbox{\code{gmail.com}}, \mbox{\code{proton.me}}, \mbox{\code{gmx.ch}}) sięga 31,5\%. Dwóch programistów podpisywało commity na zmianę adresem służbowym i prywatnym.
+Klony \textbf{28} projektów z obu platform dostarczyły \textbf{812} commitów (\textbf{89} unikalnych adresów e-mail) oraz \textbf{36} plików konfiguracyjnych CI/CD. Rozkład domen autorów pokazuje rysunek \ref{fig:ch5-commity-email}. Adresy w domenach ETH stanowią 55,3\% próby (449 commitów: 256 z \mbox{\code{@inf.ethz.ch}}, 139 z \mbox{\code{@ethz.ch}} i 54 z \mbox{\code{@student.ethz.ch}}). Widać przy tym wyraźną różnicę między platformami: na wydziałowym GitLabie (\textit{N} = 514) dominują adresy ETH (66,7\% wobec 8,6\% poczty prywatnej), natomiast na GitHubie (\textit{N} = 298) ich udział spada do 35,6\%, a poczta prywatna (\mbox{\code{gmail.com}}, \mbox{\code{proton.me}}, \mbox{\code{gmx.ch}}) sięga 31,5\%. Dwóch programistów podpisywało commity na zmianę adresem służbowym i prywatnym.
 
 \Figure[0.84]{ch5_commity_email.png}{Adresy e-mail autorów w historii 812 commitów na GitLab D-INFK i GitHub}{fig:ch5-commity-email}
 
@@ -227,7 +227,7 @@ Przegląd 28 sklonowanych repozytoriów wykazał \textbf{0} kluczy AWS, \textbf{
 
 \subsection{Występowanie domen w bazach wycieków}\label{subsec:bazy-naruszen}
 
-Obecność domen w bazach wycieków i błędów konfiguracji sprawdzono bez pobierania ani łamania haseł. Wykorzystano trzy otwarte źródła: \textbf{Hudson Rock Cavalier} \cite{ch5_hudsonrock}, \textbf{ProxyNova COMB} (\code{limit=0}) \cite{ch5_proxynova} oraz \textbf{LeakIX} \cite{ch5_leakix} (tabela \ref{tab:ch5-wycieki-telemetria}, listing \ref{lst:ch5-whatsmyname}).
+Obecność domen w bazach wycieków i błędów konfiguracji sprawdzono przy wykorzystaniu trzech otwartych źródeł: \textbf{Hudson Rock Cavalier} \cite{ch5_hudsonrock}, \textbf{ProxyNova COMB} (\code{limit=0}) \cite{ch5_proxynova} oraz \textbf{LeakIX} \cite{ch5_leakix} (tabela \ref{tab:ch5-wycieki-telemetria}, listing \ref{lst:ch5-whatsmyname}).
 
 \begin{table}[H]
     \centering
@@ -238,7 +238,7 @@ Obecność domen w bazach wycieków i błędów konfiguracji sprawdzono bez pobi
         \hcell{Źródło danych} & \hcell{\mbox{\code{inf.ethz.ch}}} & \hcell{\mbox{\code{ethz.ch}}} & \hcell{Opis znalezisk} \\
         \midrule
         Hudson Rock Cavalier (infostealery) & 1 & 2\,420 & Dla \mbox{\code{inf.ethz.ch}}: 0 pracowników, 0 użytkowników, 1 wpis strony trzeciej. Dla \mbox{\code{ethz.ch}}: 252 pracowników, 2\,032 użytkowników, w tym 18 rekordów \mbox{\code{gitlab.inf.ethz.ch}}\code{/users/sign_in}. \\
-        ProxyNova COMB (\code{limit=0}) & 29 & 148 & Wyłącznie liczniki historycznych zbiorów wycieków stron trzecich (bez pobierania haseł). \\
+        ProxyNova COMB (\code{limit=0}) & 29 & 148 & Wyłącznie liczniki historycznych zbiorów wycieków stron trzecich. \\
         LeakIX (\code{scope=leak}) & 41 & -- & Wszystkie 41 znalezisk w \code{AS559} (29 w \code{/16}, 9 w \code{/17}, 3 w \code{/18}): \code{.DS_Store}, \code{.git/config}, Docker Registry, Swagger, GraphQL, Ollama. \\
         \bottomrule
     \end{tabularx}
@@ -276,5 +276,5 @@ Zestawienie danych sieciowych, aplikacyjnych i osobowych daje trzy praktyczne wn
 \begin{enumerate}
     \item \textbf{Niska skuteczność masowych ataków na hasła:} Próby typu \textit{credential stuffing} (na bazie 29 wpisów \mbox{\code{@inf.ethz.ch}} lub 148 \mbox{\code{@ethz.ch}} w COMB) oraz \textit{password spraying} blokuje obowiązkowe MFA/OTP na \mbox{\code{access.ethz.ch}}, Exchange Online i \mbox{\code{sslvpn.ethz.ch}} oraz centralna kontrola blokad w \mbox{\code{password.ethz.ch}}.
     \item \textbf{Główne ryzyko: przejęcie sesji i osobne usługi laboratoryjne:} Centralne logowanie sprawia, że bardziej realistycznym zagrożeniem jest kradzież aktywnych tokenów sesyjnych przez złośliwe oprogramowanie na komputerze użytkownika (potwierdza to 18 trafień \mbox{\code{gitlab.inf.ethz.ch}}\code{/users/sign_in} w bazie infostealerów) oraz ataki pośredniczące w sesji (AitM) tam, gdzie nie wymuszono kluczy FIDO2. Dodatkowe ryzyko stwarzają osobne usługi laboratoryjne widoczne w LeakIX (rejestry kontenerów, Swagger UI, endpoint Ollama).
-    \item \textbf{Łączenie danych z wielu źródeł jako baza do socjotechniki:} Przewidywalne adresy \mbox{\code{imie.nazwisko@inf.ethz.ch}} (92,9\%), jawne role w katalogu, metadane systemów z PDF, szczegóły CI/CD oraz aktywne skrzynki funkcyjne dają atakującemu bardzo dobry materiał do wiarygodnej socjotechniki (rozdział \ref{ch:socjotechnika}) -- znacznie skuteczniejszy niż ataki słownikowe na główne bramy logowania.
+    \item \textbf{Łączenie danych z wielu źródeł jako baza do socjotechniki:} Przewidywalne adresy \mbox{\code{imie.nazwisko@inf.ethz.ch}} (92,9\%), jawne role w katalogu, metadane systemów z PDF, szczegóły CI/CD oraz aktywne skrzynki funkcyjne dają atakującemu bardzo dobry materiał do wiarygodnej socjotechniki (rozdział \ref{ch:socjotechnika}), znacznie skuteczniejszy niż ataki słownikowe na główne bramy logowania.
 \end{enumerate}
