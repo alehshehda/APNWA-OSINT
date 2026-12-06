@@ -1,0 +1,113 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc
+% Diagram sekwencji (Lifelines): przebieg vishingu pod ISG D-INFK oraz rozgałęzienie na eskalację AitM i weryfikację out-of-band.
+\begin{tikzpicture}[
+  >= {Stealth[length=2.2mm, width=1.5mm]},
+  secbanner/.style = {
+    rectangle,
+    draw=acadInk,
+    semithick,
+    fill=acadFill,
+    minimum width=16.0cm,
+    minimum height=0.45cm,
+    inner sep=3pt,
+    align=left,
+    font=\scriptsize\bfseries
+  },
+  legendbox/.style = {
+    rectangle,
+    draw=none,
+    fill=none,
+    inner sep=2pt,
+    font=\scriptsize
+  }
+]
+
+  % =========================================================================
+  % AKTORZY (X = 0, 4.7, 9.4, 14.1)
+  % =========================================================================
+  \node[iconnode] (a1_ic) at (0, 0) {\AffIcon[0.92cm]{sq_ip_phone}};
+  \node[iconlabel, below=0.08cm of a1_ic] (a1_lbl) {%
+    \textbf{1. Dzwoniący (VoIP/SIP)}\\
+    {\color{acadMuted}Podszycie pod inżyniera ISG}%
+  };
+
+  \node[iconnode] (a2_ic) at (4.7, 0) {\AffIcon[0.92cm]{sq_user}};
+  \node[iconlabel, below=0.08cm of a2_ic] (a2_lbl) {%
+    \textbf{2. Doktorant D-INFK}\\
+    {\color{acadMuted}Stacja Linux (\texttt{Config5})}%
+  };
+
+  \node[iconnode] (a3_ic) at (9.4, 0) {\AffIcon[0.92cm]{sq_scull}};
+  \node[iconlabel, below=0.08cm of a3_ic] (a3_lbl) {%
+    \textbf{3. Węzeł weryfikacji}\\
+    {\color{acadMuted}Portal AitM (\texttt{eth-itsm-portal.ch})}%
+  };
+
+  \node[iconnode] (a4_ic) at (14.1, 0) {\AffIcon[0.92cm]{sq_shield}};
+  \node[iconlabel, below=0.08cm of a4_ic] (a4_lbl) {%
+    \textbf{4. ISG / Znuny}\\
+    {\color{acadMuted}\texttt{CAB E 48} $\cdot$ wew. \texttt{27210}}%
+  };
+
+  % =========================================================================
+  % LINIE ŻYCIA
+  % =========================================================================
+  \draw[lifeline] (0, -1.35) -- (0, -8.65);
+  \draw[lifeline] (4.7, -1.35) -- (4.7, -8.65);
+  \draw[lifeline] (9.4, -1.35) -- (9.4, -8.65);
+  \draw[lifeline] (14.1, -1.35) -- (14.1, -8.65);
+
+  % =========================================================================
+  % FAZA WSPÓLNA: KONTAKT I PRETEKST OSINT
+  % =========================================================================
+  \draw[flow] (0, -1.95) --
+    node[flowlabel, above=2pt] {\textbf{1)} Rozmowa SIP (legenda ISG)}
+    (4.7, -1.95);
+
+  \draw[flow] (0, -2.75) --
+    node[flowlabel, above=2pt] {\textbf{2)} Bilet Znuny i \texttt{Config5}}
+    (4.7, -2.75);
+
+  \draw[alert] (0, -3.55) --
+    node[flowlabel, above=2pt, text=acadRed] {\textbf{3)} Presja okna + prośba o login}
+    (4.7, -3.55);
+
+  % =========================================================================
+  % ŚCIEŻKA A: PODATNOŚĆ (ESKALACJA DO AitM)
+  % =========================================================================
+  \node[secbanner, draw=acadRed, fill=acadRed!6, text=acadRed] (ban_a) at (7.05, -4.35)
+    {\quad A. ŚCIEŻKA PODATNA: ESKALACJA NA ZEWNĘTRZNY PORTAL WERYFIKACYJNY};
+
+  \draw[alert] (4.7, -5.20) --
+    node[flowlabel, above=2pt, text=acadRed] {\textbf{4a)} Logowanie \texttt{nethz} + MFA}
+    (9.4, -5.20);
+
+  \draw[ctrl] (9.4, -5.95) --
+    node[flowlabel, pos=0.75, above=2pt] {\textbf{5a)} Przekazanie sesji i ciasteczek}
+    (0, -5.95);
+
+  % =========================================================================
+  % ŚCIEŻKA B: OBRONA (WERYFIKACJA OUT-OF-BAND)
+  % =========================================================================
+  \node[secbanner, draw=acadBlue, fill=acadBlueFill, text=acadBlue] (ban_b) at (7.05, -6.75)
+    {\quad B. ŚCIEŻKA OBRONNA: PRZERWANIE ROZMOWY I WERYFIKACJA OUT-OF-BAND};
+
+  \draw[flow, draw=acadBlue] (4.7, -7.60) --
+    node[flowlabel, above=2pt, text=acadBlue] {\textbf{4b)} Oddzwonienie na wew. \texttt{27210} lub sprawdzenie biletu w \texttt{support.inf.ethz.ch}}
+    (14.1, -7.60);
+
+  \draw[flow, draw=acadBlue] (14.1, -8.35) --
+    node[flowlabel, above=2pt, text=acadBlue] {\textbf{5b)} Brak zlecenia w Znuny $\rightarrow$ zgłoszenie incydentu do ETH CSIRT}
+    (4.7, -8.35);
+
+  % =========================================================================
+  % LEGENDA
+  % =========================================================================
+  \node[legendbox] at (7.05, -9.15) {%
+    \tikz[baseline=-0.5ex]{\draw[flow] (0,0) -- (0.65,0);} budowa wiarygodności \quad
+    \tikz[baseline=-0.5ex]{\draw[alert] (0,0) -- (0.65,0);} eskalacja zagrożenia \quad
+    \tikz[baseline=-0.5ex]{\draw[ctrl] (0,0) -- (0.65,0);} przejęcie sesji \quad
+    \tikz[baseline=-0.5ex]{\draw[flow, draw=acadBlue] (0,0) -- (0.65,0);} weryfikacja zwrotna%
+  };
+
+\end{tikzpicture}

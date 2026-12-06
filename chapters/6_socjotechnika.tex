@@ -3,383 +3,402 @@
 \section{Powierzchnia ataku i kluczowe wektory}\label{sec:synteza-powierzchni-ataku}
 \subsection{Główne punkty ekspozycji D-INFK}\label{subsec:punkty-ekspozycji}
 
-Korelacja ustaleń z rozdziałów \ref{ch:infrastruktura} -- \ref{ch:personel-slady} (sieć, aplikacje, personel) pozwala wyodrębnić cztery kategorie ekspozycji, które w połączeniu tworzą efekt mozaiki opisany w podrozdziale~\ref{subsec:definicja-osint}:
+Dane z rozdziałów \ref{ch:organizacja}--\ref{ch:personel-slady} ilustrują efekt mozaiki (podrozdział \ref{subsec:definicja-osint}): pojedyncze informacje publikowane na stronach D-INFK i w rejestrach nie stanowią błędu konfiguracyjnego, lecz po zestawieniu wyznaczają cztery główne wektory socjotechniczne.
+
 \begin{enumerate}
-    \item \textbf{Ekspozycja tożsamościowa}: wysoka przewidywalność schematu adresowego (dominujący wzorzec \texttt{imię.nazwisko} w katalogu wydziałowym), jawny katalog personalny z przypisaniem do budynków i ról operacyjnych, oraz brak egzekwowania polityki DMARC na poziomie domeny nadrzędnej. Łącznie umożliwia to tworzenie wiarygodnych, spersonalizowanych wiadomości bez konieczności łamania jakichkolwiek zabezpieczeń technicznych.
-    \item \textbf{Ekspozycja proceduralna}: udokumentowane, powtarzalne procedury wsparcia technicznego (reset poświadczeń, odnawianie uprawnień dostępowych, zgłoszenia serwisowe), które mogą zostać odtworzone przez atakującego jako wiarygodny pretekst, ponieważ ich forma i terminologia są publicznie dostępne.
-    \item \textbf{Ekspozycja fizyczna}: zróżnicowany reżim kontroli dostępu (strefa otwarta w godzinach dziennych w przeciwieństwie do strefy chronionej całodobowo) oraz opóźnienie propagacji unieważnienia uprawnień w komponentach działających w trybie offline, co tworzy czasowe okno podatności niezależne od warstwy sieciowej.
-    \item \textbf{Ekspozycja relacyjna}: rozległa sieć zaufania instytucjonalnego (partnerzy przemysłowi, spółki spin-off, programy grantowe, relacje absolwenckie), która obniża czujność personelu wobec komunikacji pozornie pochodzącej od podmiotów powiązanych.
+    \item \textbf{Ekspozycja tożsamościowa i pocztowa:} Katalog \mbox{\code{inf.ethz.ch}}\code{/people.html} udostępnia 695 profili wraz z budynkami i rolami (podrozdział \ref{subsec:ksiazki-adresowe}), przy czym 92,9\% z 694 adresów stosuje wzorzec \code{<imie>.<nazwisko>}, a 85,6\% leży w domenie \mbox{\code{inf.ethz.ch}} (podrozdział \ref{subsec:schematy-email}). Strefa \mbox{\code{inf.ethz.ch}} dziedziczy z \mbox{\code{ethz.ch}} politykę \mbox{\code{v=DMARC1;}} \mbox{\code{p=none;}} \mbox{\code{sp=none}} bez raportów \code{rua} i \code{ruf} (tabela \ref{tab:mail-security}), a dział studiów utrzymuje skrzynki przyjmujące pocztę spoza uczelni (tabela \ref{tab:ch5-skrzynki-funkcyjne}).
+    \item \textbf{Ekspozycja środowiskowa i technologiczna:} Analiza metadanych 31 publicznych plików PDF (podrozdział \ref{subsec:analiza-exiftool}, rysunek \ref{fig:ch5-exiftool-srodowiska}) pokazała wyraźny podział narzędzi: w administracji studiów dominuje Windows z Microsoft 365 i Acrobat PDFMaker (14 z 31 plików; 45,2\%), podczas gdy kadra naukowa pracuje głównie w LaTeX-u, Linuksie i macOS. Po stronie webowej centralna brama \mbox{\code{access.ethz.ch}} (tabela \ref{tab:punkty-saml}) opiera się na TOTP, które nie chroni przed serwerem pośredniczącym AitM.
+    \item \textbf{Ekspozycja proceduralna i organizacyjna:} Przetarg na platformę ITSM/ESM wygrany 6 listopada 2026 roku przez DXC Technology Switzerland GmbH za 6 mln CHF (podrozdział \ref{subsec:zamowienia-simap}, tabela \ref{tab:zamowienia-it}) tworzy aktualny pretekst migracyjny. Dokumentacja ISG D-INFK (podrozdział \ref{subsec:dorking-isg}, tabela \ref{tab:isg-topologia-uslugi}) ujawnia ponadto szczegóły obsługi zgłoszeń: Service Desk w \mbox{\code{CAB E 48}} (starsze oznaczenie \mbox{\code{CAB E 41.1}}), numer \mbox{\code{+41 44 632 7210}} (wew. \code{27210}), godziny przyjęć (09:30--11:30, 13:30--16:30), format biletów Znuny \mbox{\code{[ISGINF #1xxxxx]}}, agenta \code{Config5} dla stacji Linux i zasadę \textit{Limited Warranty}.
+    \item \textbf{Ekspozycja na styku konta i dostępu fizycznego:} Kontrola dostępu \textit{dormakaba exos 9300} łączy czytniki nocne \textit{Online} (karta i PIN) z zamkami wewnętrznymi \textit{CardLink} (\textit{Offline}), gdzie wycofanie unieważnionej karty trwa do 30 dni (podrozdział \ref{subsec:bezpieczenstwo-fizyczne}). Reset kodu PIN w portalu \mbox{\code{mycontact.ethz.ch}} wymaga tylko logowania kontem \code{nethz}, bez podawania starego kodu.
 \end{enumerate}
+
+Powiązanie ustaleń OSINT z zaprojektowanymi wektorami zestawiają tabela \ref{tab:ch6-mapa-ekspozycji} oraz rysunek \ref{fig:ch6-mapa-wektorow}.
+
+\begin{table}[H]
+    \centering
+    \caption{Powiązanie ustaleń OSINT z rozdziałów 2--5 z wektorami socjotechnicznymi}\label{tab:ch6-mapa-ekspozycji}
+    \tablefont
+    \begin{tabularx}{\linewidth}{L{0.19\linewidth} L{0.27\linewidth} L{0.27\linewidth} Y}
+        \toprule
+        \hcell{Obszar / Źródło} & \hcell{Ustalenie OSINT} & \hcell{Znaczenie dla ataku} & \hcell{Użycie w rozdziale 6} \\
+        \midrule
+        Zamówienia publiczne (tab. \ref{tab:zamowienia-it}) &
+        Kontrakt DXC Technology na system ITSM/ESM (6 mln CHF, 6.11.2026). &
+        Bieżący pretekst migracji portalu samoobsługowego. &
+        Scenariusz 1 (pretekst e-mailowy). \\
+        \midrule
+        Poczta i DNS (tab. \ref{tab:mail-security}) &
+        \code{DMARC p=none; sp=none}, lecz filtracja przychodząca w MS EOP (\code{AS8075}). &
+        Bezpośredni spoofing grozi odrzuceniem; pewniejsza jest domena \textit{lookalike}. &
+        Scenariusz 1 i 2 (konfiguracja nadawcy). \\
+        \midrule
+        Federacja SSO (tab. \ref{tab:punkty-saml}, rys. \ref{fig:przeplyw-aai-sesja}) &
+        Brama \mbox{\code{access.ethz.ch}} (SWITCHaai, \mbox{\code{password.ethz.ch}}) z TOTP bez FIDO2. &
+        Proxy L7 przechwytuje hasło i ciasteczka sesyjne podczas logowania na żywo. &
+        Scenariusz 1 i 3 (węzeł AitM). \\
+        \midrule
+        Kontrola dostępu (podrozdz. \ref{subsec:bezpieczenstwo-fizyczne}) &
+        Reset PIN w \mbox{\code{mycontact.ethz.ch}} przez \code{nethz}; okno CardLink do 30 dni. &
+        Warunkowy pivot logiczno-fizyczny po kradzieży karty ETH. &
+        Skutek wtórny w Scenariuszu 1. \\
+        \midrule
+        Metadane i skrzynki (rys. \ref{fig:ch5-exiftool-srodowiska}, tab. \ref{tab:ch5-skrzynki-funkcyjne}) &
+        Windows i Word M365 w administracji (45,2\%); otwarte skrzynki rekrutacji. &
+        Plik DOCX otwierany rutynowo w środowisku docelowym. &
+        Scenariusz 2 (DOCX Canary Token). \\
+        \midrule
+        Dokumentacja ISG (tab. \ref{tab:isg-personel}, \ref{tab:isg-topologia-uslugi}) &
+        Pokoje \mbox{\code{CAB E 43}}--\mbox{\code{CAB E 48}}, wew. \code{27210}, Znuny \mbox{\code{[ISGINF #1xxxxx]}}, \code{Config5}. &
+        Zestaw detali uwiarygodniających podszycie pod wsparcie ISG. &
+        Scenariusz 3 (vishing do badacza Linux). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\TikzFigure[0.95]{ch6_mapa_wektorow.tex}{Synteza powierzchni ataku D-INFK: przepływ od danych OSINT do scenariuszy socjotechnicznych i warunkowego pivotu}{fig:ch6-mapa-wektorow}
 
 \subsection{Podatności procedur i czynnika ludzkiego}\label{subsec:podatnosci-ludzkie}
 
-Poprzednie rozdziały wykazały wysoką dojrzałość zabezpieczeń na poziomie sieciowym i transportowym (\emph{High Security Posture}). Skutkuje to przesunięciem najbardziej efektywnego wektora ataku z warstwy technicznej na:
+Rozpoznanie sieciowe i aplikacyjne (rozdziały \ref{ch:infrastruktura} i \ref{ch:domeny-web}) wykazało szczelną ochronę brzegu sieci w zakresie \mbox{\code{129.132.0.0/16}}, brak usług administracyjnych wystawionych bez logowania oraz powszechne MFA/OTP na \mbox{\code{access.ethz.ch}}, w Exchange Online i na \mbox{\code{sslvpn.ethz.ch}}. Proste ataki sieciowe i słownikowe są w tych warunkach nieefektywne (podrozdział \ref{subsec:ryzyko-poswiadczen}), dlatego główny ciężar ryzyka spoczywa na czterech punktach po stronie procedur i użytkowników:
+
 \begin{itemize}
-    \item \textbf{mechanizm uwierzytelniania wieloskładnikowego jako punkt przejęcia sesji}, a nie jako barierę nie do pokonania -- atak nie musi łamać hasła ani tokenu, wystarczy przechwycić już uwierzytelnioną sesję w czasie rzeczywistym;
-    \item \textbf{lukę krzyżową logiczno-fizyczną} -- możliwość modyfikacji uprawnień dostępu fizycznego z poziomu konta cyfrowego bez dodatkowej weryfikacji tożsamości fizycznej;
-    \item \textbf{uległość proceduralną} -- skłonność personelu do wykonywania instrukcji, które formalnie i językowo odpowiadają znanym, legalnym procedurom wewnętrznym.
+    \item \textbf{Przechwycenie sesji zamiast łamania MFA:} Pośrednik L7 (\textit{Adversary-in-the-Middle}, AitM) przekazuje login, hasło i kod TOTP do prawdziwej bramy w czasie rzeczywistym, po czym przejmuje wystawione ciasteczka sesyjne.
+    \item \textbf{Rutynowe otwieranie załączników z zewnątrz:} Jednostki obsługujące rekrutację na studia i staże muszą odbierać wiadomości z nieznanych domen i pracować na plikach biurowych w środowisku Windows z Microsoft 365.
+    \item \textbf{Zaufanie do wewnętrznego słownictwa:} Odwołanie do autentycznych nazw i godzin pracy (\code{Config5}, \code{OS-Kiosk}, format biletów Znuny, \mbox{\code{CAB E 48}}) obniża czujność odbiorcy podczas kontaktu telefonicznego lub mailowego.
+    \item \textbf{Warunkowa luka logiczno-fizyczna:} Samo przejęcie konta \code{nethz} z dostępem do \mbox{\code{mycontact.ethz.ch}} nie otwiera budynku CAB, a zgłoszenie kradzieży karty blokuje czytniki nocne natychmiast. Pivot powstaje dopiero przy jednoczesnym posiadaniu fizycznej karty przed jej zastrzeżeniem (zmiana PIN-u pozwala przejść 2FA na wejściu nocnym) lub dzięki 30-dniowemu oknu unieważnienia w zamkach offline CardLink wewnątrz CAB (podrozdział \ref{subsec:bezpieczenstwo-fizyczne}).
 \end{itemize}
 
-W oparciu o te trzy kategorie podatności zaprojektowano poniższe scenariusze. Każdy z nich przedstawiono na poziomie koncepcyjnym -- jako model zagrożenia i analizę mechanizmu -- bez specyfikacji operacyjnej (nazw hostów, adresów, numerów telefonów czy konkretnych osób), która wykraczałaby poza cel dydaktyczny ćwiczenia.
+Poniżej opisano trzy teoretyczne scenariusze wykorzystujące te wektory: pośrednictwo w sesji SSO, dokument ze znacznikiem śledzącym oraz podszycie telefoniczne pod wsparcie ISG.
 
 \section{Scenariusz 1: Przechwycenie sesji SSO (AitM)}\label{sec:scenariusz-1}
 \subsection{Cel, pretekst i podstawy OSINT}\label{subsec:scen1-cel}
 
-Pierwszy scenariusz zakłada przeprowadzenie symulowanej kampanii socjotechnicznej skierowanej do pracowników sekretariatu. Podstawą działania jest wykorzystanie wiadomości elektronicznej podszywającej się pod komunikację działu wsparcia technicznego.
+Celem pierwszego scenariusza są pracownicy sekretariatów i administracji wydziałowej (np. rola \anon{Sekretariat_CAB_JS}), korzystający na co dzień z centralnych aplikacji przez federację tożsamości. Scenariusz bada odporność uwierzytelniania hasłem i kodem TOTP na atak pośredniczący w sesji (MITRE ATT\&CK \code{T1557} i \code{T1539}) \cite{ch6_mitre_t1557,ch6_mitre_t1539}.
 
-Celem scenariusza jest przedstawienie możliwości wykorzystania zaufania pracowników do wewnętrznych jednostek technicznych w celu nakłonienia ich do odwiedzenia nieautoryzowanej strony internetowej. W dalszej części model zagrożenia uwzględnia możliwość naruszenia poufności procesu uwierzytelniania SSO i aktywnej sesji użytkownika.
+Pretekst wykorzystuje przetarg na system ITSM/ESM rozstrzygnięty 6 listopada 2026 roku na rzecz DXC Technology Switzerland GmbH (podrozdział \ref{subsec:zamowienia-simap}, tabela \ref{tab:zamowienia-it}). Wiadomość wysłana w okresie pilotażu wdrożenia, prosząca o potwierdzenie migracji profilu w nowym portalu wsparcia przed wyłączeniem starych formularzy, osadzona jest w bieżących pracach działu \textit{Informatikdienste}.
 
-Pretekst został oparty na typowej komunikacji organizacyjnej. Pracownik sekretariatu otrzymuje wiadomość informującą o opublikowaniu nowej informacji na stronie internetowej. Nadawca przedstawia się jako przedstawiciel działu wsparcia technicznego i prosi o zapoznanie się z komunikatem dotyczącym funkcjonowania usług informatycznych.
-
-Wiadomość nie musi zawierać bezpośredniej prośby o podanie danych logowania. Jej głównym zadaniem jest wzbudzenie zainteresowania i skłonienie odbiorcy do zapoznania się z informacją znajdującą się pod wskazanym adresem.
-
-W ramach rozpoznania infrastruktury pocztowej przeanalizowano mechanizmy uwierzytelniania nadawców oraz sposób obsługi poczty elektronicznej. Dzięki temu możliwe było określenie, jakie zabezpieczenia ograniczają ryzyko podszywania się pod nadawców i jakie znaczenie ma prawidłowa konfiguracja polityk pocztowych.
-
-Analiza wykazała również, że sama obecność zaawansowanej infrastruktury pocztowej nie eliminuje całkowicie zagrożeń związanych z podszywaniem się pod nadawców. Istotne znaczenie mają zarówno mechanizmy SPF, DKIM i DMARC, jak i dodatkowe mechanizmy filtrowania wiadomości oraz czujność odbiorców.
-
-Kolejnym istotnym elementem rozpoznania była analiza struktury organizacyjnej i publicznie dostępnych informacji kontaktowych. Dzięki temu możliwe było określenie, jakie jednostki administracyjne komunikują się z działami technicznymi i które z nich mogą otrzymywać informacje dotyczące zmian w usługach informatycznych.
-
-W poprzednich rozdziałach przeanalizowano również systemy centralnego uwierzytelniania i usługi wykorzystujące federację tożsamości. Pozwoliło to określić, że system SSO stanowi istotny element infrastruktury, a jego bezpieczeństwo ma znaczenie dla dostępu do wielu usług organizacyjnych.
-
-Połączenie tych informacji umożliwia opracowanie scenariusza, w którym wiadomość podszywająca się pod komunikację techniczną stanowi pierwszy etap próby naruszenia bezpieczeństwa procesu logowania.
+Konstrukcję ataku wspierają trzy ustalenia z poprzednich rozdziałów:
+\begin{itemize}
+    \item \textbf{Dostarczalność w Exchange Online (rozdział \ref{ch:infrastruktura}):} Choć strefa \mbox{\code{inf.ethz.ch}} dziedziczy \code{DMARC p=none; sp=none}, bezpośrednie podszywanie się pod \mbox{\code{@inf.ethz.ch}} przy wysyłce do wewnętrznych skrzynek grozi odrzuceniem przez Microsoft EOP (\code{AS8075}). Jak wskazano w podrozdziale \ref{subsec:ochrona-poczty-dmarc}, wyższą dostarczalność daje osobna domena typu \textit{lookalike} z własnym SPF, DKIM i DMARC.
+    \item \textbf{Wymuszenie ponownego logowania w SAML 2.0 (rozdział \ref{ch:domeny-web}):} Przepływ logowania dla SWITCHaai i WebCenter (\mbox{\code{password.ethz.ch}}) przechodzi przez \mbox{\code{access.ethz.ch}} (rysunek \ref{fig:przeplyw-aai-sesja}). Atrybut \code{ForceAuthn="1"} widoczny w listingu \ref{lst:saml-redirect-aai} wymusza podanie poświadczeń nawet przy istniejącej sesji IdP, więc pośrednik zawsze przechwytuje świeże logowanie.
+    \item \textbf{Adresacja personelu (rozdział \ref{ch:personel-slady}):} Katalog osobowy dostarcza adresów pracowników administracji w schemacie \mbox{\code{<imie>.<nazwisko>@inf.ethz.ch}} oraz oficjalnych danych kontaktowych punktu \mbox{\code{support@inf.ethz.ch}} do stopki wiadomości.
+\end{itemize}
 
 \subsection{Architektura i założenia techniczne}\label{subsec:scen1-techniczny}
 
-W analizowanym scenariuszu uwzględniono następujące elementy:
+Zgodnie z analizą przepływu na rysunku \ref{fig:przeplyw-aai-sesja} statyczna kopia formularza HTML nie obsłużyłaby dynamicznego kodu TOTP, dlatego atak wymaga odwrotnego proxy L7 klasy \textit{Evilginx2} \cite{ch6_evilginx}. Pośrednik terminuje ruch TLS od ofiary na domenie kontrolowanej przez napastnika i zestawia równoległą sesję TLS do prawdziwej bramy, przepisując w locie nagłówki \code{Host}, \code{Location}, odnośniki w treści odpowiedzi oraz atrybut \code{Domain} w nagłówkach \mbox{\code{Set-Cookie}}.
 
-\begin{itemize}
-    \item \textbf{pracownika sekretariatu}, który jest odbiorcą wiadomości;
-    \item \textbf{dział wsparcia technicznego}, pod którego podszywa się nadawca;
-    \item \textbf{system poczty elektronicznej} obsługujący komunikacj organizacyjną;
-    \item \textbf{stronę internetową} zawierającą rzekomy komunikat;
-    \item \textbf{centralny system uwierzytelniania SSO};
-    \item \textbf{mechanizmy ochronne} odpowiedzialne za bezpieczeństwo logowania i sesji użytkownika.
-\end{itemize}
+Rozdziały \ref{ch:domeny-web} i \ref{ch:personel-slady} wykazały rozdzielenie punktów logowania w ETH Zürich. Brama \mbox{\code{access.ethz.ch}} obsługuje usługi SWITCHaai (np. \mbox{\code{moodle-app2.let.ethz.ch}}) oraz ETH WebCenter (\mbox{\code{password.ethz.ch}}). Poczta Exchange Online (\mbox{\code{outlook.office.com}}) korzysta natomiast z federacji ADFS (\mbox{\code{idbdfedin16.ethz.ch}}\code{/adfs/ls}, podrozdział \ref{subsec:bazy-naruszen}), a \mbox{\code{gitlab.inf.ethz.ch}} z logowania \code{NETHZ} LDAP i \textit{passkeys}. Pojedynczy szablon proxy (\textit{phishlet}) wycelowany w \mbox{\code{access.ethz.ch}} przechwytuje więc jawne hasło \code{nethz} i sesję powiązanego serwisu SWITCHaai lub WebCenter, lecz nie otwiera bezpośrednio Exchange Online ani GitLaba bez osobnego pośrednictwa ADFS.
 
-Ważnym elementem architektury jest centralny mechanizm uwierzytelniania. Wykorzystanie SSO pozwala użytkownikom korzystać z wielu usług przy użyciu jednego procesu logowania. Zwiększa to wygodę użytkowania, ale jednocześnie sprawia, że bezpieczeństwo procesu uwierzytelniania ma istotne znaczenie dla całego środowiska.
+Dla domeny pomocniczej, przykładowo \mbox{\code{eth-itsm-portal.ch}}, wymagana jest spójna konfiguracja rekordów DNS i certyfikat Let's Encrypt. Przykładową strefę przedstawia listing \ref{lst:ch6-dns-lookalike}, a podsumowanie komponentów zawiera tabela \ref{tab:ch6-scen1-arch}.
 
-W scenariuszu przyjęto, że użytkownik zostanie skierowany na stronę naśladującą oficjalny portal logowania. W przypadku zastosowania techniki \emph{Adversary-in-the-Middle} strona pośrednicząca może uczestniczyć w procesie komunikacji pomiędzy użytkownikiem a właściwą usługą uwierzytelniania.
+\begin{lstlisting}[style=code, caption={Przykładowa konfiguracja strefy DNS dla domeny lookalike}, label={lst:ch6-dns-lookalike}]
+; Strefa DNS: eth-itsm-portal.ch
+@                   IN A       <IP_SERWERA_PROXY>
+sso                 IN A       <IP_SERWERA_PROXY>
+@                   IN MX 10   mail.eth-itsm-portal.ch.
+@                   IN TXT     "v=spf1 ip4:<IP_SERWERA_SMTP> -all"
+sel1._domainkey     IN TXT     "v=DKIM1; k=rsa; p=<klucz_publiczny_RSA_2048>"
+_dmarc              IN TXT     "v=DMARC1; p=reject; adkim=s; aspf=s"
+\end{lstlisting}
+
+\begin{table}[H]
+    \centering
+    \caption{Architektura techniczna i ograniczenia scenariusza AitM}\label{tab:ch6-scen1-arch}
+    \tablefont
+    \begin{tabularx}{\linewidth}{L{0.20\linewidth} L{0.23\linewidth} L{0.26\linewidth} Y}
+        \toprule
+        \hcell{Komponent} & \hcell{Narzędzie / Standard} & \hcell{Rola w scenariuszu} & \hcell{Przechwytywany artefakt / Ograniczenie} \\
+        \midrule
+        Domena i poczta nadawcza &
+        Domena \textit{lookalike}, Postfix, SPF, DKIM i DMARC &
+        Zapewnienie wyrównania nadawcy dla wiadomości kierowanych do EOP. &
+        Przechodzi SPF, DKIM i DMARC, ale podlega ocenie wieku domeny i reputacji w EOP. \\
+        \midrule
+        Odwrotne proxy L7 &
+        Serwer VPS, proxy klasy \textit{Evilginx2} \cite{ch6_evilginx}, Let's Encrypt &
+        Pośredniczenie na żywo między przeglądarką a bramą \mbox{\code{access.ethz.ch}}. &
+        Login \code{nethz}, hasło, kod TOTP i nagłówki \mbox{\code{Set-Cookie}} wybranej usługi. \\
+        \midrule
+        Docelowy węzeł SSO &
+        \mbox{\code{access.ethz.ch}} (SWITCHaai / WebCenter) &
+        Wystawienie asercji SAML 2.0 i ciasteczka sesyjnego po poprawnym TOTP. &
+        Nie obejmuje sesji ADFS (Exchange Online) ani serwisu \mbox{\code{gitlab.inf.ethz.ch}}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \subsection{Przebieg ataku i techniki socjotechniczne}\label{subsec:scen1-przebieg}
 
-Scenariusz rozpoczyna się od otrzymania przez pracownika sekretariatu wiadomości elektronicznej, której nadawca przedstawia się jako dział wsparcia technicznego.
-
-Wiadomość informuje o pojawieniu się nowej informacji na stronie internetowej. Komunikat może dotyczyć zmian w funkcjonowaniu usług informatycznych, aktualizacji procedur lub organizacji pracy.
-
-\paragraph{Przykładowa wiadomość e-mail}
+Atak rozpoczyna się od wysłania z domeny \mbox{\code{eth-itsm-portal.ch}} wiadomości do wytypowanego pracownika sekretariatu z prośbą o jednorazową weryfikację konta w portalu ITSM/ESM. Przykładowa wiadomość:
 
 \begin{quote}
-\textbf{Subject:} New information regarding IT services
+\textbf{From:} ETH Service Portal (\mbox{\code{noreply@eth-itsm-portal.ch}})
 
-\textbf{Sender:} IT Service Group (ISG D-INFK)
-
-\medskip
-Good morning,
-
-We are informing you that new information regarding the IT services used by employees of administrative units has been published.
-
-Please review the prepared notice concerning current usage policies and planned organizational changes.
-
-The information has been made available on the information page. Please forward it to the other secretariat staff whom it may concern.
-
-Should you have any questions, please contact the appropriate technical support unit through official communication channels.
+\textbf{Subject:} Action required: Verify your nethz profile in the new ITSM self-service portal
 
 \medskip
-Best regards,,
+Dear \anon{Sekretariat_CAB_JS},
 
-ISG D-INFK
+As part of the ongoing rollout of the new central IT Service Management (ITSM/ESM) self-service portal implemented with DXC Technology, administrative unit accounts are being migrated to the unified ticket workflow.
+
+To retain access to department hardware requests and support routing before the legacy form is archived on Friday, please confirm your \code{nethz} profile synchronization via the onboarding link below:
+
+\mbox{\code{https://sso.eth-itsm-portal.ch/itsm/onboarding-verify}}
+
+Should you need assistance in person, the D-INFK Service Desk remains available at \mbox{CAB E 48} (Mon--Fri, 09:30--11:30 and 13:30--16:30) or via internal extension 27210.
+
+\medskip\nopagebreak
+Best regards,\par\nopagebreak
+\anon{Inzynier_ISG_AB} (on behalf of ITSM Migration Coordination)
 \end{quote}
 
-Przykładowa wiadomość wykorzystuje typową formę komunikacji wewnętrznej. Jej treść została dopasowana do obowiązków pracowników sekretariatu, którzy mogą regularnie otrzymywać informacje dotyczące funkcjonowania usług i procedur organizacyjnych.
+Po kliknięciu odnośnika przebieg odpowiada sekwencji z części B rysunku \ref{fig:przeplyw-aai-sesja}:
+\begin{enumerate}
+    \item Przeglądarka ofiary łączy się z \mbox{\code{sso.eth-itsm-portal.ch}}, weryfikuje certyfikat TLS i pobiera ekran logowania serwowany przez proxy z \mbox{\code{access.ethz.ch}}.
+    \item Użytkownik wpisuje login \code{nethz}, hasło i bieżący kod TOTP, które pośrednik przekazuje od razu do właściwego IdP.
+    \item Po poprawnym logowaniu usługa docelowa zwraca odpowiedź \code{SAMLResponse} oraz ciasteczka sesyjne z flagami \code{Secure} i \code{HttpOnly}; na poziomie proxy L7 flagi te nie blokują odczytu tokenu.
+    \item Proxy zapisuje aktywną sesję i przekierowuje przeglądarkę na autentyczną stronę uczelni.
+\end{enumerate}
 
-W dalszej części scenariusza odbiorca może zostać skierowany na nieautoryzowaną stronę internetową imitującą portal informacyjny. W modelu zagrożenia strona ta może zawierać element związany z procesem uwierzytelniania SSO.
-
-Jeżeli użytkownik rozpocznie proces logowania w środowisku pośredniczącym, może dojść do próby naruszenia poufności jego sesji. W przypadku skutecznego przeprowadzenia ataku konsekwencją może być uzyskanie nieautoryzowanego dostępu do usług powiązanych z kontem użytkownika.
-
-W scenariuszu wykorzystano następujące techniki socjotechniczne:
-
-\begin{itemize}
-    \item \textbf{Podszywanie się pod jednostkę organizacyjną} -- wykorzystanie zaufania do działu wsparcia technicznego.
-    \item \textbf{Autorytet techniczny} -- przedstawienie wiadomości jako oficjalnego komunikatu dotyczącego usług informatycznych.
-    \item \textbf{Rutyna organizacyjna} -- wykorzystanie przyzwyczajenia pracowników do otrzymywania informacji wewnętrznych.
-    \item \textbf{Wiarygodność kontekstu} -- odwołanie do rzeczywistych usług i procedur organizacji.
-    \item \textbf{Wykorzystanie zaufania do komunikacji elektronicznej} -- skłonienie odbiorcy do potraktowania wiadomości jako standardowej korespondencji służbowej.
-\end{itemize}
-
-Skutkiem powodzenia scenariusza jest naruszenie bezpieczeństwa aktywnej sesji użytkownika i uzyskanie nieautoryzowanego dostępu do powiązanych usług.
+Wiarygodność wiadomości opiera się na odwołaniu do rzeczywistego wdrożenia DXC Technology, przytoczeniu prawdziwych godzin przyjęć w \mbox{\code{CAB E 48}} i numeru \code{27210} oraz braku żądania odesłania hasła w mailu, przy umiarkowanej presji zamknięcia starego formularza w piątek. Głównym skutkiem jest pozyskanie hasła \code{nethz} i przejęcie sesji w usługach powiązanych z \mbox{\code{access.ethz.ch}}. Jeżeli uzyskany dostęp obejmuje portal \mbox{\code{mycontact.ethz.ch}}, otwiera się również warunkowa ścieżka fizyczna opisana w podrozdziale \ref{subsec:podatnosci-ludzkie}.
 
 \subsection{Bariery obronne i wykrywanie}\label{subsec:scen1-obrona}
 
-Podstawowym sposobem ograniczenia ryzyka jest wdrożenie procedur weryfikacji wiadomości pochodzących rzekomo od jednostek technicznych.
+\lead{Ocena ryzyka}
+Prawdopodobieństwo powodzenia scenariusza oceniono jako \textbf{średnie do wysokiego}. Kontrakt ITSM/ESM jest jawny, a bramka \mbox{\code{access.ethz.ch}} oparta na haśle i TOTP nie broni się przed pośrednikiem L7; ryzyko ogranicza głównie ocena reputacji świeżych domen \textit{lookalike} w Microsoft EOP. Wpływ ataku jest \textbf{wysoki}, ponieważ prowadzi do przejęcia poświadczeń \code{nethz} oraz sesji federacyjnych, a przy utracie karty pracowniczej ułatwia również fizyczne wejście do CAB.
 
-Pracownicy sekretariatu powinni mieć możliwość potwierdzenia autentyczności otrzymanego komunikatu poprzez niezależny kontakt z właściwą jednostką. Nie należy traktować samej nazwy nadawcy wyświetlanej w programie pocztowym jako wystarczającego potwierdzenia jego tożsamości.
-
-Istotne znaczenie ma również stosowanie uwierzytelniania odpornego na phishing, w szczególności FIDO2/WebAuthn oraz passkeys. Rozwiązania te ograniczają możliwość wykorzystania fałszywych stron logowania do przeprowadzenia skutecznego ataku pośredniczącego.
-
-Dodatkowe mechanizmy ochronne obejmują:
-
+\lead{Bariery techniczne, detekcja i mitygacja}
+Skuteczne ograniczenie wektora AitM wymaga równoległego wdrożenia mechanizmów na czterech warstwach:
 \begin{itemize}
-    \item prawidłową konfigurację SPF, DKIM i DMARC;
-    \item stosowanie filtrów antyspamowych i antyphishingowych;
-    \item monitorowanie podejrzanych adresów internetowych zawartych w wiadomościach;
-    \item analizę nietypowych zdarzeń uwierzytelniania;
-    \item monitorowanie aktywnych sesji użytkowników;
-    \item możliwość unieważniania podejrzanych sesji;
-    \item szkolenia pracowników dotyczące rozpoznawania prób podszywania się pod jednostki organizacyjne.
+    \item \textbf{Uwierzytelnianie powiązane z domeną (FIDO2 / WebAuthn / \textit{passkeys}):} Zgodnie ze specyfikacją W3C WebAuthn \cite{ch6_webauthn} klucz sprzętowy lub \textit{passkey} podpisuje wyzwanie kryptograficzne z dokładnym adresem źródła (\textit{Origin}, np. \mbox{\code{access.ethz.ch}}). Próba logowania przez \mbox{\code{sso.eth-itsm-portal.ch}} wywołuje niezgodność originu w przeglądarce i blokuje działanie proxy.
+    \item \textbf{Kontrola na brzegu poczty (Microsoft EOP / Defender):} Zaostrzenie filtracji nowo rejestrowanych domen (NRD), przepisywanie łączy (\textit{Safe Links}), oznaczanie poczty spoza uczelni oraz detekcja podszywania się pod nazwy wewnętrznych jednostek (\textit{Display Name spoofing}) obniżają dostarczalność kampanii.
+    \item \textbf{Detekcja anomalii sesyjnych (IAM / SIEM):} Powtórne użycie ciasteczka z innego adresu IP lub ASN (poza \code{AS559} i szwajcarskimi operatorami), zmiana odcisku TLS (JA3/JA4) oraz rozbieżność między urządzeniem logującym a wywołującym aplikację pozwalają automatycznie wygasić sesję.
+    \item \textbf{Dodatkowe potwierdzenie zmiany PIN w \mbox{\code{mycontact.ethz.ch}}:} Wymóg podania dotychczasowego kodu PIN lub weryfikacji w punkcie obsługi odcina zdalne przygotowanie wejścia fizycznego po przejęciu konta \code{nethz}.
 \end{itemize}
-
-W przypadku otrzymania podejrzanej wiadomości pracownik powinien zweryfikować jej autentyczność i zgłosić ją odpowiedniej jednostce technicznej.
 
 \section{Scenariusz 2: Dokument z ładunkiem śledzącym}\label{sec:scenariusz-2}
 \subsection{Cel, pretekst i podstawy OSINT}\label{subsec:scen2-cel}
 
-Drugi scenariusz zakłada wykorzystanie procesu rekrutacji na studia jako pretekstu do przesłania zmodyfikowanego dokumentu DOCX zawierającego mechanizm \emph{Canary Token}.
+Drugi scenariusz jest skierowany do personelu obsługi studiów i programów stypendialnych (np. ról \anon{Admin_Studia_AJ} lub \anon{Admin_Studia_JT}), który na co dzień odbiera pocztę spoza uczelni. Celem jest sprawdzenie, czy nieszkodliwy znacznik śledzący (\textit{Canary Token}) w dokumencie Microsoft Word (\code{.docx}) pozwala potwierdzić otwarcie pliku, wersję pakietu biurowego oraz adres IP stacji roboczej.
 
-Działanie skierowane jest do pracowników działu rekrutacji, którzy w ramach codziennych obowiązków odbierają wiadomości od kandydatów, udzielają informacji dotyczących dokumentacji oraz weryfikują poprawność przekazywanych formularzy, w tym życiorysów (CV) dołączanych do zgłoszeń.
+Dobór adresatów i formatu wynika z dwóch obserwacji z rozdziału \ref{ch:personel-slady}:
+\begin{itemize}
+    \item \textbf{Skrzynki przyjmujące korespondencję z zewnątrz (podrozdział \ref{subsec:ksiazki-adresowe}):} Spośród 11 adresów funkcyjnych z tabeli \ref{tab:ch5-skrzynki-funkcyjne} cztery skrzynki obsługują kandydatów z obcych domen i muszą przyjmować załączniki: \mbox{\code{bachelor@inf.ethz.ch}}, \mbox{\code{master@inf.ethz.ch}}, \mbox{\code{ssr_fellowship@inf.ethz.ch}} oraz \mbox{\code{studiensekretariat@inf.ethz.ch}}.
+    \item \textbf{Dominacja Windows i Microsoft 365 w administracji (podrozdział \ref{subsec:analiza-exiftool}):} Metadane 31 plików PDF (tabela \ref{tab:ch5-exiftool-probka}) pokazały, że sekretariat studiów tworzy dokumenty na Windowsie w \code{Word für Microsoft 365} i \code{Acrobat PDFMaker 24} (m.in. \mbox{\code{Factsheet_BSc_Thesis.pdf}} i \mbox{\code{List-of-assoc-Profs.pdf}}). Plik DOCX trafia więc w potwierdzone środowisko docelowe.
+\end{itemize}
 
-Punktem wyjścia jest wiadomość elektroniczna od osoby przedstawiającej się jako kandydat na studia. Nadawca zwraca się z pytaniem dotyczącym poprawności wypełnienia szablonu życiorysu (CV) wykorzystywanego w procesie aplikacyjnym i prosi o sprawdzenie, czy przygotowany dokument jest prawidłowy pod względem struktury i wymaganych danych.
-
-Do wiadomości dołączony zostaje plik DOCX oparty na typowym szablonie CV (dane osobowe, wykształcenie, doświadczenie zawodowe, znajomość języków, zainteresowania), wizualnie przypominający standardowy wzór życiorysu udostępniany kandydatom. W rzeczywistości dokument został przygotowany w celach testowych i zawiera dodatkowy element umożliwiający
-rejestrowanie określonego zdarzenia.
-
-Wybór tego rodzaju dokumentu wynika z faktu, że życiorys jest jednym z najczęściej przesyłanych i otwieranych załączników w procesie rekrutacyjnym -- pracownik rutynowo otwiera takie pliki od nieznanych wcześniej nadawców, co czyni ten pretekst szczególnie wiarygodnym i trudnym do odróżnienia od normalnej korespondencji.
-
-W ramach badania przeanalizowano publiczne dokumenty elektroniczne, ich metadane oraz informacje dotyczące środowisk wykorzystywanych do ich tworzenia i edycji. Dzięki temu możliwe było określenie, że dokumenty biurowe, w tym standardowe szablony CV, stanowią istotny element obiegu dokumentacji analizowanej organizacji.
-
-Analiza metadanych pozwoliła również rozpoznać wykorzystywane środowiska edycji dokumentów oraz formaty plików. Na tej podstawie uzasadniono wybór dokumentu DOCX opartego na szablonie życiorysu jako przedmiotu dalszej analizy.
-
-Celem scenariusza jest zbadanie, czy dokument zawierający dodatkowy element monitorujący może zostać przetworzony przez użytkownika lub wykorzystywane oprogramowanie podczas rutynowej weryfikacji załącznika rekrutacyjnego, oraz czy zdarzenie zostanie wykryte przez mechanizmy bezpieczeństwa.
+Pretekst stanowi prośba kandydata na studia magisterskie lub program \textit{Student Summer Research Fellowship} (\mbox{\code{ssr_fellowship@inf.ethz.ch}}) o sprawdzenie dwóch pól w załączonym życiorysie przed wysłaniem kompletu dokumentów w systemie rekrutacji.
 
 \subsection{Architektura i założenia techniczne}\label{subsec:scen2-techniczny}
 
-Podstawowym elementem scenariusza jest dokument DOCX w formie szablonu CV, zawierający mechanizm \emph{Canary Token}.
+Plik \code{.docx} jest archiwum ZIP zawierającym strukturę XML dokumentu. Znacznik \textit{Canary Token} (klasy Thinkst Canarytokens \cite{ch6_canarytokens}) wykorzystuje standardowe powiązanie zewnętrzne OOXML bez makr VBA: w pliku \code{word/_rels/settings.xml.rels} dopisuje się relację \code{attachedTemplate} z atrybutem \code{TargetMode="External"}, kierującą na unikalny adres na serwerze śledzącym (listing \ref{lst:ch6-ooxml-rel}). Alternatywnie podobne odwołanie można umieścić jako zewnętrzny obiekt w \code{word/_rels/document.xml.rels}.
 
-\emph{Canary Token} jest rozwiązaniem wykorzystywanym do wykrywania określonych zdarzeń związanych z dostępem do przygotowanego zasobu. Pełni funkcję cyfrowej pułapki, której aktywacja powoduje wygenerowanie powiadomienia o zarejestrowanym zdarzeniu -- stanowi mechanizm detekcyjny, a nie narzędzie infekujące komputer.
+\begin{lstlisting}[style=code, caption={Wpis relacji zewnętrznej w strukturze OOXML pliku DOCX}, label={lst:ch6-ooxml-rel}]
+<!-- Fragment pliku word/_rels/settings.xml.rels -->
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship
+    Id="rId1"
+    Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/attachedTemplate"
+    Target="https://docs-assets.ch/t7f9a2/normal.dotm"
+    TargetMode="External" />
+</Relationships>
+\end{lstlisting}
 
-Architektura scenariusza obejmuje następujące elementy:
+Gdy Word pobierze zdalny szablon, serwer odbiorczy loguje adres IP źródła, nagłówek \code{User-Agent} z wersją pakietu Office oraz czas wywołania, bez modyfikacji systemu ofiary. Działanie mechanizmu ograniczają jednak dwie bariery środowiska Microsoft 365 (rysunek \ref{fig:ch6-canary-ooxml}):
 
 \begin{enumerate}
-    \item \textbf{Kandydata na studia} -- osobę przedstawiającą się jako nadawca wiadomości.
-    \item \textbf{Dział rekrutacji} -- jednostkę odbierającą wiadomość i załączony dokument CV.
-    \item \textbf{System poczty elektronicznej} -- środowisko odpowiedzialne za dostarczenie wiadomości.
-    \item \textbf{Dokument DOCX (szablon CV)} -- zmodyfikowany wzór życiorysu zawierający element testowy.
-    \item \textbf{Mechanizm \emph{Canary Token}} -- rozwiązanie rejestrujące określone zdarzenie.
-    \item \textbf{Stację roboczą} -- komputer wykorzystywany przez pracownika do przeglądania dokumentacji.
-    \item \textbf{Systemy monitorowania} -- mechanizmy pozwalające analizować zdarzenia i nietypową komunikację.
+    \item \textbf{Tryb \textit{Protected View} i \textit{Mark-of-the-Web} (MotW):} Załącznik z poczty otrzymuje atrybut pochodzenia z internetu, przez co Word otwiera go w izolowanym podglądzie tylko do odczytu \cite{ch6_ms_protected_view}. Pobieranie zewnętrznych szablonów zostaje wstrzymane do momentu, gdy użytkownik kliknie \textit{Enable Editing}.
+    \item \textbf{Wywołania z piaskownicy Exchange Online:} Usługa Microsoft Defender \textit{Safe Attachments} (\code{AS8075}) otwiera załączniki w chmurze przed dostarczeniem wiadomości. Żądanie pochodzące z puli Microsoftu (\code{AS8075}) oznacza skan automatyczny; dopiero wywołanie z zakresu \mbox{\code{129.132.0.0/16}} (\code{AS559}) po czasie doręczenia potwierdza akcję po stronie stacji D-INFK.
 \end{enumerate}
 
-Ważnym założeniem technicznym jest to, że samo umieszczenie \emph{Canary Token} w dokumencie nie oznacza automatycznie jego aktywacji podczas każdego otwarcia pliku. Aktywacja zależy od sposobu przygotowania dokumentu oraz zachowania oprogramowania wykorzystywanego do jego przetwarzania.
+\TikzFigure[0.95]{ch6_canary_ooxml_flow.tex}{Przepływ dokumentu DOCX z zewnętrzną relacją OOXML przez Microsoft EOP i tryb Protected View}{fig:ch6-canary-ooxml}
 
 \subsection{Przebieg ataku i techniki socjotechniczne}\label{subsec:scen2-przebieg}
 
-Scenariusz rozpoczyna się od otrzymania przez dział rekrutacji wiadomości od osoby przedstawiającej się jako kandydat na studia.
-
-Wiadomość dotyczy wypełnienia dokumentacji związanej z procesem rekrutacyjnym. Nadawca informuje o wątpliwościach dotyczących przygotowanego formularza i prosi o potwierdzenie, czy zastosowany wzór jest prawidłowy.
-
-\paragraph{Przykładowa wiadomość e-mail}
+Ponieważ sam podgląd w \textit{Protected View} blokuje relacje sieciowe, wiadomość musi skłonić odbiorcę do edycji lub dodania komentarza w dokumencie. Przykładowy list do sekretariatu studiów wygląda następująco:
 
 \begin{quote}
-\textbf{Subject:} Question regarding completion of the student documentation template
+\textbf{From:} \anon{Kandydat_MSc_KL} (\mbox{\code{applicant.msc.cs@gmail.com}})
 
-\textbf{Sender:} Prospective student 
+\textbf{To:} \mbox{\code{studiensekretariat@inf.ethz.ch}}
 
-\medskip
-Good morning,
+\textbf{Subject:} MSc Computer Science application: verification of CV formatting and missing fields
 
-I am writing with a question regarding the documentation required for the admissions process.
-
-I am preparing the required documents and would like to make sure I am using the correct template and that all required fields have been filled in properly.
-
-Attached is a DOCX document I prepared based on the available template. Could you please confirm whether its structure is correct and whether any important information is missing?
-
-Thank you in advance for your help.
+\textbf{Attachment:} \mbox{\code{CV_MSc_CS_Application.docx}}
 
 \medskip
-Best regards,
+Dear Admissions Team,
 
-Prospective student
+I am finalizing my application documents for the Master's programme in Computer Science and would appreciate a brief formal check before submitting the package in the portal.
+
+In the attached Word file, I highlighted two entries in Section 3 (academic grading scale and credit conversion) where I am unsure whether the format matches ETH Zürich guidelines. Could you please open the document and add a short comment or confirm directly in the table whether both fields are acceptable?
+
+Thank you very much for your time and assistance.
 
 \medskip
-\textbf{Attachment:} \texttt{Lebenslauf\_Muster\_1.docx}
+Kind regards,
+
+\anon{Kandydat_MSc_KL}
 \end{quote}
 
-Wiadomość została skonstruowana w sposób przypominający standardowe zapytanie przedrekrutacyjne. Prośba o sprawdzenie poprawności CV jest naturalną czynnością administracyjną i nie wzbudza podejrzeń -- tego typu zapytania są częste w codziennej obsłudze kandydatów.
-
-W ramach scenariusza załącznik jest specjalnie przygotowanym dokumentem testowym opartym na szablonie życiorysu. Zawiera on element związany z mechanizmem \emph{Canary Token}, którego zadaniem jest zarejestrowanie określonego zdarzenia podczas przetwarzania dokumentu.
-
-Po otrzymaniu wiadomości pracownik może zdecydować się na sprawdzenie załącznika. W zależności od sposobu obsługi pliku może dojść do aktywacji mechanizmu monitorującego.
-
-W przypadku zarejestrowania zdarzenia system \emph{Canary Token} generuje powiadomienie, które może zostać wykorzystane do dalszej analizy.
-
-Ważne jest, że aktywacja tokena nie oznacza automatycznie infekcji komputera ani przejęcia danych użytkownika. Mechanizm służy przede wszystkim do wykrywania określonego zachowania i dostarczenia informacji o wystąpieniu zdarzenia.
-
-W scenariuszu można wyróżnić następujące etapy:
-
-\begin{enumerate}
-    \item Otrzymanie wiadomości od rzekomego kandydata na studia.
-    \item Przekazanie dokumentu DOCX (szablonu CV) jako załącznika.
-    \item Wstępna ocena wiadomości przez pracownika rekrutacji.
-    \item Przetwarzanie dokumentu w środowisku biurowym.
-    \item Ewentualna aktywacja mechanizmu \emph{Canary Token}.
-    \item Wygenerowanie powiadomienia o zarejestrowanym zdarzeniu.
-    \item Analiza zdarzenia i ocena skuteczności mechanizmów ochronnych.
-\end{enumerate}
-
-W scenariuszu wykorzystano następujące techniki socjotechniczne:
-
-\begin{itemize}
-    \item \textbf{Podszywanie się pod kandydata} -- przedstawienie wiadomości jako standardowego zapytania od osoby zainteresowanej studiami.
-    \item \textbf{Wykorzystanie powszechności dokumentu} -- CV jest typem pliku rutynowo wymienianym w komunikacji rekrutacyjnej, co obniża czujność odbiorcy w porównaniu z nietypowym formatem załącznika.
-    \item \textbf{Zaufanie do załącznika} -- wykorzystanie faktu, że pracownicy regularnie otrzymują i otwierają dokumenty życiorysów od osób im nieznanych.
-    \item \textbf{Dopasowanie tematyczne} -- powiązanie prośby o weryfikację z zadaniami faktycznie wykonywanymi przez odbiorcę.
-    \item \textbf{Wykorzystanie rutyny zawodowej} -- przedstawienie otwarcia i sprawdzenia CV jako zwyczajnej czynności w procesie rekrutacji.
-\end{itemize}
-
-Potencjalnym skutkiem powodzenia scenariusza jest zarejestrowanie zdarzenia otwarcia dokumentu i potwierdzenie aktywności adresu odbiorcy w środowisku testowym.
+Po wysłaniu wiadomości z poprawną konfiguracją SPF i DKIM załącznik przechodzi ewentualną analizę w piaskownicy EOP i trafia do pracownika administracji. Otwarcie pliku \mbox{\code{CV_MSc_CS_Application.docx}} następuje najpierw w \textit{Protected View}, a dopiero kliknięcie \textit{Enable Editing} w celu wpisania komentarza uruchamia pobranie relacji \code{attachedTemplate} przez proces \code{WINWORD.EXE}. Brak podejrzanych linków w samej treści e-maila oraz naturalna dla sekretariatu prośba o korektę w treści dokumentu ograniczają ryzyko odrzucenia pliku na etapie wstępnej oceny.
 
 \subsection{Bariery obronne i wykrywanie}\label{subsec:scen2-obrona}
 
-Podstawową metodą ograniczenia ryzyka jest kontrolowanie dokumentów otrzymywanych z zewnętrznych źródeł.
+\lead{Ocena ryzyka}
+Prawdopodobieństwo wywołania znacznika oceniono jako \textbf{średnie}. Załączniki kandydatów są otwierane rutynowo, lecz na drodze stoją piaskownica Defender \textit{Safe Attachments} oraz blokada relacji w \textit{Protected View}. Bezpośredni skutek samego \textit{Canary Token} jest \textbf{niski do średniego} (ujawnienie IP wyjściowego, czasu i wersji Office), jednak z perspektywy oceny bezpieczeństwa waga dowodu jest \textbf{wysoka}: pokazuje, że przez skrzynki rekrutacyjne stacja administracyjna potrafi nawiązać połączenie wychodzące z pliku biurowego. W realnym ataku miejsce znacznika może zająć zdalny szablon \code{.dotm} z makrem VBA lub próba wyłudzenia skrótu NTLM po SMB.
 
-Dokumenty powinny być analizowane pod kątem ich struktury, zawartości oraz występowania dodatkowych elementów, które mogą powodować nieoczekiwane zachowanie aplikacji biurowych.
+\lead{Bariery techniczne i wykrywanie}
+Zestawienie zabezpieczeń oraz punktów detekcji przedstawia tabela \ref{tab:ch6-scen2-obrona}.
 
-Istotną rolę odgrywają systemy pocztowe wyposażone w mechanizmy skanowania załączników oraz rozwiązania umożliwiające analizę dokumentów w izolowanym środowisku.
-
-Ważne jest również ograniczenie niepotrzebnej komunikacji aplikacji biurowych z zewnętrznymi zasobami internetowymi. Pozwala to zmniejszyć ryzyko nieautoryzowanego pobierania dodatkowych elementów przez dokumenty.
-
-Do podstawowych mechanizmów ochronnych należą:
-
-\begin{itemize}
-    \item analiza załączników pochodzących z zewnętrznych źródeł;
-    \item wykrywanie nietypowych odwołań zewnętrznych w dokumentach;
-    \item stosowanie środowisk izolowanych do analizy podejrzanych plików;
-    \item ograniczanie niepotrzebnej komunikacji zewnętrznej aplikacji biurowych;
-    \item stosowanie aktualnych wersji oprogramowania;
-    \item wykorzystanie systemów EDR;
-    \item monitorowanie nietypowych połączeń sieciowych;
-    \item edukowanie pracowników w zakresie bezpiecznego przetwarzania dokumentów.
-\end{itemize}
-
-W ramach testu \emph{Canary Token} może zostać wykorzystany jako dodatkowy mechanizm detekcyjny. Pozwala on sprawdzić, czy określone zdarzenie związane z dokumentem zostało zarejestrowane i czy informacja o nim dotarła do osoby odpowiedzialnej za bezpieczeństwo.
-
-Wynik testu powinien być analizowany łącznie z logami poczty elektronicznej i stacji roboczej. Sama aktywacja tokena nie jest wystarczającym dowodem świadomego otwarcia dokumentu przez pracownika.
+\begin{table}[H]
+    \centering
+    \caption{Bariery obronne i punkty wykrywania w Scenariuszu 2}\label{tab:ch6-scen2-obrona}
+    \tablefont
+    \begin{tabularx}{\linewidth}{L{0.23\linewidth} L{0.27\linewidth} Y}
+        \toprule
+        \hcell{Warstwa obrony} & \hcell{Mechanizm techniczny} & \hcell{Działanie w środowisku D-INFK} \\
+        \midrule
+        Brama pocztowa &
+        Microsoft Defender \textit{Safe Attachments} &
+        Detonacja i inspekcja struktury ZIP/XML załącznika w piaskownicy przed dostarczeniem do skrzynki. \\
+        \midrule
+        Konfiguracja stacji roboczej &
+        Polityki GPO / Intune dla Microsoft 365 &
+        Wymuszenie \textit{Protected View}, blokada makr z internetu (MotW) i zakaz pobierania zdalnych szablonów OOXML. \\
+        \midrule
+        Perymetr sieciowy i EDR &
+        Blokada wychodzącego SMB (TCP 445) + reguły EDR/proxy &
+        Eliminacja wycieku poświadczeń Net-NTLMv2 oraz alerty przy połączeniach HTTP/DNS z procesu \code{WINWORD.EXE}. \\
+        \midrule
+        Procedura rekrutacyjna &
+        Portal aplikacyjny i konwersja po stronie serwera &
+        Ograniczenie przesyłania plików DOCX pocztą na rzecz formularza WWW z konwersją do spłaszczonego PDF. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \section{Scenariusz 3: Podszycie pod wsparcie ISG (Vishing)}\label{sec:scenariusz-3}
 \subsection{Cel, pretekst i podstawy OSINT}\label{subsec:scen3-cel}
 
-Trzeci scenariusz zakłada przeprowadzenie symulowanego ataku socjotechnicznego z wykorzystaniem połączenia telefonicznego skierowanego do pracownika dziekanatu.
+Trzeci scenariusz analizuje atak głosowy (\textit{vishing}, MITRE ATT\&CK \mbox{\code{T1566.004}}) \cite{ch6_mitre_t1566_004} z podszyciem pod pracownika grupy wsparcia ISG D-INFK. Celem nie jest administracja pracująca na Windowsie, lecz nowo przyjęty doktorant lub badacz ze stacją roboczą Linux (np. rola \anon{Doktorant_Sys_MK}), ponieważ według tabeli \ref{tab:isg-topologia-uslugi} to stanowiska Linux podlegają narzędziu \code{Config5} oraz portalowi \code{OS-Kiosk}.
 
-Osoba dzwoniąca przedstawia się jako pracownik jednostki odpowiedzialnej za wsparcie techniczne ISG i informuje o konieczności sprawdzenia prawidłowego działania systemu wykorzystywanego przez administrację.
+Podstawę legendy tworzą dane z witryny \mbox{\code{isg.inf.ethz.ch}} oraz spisu personelu w rozdziałach \ref{ch:organizacja} i \ref{ch:domeny-web}:
+\begin{itemize}
+    \item \textbf{Struktura i lokalizacja ISG (tabele \ref{tab:isg-personel} i \ref{tab:isg-topologia-uslugi}):} Service Desk mieści się w \mbox{\code{CAB E 48}} (tel. \mbox{\code{+41 44 632 7210}}, wew. \code{27210}), biuro kierownika ISG Stefana Waltera znajduje się w \mbox{\code{CAB E 46}} (\mbox{\code{+41 44 632 82 15}}), a administratorzy Linux (np. \anon{Admin_Linux_MB}) pracują w pokojach \mbox{\code{CAB E 43}}--\mbox{\code{CAB E 48}}.
+    \item \textbf{Zgłoszenia i harmonogram \code{Config5}:} System Znuny (\mbox{\code{support.inf.ethz.ch}}) nadaje biletom format \mbox{\code{[ISGINF #1xxxxx]}}. Agent \code{Config5} (\code{/usr/supp/config5/bin/config5}) uruchamia się przy starcie hosta i co godzinę między 5. a 15. minutą, nadpisując lokalne pliki; użytkownicy z kontem \code{root} objęci są zasadą \textit{Limited Warranty}.
+\end{itemize}
 
-Pretekstem do kontaktu jest rzekome wykonanie wcześniejszych prac technicznych, które mogły obejmować aktualizację, zmianę konfiguracji lub inne działania związane z utrzymaniem systemu.
-
-Rozmówca informuje, że po przeprowadzonych pracach konieczne jest potwierdzenie prawidłowego funkcjonowania usługi po stronie użytkownika.
-
-Wybór dziekanatu jako odbiorcy kontaktu wynika z charakteru pracy tej jednostki. Pracownicy administracyjni korzystają z systemów informatycznych związanych z obsługą studentów, dokumentacji oraz procesów organizacyjnych. Z tego względu kontakt dotyczący sprawdzenia działania systemu może zostać uznany za wiarygodny.
-
-W ramach rozpoznania przeanalizowano publicznie dostępne materiały dotyczące funkcjonowania jednostek technicznych oraz sposobów świadczenia wsparcia informatycznego. Dzięki temu możliwe było określenie, jakie zadania wykonują jednostki odpowiedzialne za obsługę infrastruktury oraz w jaki sposób użytkownicy mogą zgłaszać problemy.
-
-Analiza pozwoliła również rozpoznać zależności pomiędzy jednostkami administracyjnymi i technicznymi. Dzięki temu można opracować scenariusz, w którym pracownik dziekanatu otrzymuje telefon dotyczący czynności wykonywanych przez wsparcie techniczne.
-
-Dodatkowym źródłem informacji była analiza publicznych danych organizacyjnych i kontaktowych. Pozwoliła ona określić, jakie jednostki współpracują z pomocą techniczną i jakie kanały komunikacji są wykorzystywane w codziennej działalności.
-
-Zebrane informacje umożliwiają opracowanie wiarygodnego pretekstu rozmowy telefonicznej. Nie oznacza to jednak, że konkretne prace techniczne rzeczywiście zostały wykonane lub że osoba dzwoniąca posiada dostęp do wewnętrznych informacji organizacji.
-
-Celem scenariusza jest przedstawienie zagrożeń wynikających z wykorzystania autorytetu jednostki technicznej oraz zaufania pracowników do standardowych procedur wsparcia.
+Pretekst rozmowy wykorzystuje błąd synchronizacji atrybutów \code{nethz} po aktualizacji \code{Config5}, powiązany ze zgłoszeniem Znuny i przejściem na nowy portal ITSM. Celem rozmowy jest eskalacja w trakcie połączenia: skłonienie doktoranta do otwarcia wysłanego jednocześnie odnośnika weryfikacyjnego (węzeł AitM ze Scenariusza 1) i zalogowania się z kodem MFA przed kolejnym cyklem \code{Config5}.
 
 \subsection{Architektura i założenia techniczne}\label{subsec:scen3-techniczny}
 
-W analizowanym scenariuszu podstawowym kanałem komunikacji jest telefon.
+Zaplecze techniczne łączy bramkę VoIP/SIP z panelem serwera proxy AitM oraz bramką SMTP, dzięki czemu dzwoniący widzi na żywo status wysłanej wiadomości i przejście kolejnych kroków logowania przez rozmówcę.
 
-Potencjalny rozmówca wykorzystuje wiedzę o funkcjonowaniu systemów informatycznych i procedurach wsparcia technicznego, aby przedstawić kontakt jako standardową czynność administracyjną.
+W praktyce fałszowanie numeru dzwoniącego (\textit{Caller ID spoofing}) ma jednak wyraźne granice. Choć nagłówki SIP \code{From} i \mbox{\code{P-Asserted-Identity}} pozwalają technicznie wpisać dowolny numer, szwajcarskie wymogi BAKOM/OFCOM oraz filtry na bramach trunkowych PBX uczelni zazwyczaj odrzucają połączenia z zewnątrz podszywające się pod wewnętrzną numerację DID (\mbox{\code{+41 44 632 XX XX}}), a telefony biurkowe odróżniają ruch lokalny od połączeń zewnętrznych. Wariant zastępczy zakłada więc połączenie z numeru zewnętrznego lub komórkowego, tłumaczone pracą zdalną technika poza pokojem \mbox{\code{CAB E 48}}. Wówczas wiarygodność buduje wyłącznie znajomość detali operacyjnych ISG z tabeli \ref{tab:ch6-scen3-artefakty}.
 
-Architektura scenariusza obejmuje następujące elementy:
-
-\begin{enumerate}
-    \item \textbf{Pracownika dziekanatu} -- osobę korzystającą z systemów administracyjnych.
-    \item \textbf{Jednostkę ISG} -- zespół odpowiedzialny za określone usługi wsparcia technicznego.
-    \item \textbf{Kanał telefoniczny} -- środek komunikacji wykorzystywany do kontaktu.
-    \item \textbf{System administracyjny} -- aplikację wykorzystywaną do obsługi spraw studenckich.
-    \item \textbf{System zgłoszeń} -- narzędzie umożliwiające weryfikację rzeczywistych prac technicznych.
-    \item \textbf{Oficjalny kanał wsparcia} -- sposób niezależnego potwierdzenia tożsamości rozmówcy.
-\end{enumerate}
-
-Ważnym elementem scenariusza jest wykorzystanie informacji o wcześniejszych pracach technicznych. Rozmówca może powoływać się na aktualizację, zmianę konfiguracji lub prace konserwacyjne dotyczące systemu.
-
-Sama znajomość nazw usług, procedur czy jednostek organizacyjnych nie stanowi jednak potwierdzenia tożsamości osoby dzwoniącej.
-
-Z tego względu istotnym założeniem scenariusza jest możliwość zweryfikowania informacji o wykonanych pracach za pośrednictwem niezależnego kanału komunikacji.
+\begin{table}[H]
+    \centering
+    \caption{Artefakty OSINT wykorzystywane w legendzie vishingu oraz sposoby ich weryfikacji}\label{tab:ch6-scen3-artefakty}
+    \tablefont
+    \begin{tabularx}{\linewidth}{L{0.23\linewidth} L{0.19\linewidth} L{0.26\linewidth} Y}
+        \toprule
+        \hcell{Artefakt OSINT} & \hcell{Źródło w raporcie} & \hcell{Rola w budowie wiarygodności} & \hcell{Ograniczenie / Weryfikacja celu} \\
+        \midrule
+        Pokój \mbox{\code{CAB E 48}} i tel. \code{27210} &
+        Podrozdz. \ref{subsec:dorking-isg}, tab. \ref{tab:isg-topologia-uslugi} &
+        Skojarzenie z punktem Service Desk i godzinami przyjęć (09:30--11:30, 13:30--16:30). &
+        Odbiorca może przerwać rozmowę i oddzwonić bezpośrednio na wew. \code{27210}. \\
+        \midrule
+        System Znuny (\mbox{\code{[ISGINF #1xxxxx]}}) &
+        Podrozdz. \ref{subsec:dorking-isg}, tab. \ref{tab:ch5-skrzynki-funkcyjne} &
+        Format numeracji znany użytkownikom poczty \mbox{\code{support@inf.ethz.ch}}. &
+        Sprawdzenie istnienia biletu w portalu \mbox{\code{support.inf.ethz.ch}}. \\
+        \midrule
+        Agent \code{Config5} i \textit{Limited Warranty} &
+        Podrozdz. \ref{subsec:dorking-isg}, tab. \ref{tab:isg-topologia-uslugi} &
+        Presja godzinowego cyklu (5.--15. min) oraz ryzyko resetu konfiguracji \code{root}. &
+        Informacje z publicznej wiki; brak dostępu dzwoniącego do logów hosta. \\
+        \midrule
+        \mbox{\anon{Admin_Linux_MB}} i \mbox{\code{CAB E 43}} &
+        Podrozdz. \ref{subsec:administracja-isg}, tab. \ref{tab:isg-personel} &
+        Powołanie się na zespół Linux oraz kierownika ISG w \mbox{\code{CAB E 46}}. &
+        Weryfikacja przez komunikator lub wizyta osobista w skrzydle \mbox{\code{CAB E}}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \subsection{Przebieg ataku i techniki socjotechniczne}\label{subsec:scen3-przebieg}
 
-Scenariusz rozpoczyna się od połączenia telefonicznego skierowanego do dziekanatu.
+Przebieg rozmowy oraz rozgałęzienie na ścieżkę podatną i weryfikację \textit{out-of-band} pokazuje rysunek \ref{fig:ch6-vishing-eskalacja}.
 
-Rozmówca przedstawia się jako pracownik wsparcia technicznego ISG i informuje o konieczności sprawdzenia działania systemu po przeprowadzonych wcześniej pracach technicznych.
+\TikzFigure[0.95]{ch6_vishing_eskalacja.tex}{Sekwencja ataku vishingowego pod ISG D-INFK oraz punkt decyzyjny weryfikacji out-of-band}{fig:ch6-vishing-eskalacja}
 
-Jako uzasadnienie kontaktu podaje potrzebę potwierdzenia, czy wprowadzone zmiany nie wpłynęły negatywnie na funkcjonowanie usługi.
-
-\paragraph{Przykładowy dialog telefoniczny}
+Poniższy dialog pokazuje przebieg rozmowy aż do punktu alarmowego, gdy dzwoniący prosi o logowanie przez zewnętrzne łącze:
 
 \begin{quote}
-\textbf{Caller:} Good morning, I'm calling regarding the system used by your unit. I'm calling from the ISG technical support unit. Some update and configuration work was recently carried out on one of the services. We'd like to confirm that everything is working correctly after it was completed.
+\textbf{Caller (\anon{Inzynier_ISG_AB}):} Good morning, this is \anon{Inzynier_ISG_AB} calling from the ISG Linux support team (\mbox{CAB E 43}). I am following up on synchronization ticket \mbox{\code{[ISGINF #1xxxxx]}} regarding your workstation profile and the ongoing ITSM portal transition. Do you have two minutes?
 
-\textbf{Dean's office employee:} Good morning. Which system exactly are you referring to?
+\textbf{Target (\anon{Doktorant_Sys_MK}):} Good morning. I did not open a ticket myself, what is the issue?
 
-\textbf{Caller:} It's the system used in day-to-day administrative work. As part of the changes made, we'd like to check whether there are any issues with accessing the service.
+\textbf{Caller:} A routine \code{Config5} pass flagged a mismatch between your \code{nethz} POSIX attributes and the new self-service directory. Because \code{Config5} runs again between minutes 5 and 15 past the hour, your local \code{sudo} configuration under Limited Warranty may be reset to default unless your account binding is reconfirmed before the next run.
 
-\textbf{Dean's office employee:} Was any documentation created for this work, or a ticket raised in the service system?
+\textbf{Target:} I see. Usually ISG sends updates through \mbox{\code{support@inf.ethz.ch}}.
 
-\textbf{Caller:} The work was part of routine technical maintenance. We'd just like to confirm that the system is functioning correctly from the users' side.
+\textbf{Caller:} That is correct, and I have just triggered the ticket confirmation link from our migration portal so we do not hold up the hourly sync. Could you open the message we sent to your address, follow the verification link, and sign in with your \code{nethz} credentials and OTP while I confirm the binding on our end?
 
-\textbf{Dean's office employee:} I understand. In that case, could you provide a ticket number, or let me know where I can check the scope of the work performed?
-
-\textbf{Caller:} Of course. What we're mainly interested in is confirming that the service is working properly.
-
-\textbf{Dean's office employee:} Thank you. I'll contact ISG through the official channel and confirm whether such work was actually carried out.
-
-\textbf{Caller:} I understand. Thank you for your time.
-
-\textbf{Dean's office employee:} Thank you, goodbye.
+\textbf{Target [Red-flag pivot]:} Wait, ISG policy states you never ask users to log in through an external link during a phone call. Let me hang up, check \mbox{\code{support.inf.ethz.ch}} directly, and call extension 27210 to confirm.
 \end{quote}
 
-Przedstawiony dialog pokazuje, że pracownik może zachować ostrożność i zweryfikować zasadność kontaktu, nawet jeżeli rozmowa na pierwszy rzut oka przypomina standardową czynność wsparcia technicznego.
-
-W przypadku rozwinięcia scenariusza rozmówca może próbować nakłonić pracownika do wykonania dodatkowych czynności, takich jak zatwierdzenie nieoczekiwanej operacji, przekazanie danych uwierzytelniających lub instalacja dodatkowego oprogramowania.
-
-Takie żądania stanowią istotny sygnał ostrzegawczy i powinny skutkować przerwaniem rozmowy oraz niezależną weryfikacją kontaktu.
-
-W scenariuszu wykorzystano następujące techniki socjotechniczne:
-
-\begin{itemize}
-    \item \textbf{Podszywanie się pod pracownika technicznego} -- wykorzystanie autorytetu jednostki odpowiedzialnej za wsparcie informatyczne.
-    \item \textbf{Odwołanie do wcześniejszych prac technicznych} -- stworzenie wrażenia, że rozmowa jest kontynuacją rzeczywistego procesu administracyjnego.
-    \item \textbf{Wykorzystanie rutyny zawodowej} -- nawiązanie do codziennego korzystania z systemów informatycznych.
-    \item \textbf{Budowanie zaufania} -- przedstawienie rozmowy jako standardowej czynności kontrolnej.
-    \item \textbf{Presja sytuacyjna} -- sugerowanie, że brak współpracy może utrudnić prawidłowe funkcjonowanie systemu.
-\end{itemize}
-
-Potencjalnym skutkiem powodzenia scenariusza może być ujawnienie informacji organizacyjnych, przekazanie danych dostępowych lub wykonanie nieautoryzowanej operacji na stanowisku pracownika.
+Napastnik łączy tu autorytet wsparcia D-INFK ze znajomością szczegółów pracy zespołu Linux (\mbox{\code{CAB E 43}}, \code{Config5}, \textit{Limited Warranty}, format \mbox{\code{[ISGINF #1xxxxx]}}). Presja zbliżającego się cyklu \code{Config5} oraz prowadzenie rozmowy na żywo mają skrócić czas na spokojne sprawdzenie domeny linku i samego numeru zgłoszenia. Jednoznacznym sygnałem ostrzegawczym jest dopiero żądanie logowania z podaniem kodu OTP na czas trwania rozmowy.
 
 \subsection{Bariery obronne i wykrywanie}\label{subsec:scen3-obrona}
 
-Podstawowym zabezpieczeniem przed tego rodzaju zagrożeniem jest wdrożenie jednoznacznych procedur weryfikacji osób kontaktujących się telefonicznie w sprawach technicznych.
+\lead{Ocena ryzyka}
+Prawdopodobieństwo powodzenia ataku vishingowego oceniono jako \textbf{średnie}. Choć dokumentacja ISG pozwala przygotować spójny skrypt, połączenia głosowe słabo się skalują, zderzają z blokadą podszywania pod numery wewnętrzne i opóźnieniem wiadomości wyzwalającej w EOP, a ich odbiorcami są badacze informatyki (część rozmów wymaga też znajomości języka niemieckiego). Wpływ udanego ataku jest \textbf{wysoki} i przy użyciu portalu AitM odpowiada przejęciu sesji ze Scenariusza 1.
 
-Pracownicy dziekanatu powinni mieć możliwość sprawdzenia, czy określone prace rzeczywiście zostały wykonane. W tym celu należy korzystać z oficjalnego systemu zgłoszeń lub kontaktować się z jednostką wsparcia za pośrednictwem wcześniej znanych danych kontaktowych.
-
-Szczególnie istotne jest przestrzeganie zasady, zgodnie z którą pracownicy wsparcia technicznego nie powinni żądać haseł, kodów jednorazowych ani zatwierdzania nieoczekiwanych operacji uwierzytelniających.
-
-Dodatkowe mechanizmy ochronne obejmują:
-
+\lead{Bariery techniczne i proceduralne}
+Ograniczenie ryzyka wymaga połączenia zabezpieczeń telekomunikacyjnych oraz nawyku weryfikacji zwrotnej:
 \begin{itemize}
-    \item weryfikację tożsamości rozmówcy przez oficjalny kanał kontaktowy;
-    \item sprawdzanie informacji o przeprowadzonych pracach technicznych;
-    \item korzystanie z systemu zgłoszeń;
-    \item zakaz przekazywania haseł i kodów MFA;
-    \item zakaz instalowania oprogramowania na polecenie niezweryfikowanego rozmówcy;
-    \item dokumentowanie podejrzanych połączeń;
-    \item szkolenia pracowników administracyjnych w zakresie rozpoznawania vishingu.
+    \item \textbf{Weryfikacja \textit{out-of-band}:} Przy każdej prośbie o logowanie lub zmianę konfiguracji przez telefon odbiorca powinien zakończyć rozmowę, sprawdzić zgłoszenia bezpośrednio w \mbox{\code{support.inf.ethz.ch}} i oddzwonić pod wewnętrzny numer \code{27210} (lub podejść do \mbox{\code{CAB E 48}}).
+    \item \textbf{Zakaz żądań uwierzytelnienia przez telefon:} Zespół ISG nie wymaga logowania na zewnętrznym portalu w trakcie rozmowy ani dyktowania kodów OTP do obsługi konta \code{nethz} czy uprawnień \code{Config5}.
+    \item \textbf{Filtracja na bramie SIP/PBX:} Centrala uczelni oraz operatorzy telekomunikacyjni powinni odrzucać połączenia przychodzące z zewnątrz prezentujące zakres DID ETH (\mbox{\code{+41 44 632 XX XX}}) i wdrażać kryptograficzną weryfikację nagłówków tożsamości SIP według RFC 8224 \cite{ch6_rfc8224}.
+    \item \textbf{Zgłaszanie prób do ETH CSIRT:} Informacja o podejrzanym telefonie powinna trafiać na \mbox{\code{support@inf.ethz.ch}} oraz do ETH CSIRT, aby szybko ostrzec grupy badawcze w budynku CAB.
 \end{itemize}
 
-W przypadku wykrycia podejrzanego kontaktu pracownik powinien zakończyć rozmowę, nie wykonywać przekazanych poleceń i zgłosić zdarzenie odpowiedniej jednostce.
+\lead{Syntetyczne porównanie analizowanych scenariuszy}
+Podsumowanie wektorów pod kątem narzędzi, źródeł OSINT, poziomu ryzyka i podstawowych barier obronnych zawiera tabela \ref{tab:ch6-syntetyczna-ocena-ryzyka}.
 
-Opisany scenariusz pokazuje, że nawet przy stosowaniu zaawansowanych zabezpieczeń technicznych organizacja pozostaje narażona na manipulację pracownikami. Właściwa weryfikacja rozmówcy i przestrzeganie ustalonych procedur bezpieczeństwa stanowią podstawowe bariery ograniczające ryzyko tego rodzaju ataków.
+\begin{table}[H]
+    \centering
+    \caption{Porównawcza ocena ryzyka i barier obronnych dla zaprojektowanych scenariuszy}\label{tab:ch6-syntetyczna-ocena-ryzyka}
+    \tablefont
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\linewidth}{L{0.13\linewidth} L{0.20\linewidth} L{0.21\linewidth} C{0.11\linewidth} C{0.09\linewidth} Y}
+        \toprule
+        \hcell{Scenariusz} & \hcell{Narzędzia / Ładunek} & \hcell{Główne źródła OSINT} & \hcell{Prawdop.} & \hcell{Wpływ} & \hcell{Kluczowa bariera obronna} \\
+        \midrule
+        1. AitM SSO &
+        Domena \textit{lookalike}, proxy L7 (\textit{Evilginx2}), e-mail ITSM &
+        Kontrakt DXC (r. 2), EOP/\code{DMARC} (r. 3), \mbox{\code{access.ethz.ch}} (r. 4), katalog (r. 5) &
+        Średnie--wysokie &
+        Wysoki &
+        Wymuszenie FIDO2 / WebAuthn (\textit{passkeys}) powiązanych z domeną. \\
+        \midrule
+        2. DOCX Canary &
+        Plik \code{.docx}, relacja OOXML \code{attachedTemplate} &
+        Skrzynki zewnętrzne + ExifTool Windows/M365 (r. 5) &
+        Średnie &
+        Niski--średni (wysoki jako PoC) &
+        \textit{Safe Attachments}, \textit{Protected View} i blokada zdalnych szablonów w GPO. \\
+        \midrule
+        3. Vishing ISG &
+        Bramka VoIP/SIP, skrypt ISG + opcjonalnie proxy AitM &
+        \mbox{\code{CAB E 48}}/\mbox{\code{E 43}}, wew. \code{27210}, Znuny, \code{Config5} (r. 2, 4, 5) &
+        Średnie &
+        Wysoki &
+        Weryfikacja \textit{out-of-band} na wew. \code{27210} i sprawdzenie biletu w Znuny. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

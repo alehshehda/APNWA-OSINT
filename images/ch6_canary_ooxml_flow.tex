@@ -1,0 +1,117 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc
+% Diagram sekwencji (Lifelines): przepływ dokumentu DOCX z relacją OOXML (Canary Token) przez EOP i Protected View.
+\begin{tikzpicture}[
+  >= {Stealth[length=2.2mm, width=1.5mm]},
+  statebox/.style = {
+    rectangle,
+    draw=acadInk,
+    semithick,
+    fill=acadFill,
+    inner sep=4pt,
+    align=center,
+    font=\scriptsize
+  },
+  notebox/.style = {
+    rectangle,
+    draw=acadBlue,
+    thick,
+    fill=acadBlueFill,
+    text=acadBlue,
+    inner sep=4pt,
+    align=center,
+    font=\scriptsize,
+    minimum height=1.05cm
+  },
+  legendbox/.style = {
+    rectangle,
+    draw=none,
+    fill=none,
+    inner sep=2pt,
+    font=\scriptsize
+  }
+]
+
+  % =========================================================================
+  % AKTORZY (X = 0, 4.9, 9.8, 14.7)
+  % =========================================================================
+  \node[iconnode] (a1_ic) at (0, 0) {\AffIcon[0.92cm]{sq_scull}};
+  \node[iconlabel, below=0.08cm of a1_ic] (a1_lbl) {%
+    \textbf{1. Nadawca zewnętrzny}\\
+    {\color{acadMuted}Aplikacja MSc / \texttt{.docx}}%
+  };
+
+  \node[iconnode] (a2_ic) at (4.9, 0) {\AffIcon[0.92cm]{sq_firewall}};
+  \node[iconlabel, below=0.08cm of a2_ic] (a2_lbl) {%
+    \textbf{2. Microsoft EOP}\\
+    {\color{acadMuted}Safe Attachments (\texttt{AS8075})}%
+  };
+
+  \node[iconnode] (a3_ic) at (9.8, 0) {\AffIcon[0.92cm]{sq_client}};
+  \node[iconlabel, below=0.08cm of a3_ic] (a3_lbl) {%
+    \textbf{3. Stacja administracji}\\
+    {\color{acadMuted}Windows + Word M365}%
+  };
+
+  \node[iconnode] (a4_ic) at (14.7, 0) {\AffIcon[0.92cm]{sq_cloud}};
+  \node[iconlabel, below=0.08cm of a4_ic] (a4_lbl) {%
+    \textbf{4. Serwer Canary}\\
+    {\color{acadMuted}Kolaborator HTTP/DNS}%
+  };
+
+  % =========================================================================
+  % LINIE ŻYCIA
+  % =========================================================================
+  \draw[lifeline] (0, -1.35) -- (0, -8.55);
+  \draw[lifeline] (4.9, -1.35) -- (4.9, -8.55);
+  \draw[lifeline] (9.8, -1.35) -- (9.8, -8.55);
+  \draw[lifeline] (14.7, -1.35) -- (14.7, -8.55);
+
+  % =========================================================================
+  % PRZEPŁYW ZDARZEŃ
+  % =========================================================================
+  \draw[flow] (0, -1.95) --
+    node[flowlabel, above=2pt] {\textbf{1)} E-mail + załącznik \texttt{.docx}}
+    (4.9, -1.95);
+
+  \draw[ctrl] (4.9, -2.75) --
+    node[flowlabel, above=2pt] {\textbf{2)} Skan piaskownicy: możliwy hit z \texttt{AS8075} (fałszywy alarm)}
+    (14.7, -2.75);
+
+  \draw[flow] (4.9, -3.55) --
+    node[flowlabel, above=2pt] {\textbf{3)} Dostarczenie (stacja nadaje MotW)}
+    (9.8, -3.55);
+
+  \node[statebox, text width=4.2cm] (pv_box) at (9.8, -4.40) {%
+    \textbf{4) \textit{Protected View} (tylko odczyt)}\\
+    {\color{acadMuted}Zdalny szablon OOXML zablokowany}%
+  };
+
+  \node[statebox, text width=4.2cm, draw=acadRed, fill=acadRed!6, text=acadRed] (ee_box) at (9.8, -5.70) {%
+    \textbf{5) Kliknięcie \textit{Enable Editing}}\\
+    {\color{acadMuted}Odczyt relacji \texttt{attachedTemplate}}%
+  };
+
+  \draw[alert] (9.8, -6.80) --
+    node[flowlabel, above=2pt, text=acadRed] {\textbf{6)} \texttt{GET /<token>} (HTTP/DNS)}
+    (14.7, -6.80);
+
+  \node[notebox, text width=3.8cm] (det_box) at (9.8, -7.85) {%
+    \textbf{Punkt detekcji (EDR / Proxy):}\\
+    Proces \texttt{WINWORD.EXE} otwiera połączenie%
+  };
+
+  \node[statebox, text width=3.8cm, minimum height=1.05cm] (log_box) at (14.7, -7.85) {%
+    \textbf{7) Telemetria celu:}\\
+    IP celu, \texttt{User-Agent}, czas%
+  };
+
+  % =========================================================================
+  % LEGENDA
+  % =========================================================================
+  \node[legendbox] at (7.35, -9.05) {%
+    \tikz[baseline=-0.5ex]{\draw[flow] (0,0) -- (0.65,0);} dostarczenie poczty \quad
+    \tikz[baseline=-0.5ex]{\draw[ctrl] (0,0) -- (0.65,0);} wywołanie piaskownicy (\texttt{AS8075}) \quad
+    \tikz[baseline=-0.5ex]{\draw[alert] (0,0) -- (0.65,0);} właściwy callback stacji D-INFK%
+  };
+
+\end{tikzpicture}

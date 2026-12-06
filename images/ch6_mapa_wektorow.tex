@@ -1,0 +1,155 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,shapes.multipart
+% Synteza powierzchni ataku D-INFK: korelacja źródeł OSINT (r. 2-5), scenariusze socjotechniczne i pivot logiczno-fizyczny.
+\begin{tikzpicture}[
+  >= {Stealth[length=2.2mm, width=1.5mm]},
+  src_card/.style = {
+    splitcard,
+    text width=4.05cm,
+    minimum height=2.25cm,
+    inner sep=4pt,
+    font=\scriptsize
+  },
+  scen_card/.style = {
+    splitcard,
+    draw=acadRed,
+    rectangle split part fill={acadRed!6, white},
+    text width=5.20cm,
+    minimum height=2.35cm,
+    inner sep=4.5pt,
+    font=\scriptsize
+  },
+  pivot_card/.style = {
+    splitcard,
+    draw=acadInk,
+    rectangle split part fill={acadFill, white},
+    text width=11.0cm,
+    minimum height=1.35cm,
+    inner sep=4.5pt,
+    font=\scriptsize
+  },
+  legendbox/.style = {
+    rectangle,
+    draw=none,
+    fill=none,
+    inner sep=2pt,
+    font=\scriptsize
+  }
+]
+
+  % =========================================================================
+  % POZIOM 1: CZTERY FILARY DANYCH OSINT Z ROZDZIAŁÓW 2-5 (WYRÓWNANE GÓRĄ)
+  % =========================================================================
+  \node[src_card, anchor=north west] (c_org) at (0, 0) {%
+    \textbf{Rozdział 2: Organizacja}
+    \nodepart{second}
+    - Kontrakt DXC (6 mln CHF)\\
+    - CardLink: 30 dni offline\\
+    - PIN: \texttt{mycontact.ethz.ch}\\
+    - Skrzydło \texttt{CAB E 43--E 48}%
+  };
+
+  \node[src_card, anchor=north west] (c_net) at ([xshift=0.34cm]c_org.north east) {%
+    \textbf{Rozdział 3: Sieć i poczta}
+    \nodepart{second}
+    - \texttt{DMARC p=none; sp=none}\\
+    - Brak raportów \texttt{rua} i \texttt{ruf}\\
+    - Filtry MS EOP (\texttt{AS8075})\\
+    - Sieć ETH/D-INFK \texttt{129.132/16}%
+  };
+
+  \node[src_card, anchor=north west] (c_web) at ([xshift=0.34cm]c_net.north east) {%
+    \textbf{Rozdział 4: Web i ISG}
+    \nodepart{second}
+    - Brama \texttt{access.ethz.ch}\\
+    - System biletowy Znuny\\
+    - Agent \texttt{Config5} / \texttt{OS-Kiosk}\\
+    - Desk \texttt{CAB E 48}, wew. \texttt{27210}%
+  };
+
+  \node[src_card, anchor=north west] (c_per) at ([xshift=0.34cm]c_web.north east) {%
+    \textbf{Rozdział 5: Personel}
+    \nodepart{second}
+    - Katalog 695 os. (92{,}9\%)\\
+    - Skrzynki dla kandydatów\\
+    - Win/M365 w adm. (45{,}2\%)\\
+    - Brak wymuszenia FIDO2%
+  };
+
+  \node[iconnode, above=0.16cm of c_org] (ic_org) {\AffIcon[0.90cm]{sq_ldap}};
+  \node[iconnode, above=0.16cm of c_net] (ic_net) {\AffIcon[0.90cm]{sq_firewall}};
+  \node[iconnode, above=0.16cm of c_web] (ic_web) {\AffIcon[0.90cm]{sq_server}};
+  \node[iconnode, above=0.16cm of c_per] (ic_per) {\AffIcon[0.90cm]{sq_user}};
+
+  % =========================================================================
+  % SZYNA KORELACYJNA (EFEKT MOZAIKI)
+  % =========================================================================
+  \coordinate (row1_mid) at ($(c_net.south)!0.5!(c_web.south)$);
+  \coordinate (bus_y) at ($(row1_mid)+(0,-0.45cm)$);
+
+  \draw[thick, draw=acadInk] (c_org.south) |- (bus_y);
+  \draw[thick, draw=acadInk] (c_net.south) -- (c_net.south |- bus_y);
+  \draw[thick, draw=acadInk] (c_web.south) -- (c_web.south |- bus_y);
+  \draw[thick, draw=acadInk] (c_per.south) |- (bus_y);
+
+  % =========================================================================
+  % POZIOM 2: TRZY SCENARIUSZE SOCJOTECHNICZNE
+  % =========================================================================
+  \path let \p1 = (bus_y) in node[scen_card, anchor=north] (s2) at (\x1, \y1 - 0.60cm) {%
+    \textbf{\textcolor{acadRed}{Scenariusz 2: Ładunek DOCX}}
+    \nodepart{second}
+    - Cel: \textit{Studiensekretariat} (Windows)\\
+    - Pretekst: aplikacja MSc / staż SSR\\
+    - Wektor: relacja OOXML w \texttt{.docx}\\
+    - Cel: potwierdzenie otwarcia i stacji%
+  };
+
+  \node[scen_card, anchor=north east] (s1) at ([xshift=-0.40cm]s2.north west) {%
+    \textbf{\textcolor{acadRed}{Scenariusz 1: AitM SSO}}
+    \nodepart{second}
+    - Cel: administracja / sekretariaty\\
+    - Pretekst: migracja ITSM (DXC)\\
+    - Wektor: domena \textit{lookalike} + proxy L7\\
+    - Cel: sesja WebCenter / SAML i hasło%
+  };
+
+  \node[scen_card, anchor=north west] (s3) at ([xshift=0.40cm]s2.north east) {%
+    \textbf{\textcolor{acadRed}{Scenariusz 3: Vishing ISG}}
+    \nodepart{second}
+    - Cel: doktorant / badacz (Linux)\\
+    - Pretekst: bilet Znuny i \texttt{Config5}\\
+    - Wektor: rozmowa SIP + presja czasu\\
+    - Cel: link weryfikacyjny lub kod MFA%
+  };
+
+  \coordinate (bus2_y) at ($(bus_y)+(0,-0.25cm)$);
+  \draw[thick, draw=acadInk] (bus_y) -- (bus2_y);
+  \draw[alert] (bus2_y) -| (s1.north);
+  \draw[alert] (bus2_y) -- (s2.north);
+  \draw[alert] (bus2_y) -| (s3.north);
+
+  % =========================================================================
+  % POZIOM 3: WARUNKOWY PIVOT LOGICZNO-FIZYCZNY
+  % =========================================================================
+  \node[pivot_card, below=1.05cm of s2] (piv) {%
+    \textbf{Skutek wtórny: warunkowy pivot logiczno-fizyczny (tylko przy fizycznym posiadaniu karty ETH)}
+    \nodepart{second}
+    Przejęcie konta \texttt{nethz} i zmiana PIN-u w \texttt{mycontact.ethz.ch} (przed zgłoszeniem kradzieży karty) umożliwia obejście 2FA na czytnikach nocnych CAB; niezależnie zamki offline CardLink wewnątrz budynku zachowują ważność karty do 30 dni.%
+  };
+
+  \node[iconnode, left=0.20cm of piv.west, anchor=east] (ic_piv) {\AffIcon[0.85cm]{sq_scull}};
+
+  \coordinate (piv_bus) at ($(piv.north)+(0,0.45cm)$);
+  \draw[ctrl] (s1.south) |- (piv_bus) -| (piv.north);
+  \node[flowlabel, anchor=center] at ($(s1.south |- piv_bus)!0.55!(piv.north |- piv_bus)$)
+    {Warunek: kradzież lub znalezienie karty ETH};
+
+  % =========================================================================
+  % LEGENDA
+  % =========================================================================
+  \node[legendbox] at ($(piv.south)+(0,-0.45cm)$) {%
+    \tikz[baseline=-0.5ex]{\draw[thick, draw=acadInk] (0,0) -- (0.65,0);} źródła OSINT \quad
+    \tikz[baseline=-0.5ex]{\draw[alert] (0,0) -- (0.65,0);} wektor socjotechniczny \quad
+    \tikz[baseline=-0.5ex]{\draw[ctrl] (0,0) -- (0.65,0);} zależność warunkowa%
+  };
+
+\end{tikzpicture}
