@@ -2,22 +2,384 @@
 
 \section{Powierzchnia ataku i kluczowe wektory}\label{sec:synteza-powierzchni-ataku}
 \subsection{Główne punkty ekspozycji D-INFK}\label{subsec:punkty-ekspozycji}
+
+Korelacja ustaleń z rozdziałów \ref{ch:infrastruktura} -- \ref{ch:personel-slady} (sieć, aplikacje, personel) pozwala wyodrębnić cztery kategorie ekspozycji, które w połączeniu tworzą efekt mozaiki opisany w podrozdziale~\ref{subsec:definicja-osint}:
+\begin{enumerate}
+    \item \textbf{Ekspozycja tożsamościowa}: wysoka przewidywalność schematu adresowego (dominujący wzorzec \texttt{imię.nazwisko} w katalogu wydziałowym), jawny katalog personalny z przypisaniem do budynków i ról operacyjnych, oraz brak egzekwowania polityki DMARC na poziomie domeny nadrzędnej. Łącznie umożliwia to tworzenie wiarygodnych, spersonalizowanych wiadomości bez konieczności łamania jakichkolwiek zabezpieczeń technicznych.
+    \item \textbf{Ekspozycja proceduralna}: udokumentowane, powtarzalne procedury wsparcia technicznego (reset poświadczeń, odnawianie uprawnień dostępowych, zgłoszenia serwisowe), które mogą zostać odtworzone przez atakującego jako wiarygodny pretekst, ponieważ ich forma i terminologia są publicznie dostępne.
+    \item \textbf{Ekspozycja fizyczna}: zróżnicowany reżim kontroli dostępu (strefa otwarta w godzinach dziennych w przeciwieństwie do strefy chronionej całodobowo) oraz opóźnienie propagacji unieważnienia uprawnień w komponentach działających w trybie offline, co tworzy czasowe okno podatności niezależne od warstwy sieciowej.
+    \item \textbf{Ekspozycja relacyjna}: rozległa sieć zaufania instytucjonalnego (partnerzy przemysłowi, spółki spin-off, programy grantowe, relacje absolwenckie), która obniża czujność personelu wobec komunikacji pozornie pochodzącej od podmiotów powiązanych.
+\end{enumerate}
+
 \subsection{Podatności procedur i czynnika ludzkiego}\label{subsec:podatnosci-ludzkie}
+
+Poprzednie rozdziały wykazały wysoką dojrzałość zabezpieczeń na poziomie sieciowym i transportowym (\emph{High Security Posture}). Skutkuje to przesunięciem najbardziej efektywnego wektora ataku z warstwy technicznej na:
+\begin{itemize}
+    \item \textbf{mechanizm uwierzytelniania wieloskładnikowego jako punkt przejęcia sesji}, a nie jako barierę nie do pokonania -- atak nie musi łamać hasła ani tokenu, wystarczy przechwycić już uwierzytelnioną sesję w czasie rzeczywistym;
+    \item \textbf{lukę krzyżową logiczno-fizyczną} -- możliwość modyfikacji uprawnień dostępu fizycznego z poziomu konta cyfrowego bez dodatkowej weryfikacji tożsamości fizycznej;
+    \item \textbf{uległość proceduralną} -- skłonność personelu do wykonywania instrukcji, które formalnie i językowo odpowiadają znanym, legalnym procedurom wewnętrznym.
+\end{itemize}
+
+W oparciu o te trzy kategorie podatności zaprojektowano poniższe scenariusze. Każdy z nich przedstawiono na poziomie koncepcyjnym -- jako model zagrożenia i analizę mechanizmu -- bez specyfikacji operacyjnej (nazw hostów, adresów, numerów telefonów czy konkretnych osób), która wykraczałaby poza cel dydaktyczny ćwiczenia.
 
 \section{Scenariusz 1: Przechwycenie sesji SSO (AitM)}\label{sec:scenariusz-1}
 \subsection{Cel, pretekst i podstawy OSINT}\label{subsec:scen1-cel}
+
+Pierwszy scenariusz zakłada przeprowadzenie symulowanej kampanii socjotechnicznej skierowanej do pracowników sekretariatu. Podstawą działania jest wykorzystanie wiadomości elektronicznej podszywającej się pod komunikację działu wsparcia technicznego.
+
+Celem scenariusza jest przedstawienie możliwości wykorzystania zaufania pracowników do wewnętrznych jednostek technicznych w celu nakłonienia ich do odwiedzenia nieautoryzowanej strony internetowej. W dalszej części model zagrożenia uwzględnia możliwość naruszenia poufności procesu uwierzytelniania SSO i aktywnej sesji użytkownika.
+
+Pretekst został oparty na typowej komunikacji organizacyjnej. Pracownik sekretariatu otrzymuje wiadomość informującą o opublikowaniu nowej informacji na stronie internetowej. Nadawca przedstawia się jako przedstawiciel działu wsparcia technicznego i prosi o zapoznanie się z komunikatem dotyczącym funkcjonowania usług informatycznych.
+
+Wiadomość nie musi zawierać bezpośredniej prośby o podanie danych logowania. Jej głównym zadaniem jest wzbudzenie zainteresowania i skłonienie odbiorcy do zapoznania się z informacją znajdującą się pod wskazanym adresem.
+
+W ramach rozpoznania infrastruktury pocztowej przeanalizowano mechanizmy uwierzytelniania nadawców oraz sposób obsługi poczty elektronicznej. Dzięki temu możliwe było określenie, jakie zabezpieczenia ograniczają ryzyko podszywania się pod nadawców i jakie znaczenie ma prawidłowa konfiguracja polityk pocztowych.
+
+Analiza wykazała również, że sama obecność zaawansowanej infrastruktury pocztowej nie eliminuje całkowicie zagrożeń związanych z podszywaniem się pod nadawców. Istotne znaczenie mają zarówno mechanizmy SPF, DKIM i DMARC, jak i dodatkowe mechanizmy filtrowania wiadomości oraz czujność odbiorców.
+
+Kolejnym istotnym elementem rozpoznania była analiza struktury organizacyjnej i publicznie dostępnych informacji kontaktowych. Dzięki temu możliwe było określenie, jakie jednostki administracyjne komunikują się z działami technicznymi i które z nich mogą otrzymywać informacje dotyczące zmian w usługach informatycznych.
+
+W poprzednich rozdziałach przeanalizowano również systemy centralnego uwierzytelniania i usługi wykorzystujące federację tożsamości. Pozwoliło to określić, że system SSO stanowi istotny element infrastruktury, a jego bezpieczeństwo ma znaczenie dla dostępu do wielu usług organizacyjnych.
+
+Połączenie tych informacji umożliwia opracowanie scenariusza, w którym wiadomość podszywająca się pod komunikację techniczną stanowi pierwszy etap próby naruszenia bezpieczeństwa procesu logowania.
+
 \subsection{Architektura i założenia techniczne}\label{subsec:scen1-techniczny}
+
+W analizowanym scenariuszu uwzględniono następujące elementy:
+
+\begin{itemize}
+    \item \textbf{pracownika sekretariatu}, który jest odbiorcą wiadomości;
+    \item \textbf{dział wsparcia technicznego}, pod którego podszywa się nadawca;
+    \item \textbf{system poczty elektronicznej} obsługujący komunikacj organizacyjną;
+    \item \textbf{stronę internetową} zawierającą rzekomy komunikat;
+    \item \textbf{centralny system uwierzytelniania SSO};
+    \item \textbf{mechanizmy ochronne} odpowiedzialne za bezpieczeństwo logowania i sesji użytkownika.
+\end{itemize}
+
+Ważnym elementem architektury jest centralny mechanizm uwierzytelniania. Wykorzystanie SSO pozwala użytkownikom korzystać z wielu usług przy użyciu jednego procesu logowania. Zwiększa to wygodę użytkowania, ale jednocześnie sprawia, że bezpieczeństwo procesu uwierzytelniania ma istotne znaczenie dla całego środowiska.
+
+W scenariuszu przyjęto, że użytkownik zostanie skierowany na stronę naśladującą oficjalny portal logowania. W przypadku zastosowania techniki \emph{Adversary-in-the-Middle} strona pośrednicząca może uczestniczyć w procesie komunikacji pomiędzy użytkownikiem a właściwą usługą uwierzytelniania.
+
 \subsection{Przebieg ataku i techniki socjotechniczne}\label{subsec:scen1-przebieg}
+
+Scenariusz rozpoczyna się od otrzymania przez pracownika sekretariatu wiadomości elektronicznej, której nadawca przedstawia się jako dział wsparcia technicznego.
+
+Wiadomość informuje o pojawieniu się nowej informacji na stronie internetowej. Komunikat może dotyczyć zmian w funkcjonowaniu usług informatycznych, aktualizacji procedur lub organizacji pracy.
+
+\paragraph{Przykładowa wiadomość e-mail}
+
+\begin{quote}
+\textbf{Subject:} New information regarding IT services
+
+\textbf{Sender:} IT Service Group (ISG D-INFK)
+
+\medskip
+Good morning,
+
+We are informing you that new information regarding the IT services used by employees of administrative units has been published.
+
+Please review the prepared notice concerning current usage policies and planned organizational changes.
+
+The information has been made available on the information page. Please forward it to the other secretariat staff whom it may concern.
+
+Should you have any questions, please contact the appropriate technical support unit through official communication channels.
+
+\medskip
+Best regards,,
+
+ISG D-INFK
+\end{quote}
+
+Przykładowa wiadomość wykorzystuje typową formę komunikacji wewnętrznej. Jej treść została dopasowana do obowiązków pracowników sekretariatu, którzy mogą regularnie otrzymywać informacje dotyczące funkcjonowania usług i procedur organizacyjnych.
+
+W dalszej części scenariusza odbiorca może zostać skierowany na nieautoryzowaną stronę internetową imitującą portal informacyjny. W modelu zagrożenia strona ta może zawierać element związany z procesem uwierzytelniania SSO.
+
+Jeżeli użytkownik rozpocznie proces logowania w środowisku pośredniczącym, może dojść do próby naruszenia poufności jego sesji. W przypadku skutecznego przeprowadzenia ataku konsekwencją może być uzyskanie nieautoryzowanego dostępu do usług powiązanych z kontem użytkownika.
+
+W scenariuszu wykorzystano następujące techniki socjotechniczne:
+
+\begin{itemize}
+    \item \textbf{Podszywanie się pod jednostkę organizacyjną} -- wykorzystanie zaufania do działu wsparcia technicznego.
+    \item \textbf{Autorytet techniczny} -- przedstawienie wiadomości jako oficjalnego komunikatu dotyczącego usług informatycznych.
+    \item \textbf{Rutyna organizacyjna} -- wykorzystanie przyzwyczajenia pracowników do otrzymywania informacji wewnętrznych.
+    \item \textbf{Wiarygodność kontekstu} -- odwołanie do rzeczywistych usług i procedur organizacji.
+    \item \textbf{Wykorzystanie zaufania do komunikacji elektronicznej} -- skłonienie odbiorcy do potraktowania wiadomości jako standardowej korespondencji służbowej.
+\end{itemize}
+
+Skutkiem powodzenia scenariusza jest naruszenie bezpieczeństwa aktywnej sesji użytkownika i uzyskanie nieautoryzowanego dostępu do powiązanych usług.
+
 \subsection{Bariery obronne i wykrywanie}\label{subsec:scen1-obrona}
+
+Podstawowym sposobem ograniczenia ryzyka jest wdrożenie procedur weryfikacji wiadomości pochodzących rzekomo od jednostek technicznych.
+
+Pracownicy sekretariatu powinni mieć możliwość potwierdzenia autentyczności otrzymanego komunikatu poprzez niezależny kontakt z właściwą jednostką. Nie należy traktować samej nazwy nadawcy wyświetlanej w programie pocztowym jako wystarczającego potwierdzenia jego tożsamości.
+
+Istotne znaczenie ma również stosowanie uwierzytelniania odpornego na phishing, w szczególności FIDO2/WebAuthn oraz passkeys. Rozwiązania te ograniczają możliwość wykorzystania fałszywych stron logowania do przeprowadzenia skutecznego ataku pośredniczącego.
+
+Dodatkowe mechanizmy ochronne obejmują:
+
+\begin{itemize}
+    \item prawidłową konfigurację SPF, DKIM i DMARC;
+    \item stosowanie filtrów antyspamowych i antyphishingowych;
+    \item monitorowanie podejrzanych adresów internetowych zawartych w wiadomościach;
+    \item analizę nietypowych zdarzeń uwierzytelniania;
+    \item monitorowanie aktywnych sesji użytkowników;
+    \item możliwość unieważniania podejrzanych sesji;
+    \item szkolenia pracowników dotyczące rozpoznawania prób podszywania się pod jednostki organizacyjne.
+\end{itemize}
+
+W przypadku otrzymania podejrzanej wiadomości pracownik powinien zweryfikować jej autentyczność i zgłosić ją odpowiedniej jednostce technicznej.
 
 \section{Scenariusz 2: Dokument z ładunkiem śledzącym}\label{sec:scenariusz-2}
 \subsection{Cel, pretekst i podstawy OSINT}\label{subsec:scen2-cel}
+
+Drugi scenariusz zakłada wykorzystanie procesu rekrutacji na studia jako pretekstu do przesłania zmodyfikowanego dokumentu DOCX zawierającego mechanizm \emph{Canary Token}.
+
+Działanie skierowane jest do pracowników działu rekrutacji, którzy w ramach codziennych obowiązków odbierają wiadomości od kandydatów, udzielają informacji dotyczących dokumentacji oraz weryfikują poprawność przekazywanych formularzy, w tym życiorysów (CV) dołączanych do zgłoszeń.
+
+Punktem wyjścia jest wiadomość elektroniczna od osoby przedstawiającej się jako kandydat na studia. Nadawca zwraca się z pytaniem dotyczącym poprawności wypełnienia szablonu życiorysu (CV) wykorzystywanego w procesie aplikacyjnym i prosi o sprawdzenie, czy przygotowany dokument jest prawidłowy pod względem struktury i wymaganych danych.
+
+Do wiadomości dołączony zostaje plik DOCX oparty na typowym szablonie CV (dane osobowe, wykształcenie, doświadczenie zawodowe, znajomość języków, zainteresowania), wizualnie przypominający standardowy wzór życiorysu udostępniany kandydatom. W rzeczywistości dokument został przygotowany w celach testowych i zawiera dodatkowy element umożliwiający
+rejestrowanie określonego zdarzenia.
+
+Wybór tego rodzaju dokumentu wynika z faktu, że życiorys jest jednym z najczęściej przesyłanych i otwieranych załączników w procesie rekrutacyjnym -- pracownik rutynowo otwiera takie pliki od nieznanych wcześniej nadawców, co czyni ten pretekst szczególnie wiarygodnym i trudnym do odróżnienia od normalnej korespondencji.
+
+W ramach badania przeanalizowano publiczne dokumenty elektroniczne, ich metadane oraz informacje dotyczące środowisk wykorzystywanych do ich tworzenia i edycji. Dzięki temu możliwe było określenie, że dokumenty biurowe, w tym standardowe szablony CV, stanowią istotny element obiegu dokumentacji analizowanej organizacji.
+
+Analiza metadanych pozwoliła również rozpoznać wykorzystywane środowiska edycji dokumentów oraz formaty plików. Na tej podstawie uzasadniono wybór dokumentu DOCX opartego na szablonie życiorysu jako przedmiotu dalszej analizy.
+
+Celem scenariusza jest zbadanie, czy dokument zawierający dodatkowy element monitorujący może zostać przetworzony przez użytkownika lub wykorzystywane oprogramowanie podczas rutynowej weryfikacji załącznika rekrutacyjnego, oraz czy zdarzenie zostanie wykryte przez mechanizmy bezpieczeństwa.
+
 \subsection{Architektura i założenia techniczne}\label{subsec:scen2-techniczny}
+
+Podstawowym elementem scenariusza jest dokument DOCX w formie szablonu CV, zawierający mechanizm \emph{Canary Token}.
+
+\emph{Canary Token} jest rozwiązaniem wykorzystywanym do wykrywania określonych zdarzeń związanych z dostępem do przygotowanego zasobu. Pełni funkcję cyfrowej pułapki, której aktywacja powoduje wygenerowanie powiadomienia o zarejestrowanym zdarzeniu -- stanowi mechanizm detekcyjny, a nie narzędzie infekujące komputer.
+
+Architektura scenariusza obejmuje następujące elementy:
+
+\begin{enumerate}
+    \item \textbf{Kandydata na studia} -- osobę przedstawiającą się jako nadawca wiadomości.
+    \item \textbf{Dział rekrutacji} -- jednostkę odbierającą wiadomość i załączony dokument CV.
+    \item \textbf{System poczty elektronicznej} -- środowisko odpowiedzialne za dostarczenie wiadomości.
+    \item \textbf{Dokument DOCX (szablon CV)} -- zmodyfikowany wzór życiorysu zawierający element testowy.
+    \item \textbf{Mechanizm \emph{Canary Token}} -- rozwiązanie rejestrujące określone zdarzenie.
+    \item \textbf{Stację roboczą} -- komputer wykorzystywany przez pracownika do przeglądania dokumentacji.
+    \item \textbf{Systemy monitorowania} -- mechanizmy pozwalające analizować zdarzenia i nietypową komunikację.
+\end{enumerate}
+
+Ważnym założeniem technicznym jest to, że samo umieszczenie \emph{Canary Token} w dokumencie nie oznacza automatycznie jego aktywacji podczas każdego otwarcia pliku. Aktywacja zależy od sposobu przygotowania dokumentu oraz zachowania oprogramowania wykorzystywanego do jego przetwarzania.
+
 \subsection{Przebieg ataku i techniki socjotechniczne}\label{subsec:scen2-przebieg}
+
+Scenariusz rozpoczyna się od otrzymania przez dział rekrutacji wiadomości od osoby przedstawiającej się jako kandydat na studia.
+
+Wiadomość dotyczy wypełnienia dokumentacji związanej z procesem rekrutacyjnym. Nadawca informuje o wątpliwościach dotyczących przygotowanego formularza i prosi o potwierdzenie, czy zastosowany wzór jest prawidłowy.
+
+\paragraph{Przykładowa wiadomość e-mail}
+
+\begin{quote}
+\textbf{Subject:} Question regarding completion of the student documentation template
+
+\textbf{Sender:} Prospective student 
+
+\medskip
+Good morning,
+
+I am writing with a question regarding the documentation required for the admissions process.
+
+I am preparing the required documents and would like to make sure I am using the correct template and that all required fields have been filled in properly.
+
+Attached is a DOCX document I prepared based on the available template. Could you please confirm whether its structure is correct and whether any important information is missing?
+
+Thank you in advance for your help.
+
+\medskip
+Best regards,
+
+Prospective student
+
+\medskip
+\textbf{Attachment:} \texttt{Lebenslauf\_Muster\_1.docx}
+\end{quote}
+
+Wiadomość została skonstruowana w sposób przypominający standardowe zapytanie przedrekrutacyjne. Prośba o sprawdzenie poprawności CV jest naturalną czynnością administracyjną i nie wzbudza podejrzeń -- tego typu zapytania są częste w codziennej obsłudze kandydatów.
+
+W ramach scenariusza załącznik jest specjalnie przygotowanym dokumentem testowym opartym na szablonie życiorysu. Zawiera on element związany z mechanizmem \emph{Canary Token}, którego zadaniem jest zarejestrowanie określonego zdarzenia podczas przetwarzania dokumentu.
+
+Po otrzymaniu wiadomości pracownik może zdecydować się na sprawdzenie załącznika. W zależności od sposobu obsługi pliku może dojść do aktywacji mechanizmu monitorującego.
+
+W przypadku zarejestrowania zdarzenia system \emph{Canary Token} generuje powiadomienie, które może zostać wykorzystane do dalszej analizy.
+
+Ważne jest, że aktywacja tokena nie oznacza automatycznie infekcji komputera ani przejęcia danych użytkownika. Mechanizm służy przede wszystkim do wykrywania określonego zachowania i dostarczenia informacji o wystąpieniu zdarzenia.
+
+W scenariuszu można wyróżnić następujące etapy:
+
+\begin{enumerate}
+    \item Otrzymanie wiadomości od rzekomego kandydata na studia.
+    \item Przekazanie dokumentu DOCX (szablonu CV) jako załącznika.
+    \item Wstępna ocena wiadomości przez pracownika rekrutacji.
+    \item Przetwarzanie dokumentu w środowisku biurowym.
+    \item Ewentualna aktywacja mechanizmu \emph{Canary Token}.
+    \item Wygenerowanie powiadomienia o zarejestrowanym zdarzeniu.
+    \item Analiza zdarzenia i ocena skuteczności mechanizmów ochronnych.
+\end{enumerate}
+
+W scenariuszu wykorzystano następujące techniki socjotechniczne:
+
+\begin{itemize}
+    \item \textbf{Podszywanie się pod kandydata} -- przedstawienie wiadomości jako standardowego zapytania od osoby zainteresowanej studiami.
+    \item \textbf{Wykorzystanie powszechności dokumentu} -- CV jest typem pliku rutynowo wymienianym w komunikacji rekrutacyjnej, co obniża czujność odbiorcy w porównaniu z nietypowym formatem załącznika.
+    \item \textbf{Zaufanie do załącznika} -- wykorzystanie faktu, że pracownicy regularnie otrzymują i otwierają dokumenty życiorysów od osób im nieznanych.
+    \item \textbf{Dopasowanie tematyczne} -- powiązanie prośby o weryfikację z zadaniami faktycznie wykonywanymi przez odbiorcę.
+    \item \textbf{Wykorzystanie rutyny zawodowej} -- przedstawienie otwarcia i sprawdzenia CV jako zwyczajnej czynności w procesie rekrutacji.
+\end{itemize}
+
+Potencjalnym skutkiem powodzenia scenariusza jest zarejestrowanie zdarzenia otwarcia dokumentu i potwierdzenie aktywności adresu odbiorcy w środowisku testowym.
+
 \subsection{Bariery obronne i wykrywanie}\label{subsec:scen2-obrona}
+
+Podstawową metodą ograniczenia ryzyka jest kontrolowanie dokumentów otrzymywanych z zewnętrznych źródeł.
+
+Dokumenty powinny być analizowane pod kątem ich struktury, zawartości oraz występowania dodatkowych elementów, które mogą powodować nieoczekiwane zachowanie aplikacji biurowych.
+
+Istotną rolę odgrywają systemy pocztowe wyposażone w mechanizmy skanowania załączników oraz rozwiązania umożliwiające analizę dokumentów w izolowanym środowisku.
+
+Ważne jest również ograniczenie niepotrzebnej komunikacji aplikacji biurowych z zewnętrznymi zasobami internetowymi. Pozwala to zmniejszyć ryzyko nieautoryzowanego pobierania dodatkowych elementów przez dokumenty.
+
+Do podstawowych mechanizmów ochronnych należą:
+
+\begin{itemize}
+    \item analiza załączników pochodzących z zewnętrznych źródeł;
+    \item wykrywanie nietypowych odwołań zewnętrznych w dokumentach;
+    \item stosowanie środowisk izolowanych do analizy podejrzanych plików;
+    \item ograniczanie niepotrzebnej komunikacji zewnętrznej aplikacji biurowych;
+    \item stosowanie aktualnych wersji oprogramowania;
+    \item wykorzystanie systemów EDR;
+    \item monitorowanie nietypowych połączeń sieciowych;
+    \item edukowanie pracowników w zakresie bezpiecznego przetwarzania dokumentów.
+\end{itemize}
+
+W ramach testu \emph{Canary Token} może zostać wykorzystany jako dodatkowy mechanizm detekcyjny. Pozwala on sprawdzić, czy określone zdarzenie związane z dokumentem zostało zarejestrowane i czy informacja o nim dotarła do osoby odpowiedzialnej za bezpieczeństwo.
+
+Wynik testu powinien być analizowany łącznie z logami poczty elektronicznej i stacji roboczej. Sama aktywacja tokena nie jest wystarczającym dowodem świadomego otwarcia dokumentu przez pracownika.
 
 \section{Scenariusz 3: Podszycie pod wsparcie ISG (Vishing)}\label{sec:scenariusz-3}
 \subsection{Cel, pretekst i podstawy OSINT}\label{subsec:scen3-cel}
+
+Trzeci scenariusz zakłada przeprowadzenie symulowanego ataku socjotechnicznego z wykorzystaniem połączenia telefonicznego skierowanego do pracownika dziekanatu.
+
+Osoba dzwoniąca przedstawia się jako pracownik jednostki odpowiedzialnej za wsparcie techniczne ISG i informuje o konieczności sprawdzenia prawidłowego działania systemu wykorzystywanego przez administrację.
+
+Pretekstem do kontaktu jest rzekome wykonanie wcześniejszych prac technicznych, które mogły obejmować aktualizację, zmianę konfiguracji lub inne działania związane z utrzymaniem systemu.
+
+Rozmówca informuje, że po przeprowadzonych pracach konieczne jest potwierdzenie prawidłowego funkcjonowania usługi po stronie użytkownika.
+
+Wybór dziekanatu jako odbiorcy kontaktu wynika z charakteru pracy tej jednostki. Pracownicy administracyjni korzystają z systemów informatycznych związanych z obsługą studentów, dokumentacji oraz procesów organizacyjnych. Z tego względu kontakt dotyczący sprawdzenia działania systemu może zostać uznany za wiarygodny.
+
+W ramach rozpoznania przeanalizowano publicznie dostępne materiały dotyczące funkcjonowania jednostek technicznych oraz sposobów świadczenia wsparcia informatycznego. Dzięki temu możliwe było określenie, jakie zadania wykonują jednostki odpowiedzialne za obsługę infrastruktury oraz w jaki sposób użytkownicy mogą zgłaszać problemy.
+
+Analiza pozwoliła również rozpoznać zależności pomiędzy jednostkami administracyjnymi i technicznymi. Dzięki temu można opracować scenariusz, w którym pracownik dziekanatu otrzymuje telefon dotyczący czynności wykonywanych przez wsparcie techniczne.
+
+Dodatkowym źródłem informacji była analiza publicznych danych organizacyjnych i kontaktowych. Pozwoliła ona określić, jakie jednostki współpracują z pomocą techniczną i jakie kanały komunikacji są wykorzystywane w codziennej działalności.
+
+Zebrane informacje umożliwiają opracowanie wiarygodnego pretekstu rozmowy telefonicznej. Nie oznacza to jednak, że konkretne prace techniczne rzeczywiście zostały wykonane lub że osoba dzwoniąca posiada dostęp do wewnętrznych informacji organizacji.
+
+Celem scenariusza jest przedstawienie zagrożeń wynikających z wykorzystania autorytetu jednostki technicznej oraz zaufania pracowników do standardowych procedur wsparcia.
+
 \subsection{Architektura i założenia techniczne}\label{subsec:scen3-techniczny}
+
+W analizowanym scenariuszu podstawowym kanałem komunikacji jest telefon.
+
+Potencjalny rozmówca wykorzystuje wiedzę o funkcjonowaniu systemów informatycznych i procedurach wsparcia technicznego, aby przedstawić kontakt jako standardową czynność administracyjną.
+
+Architektura scenariusza obejmuje następujące elementy:
+
+\begin{enumerate}
+    \item \textbf{Pracownika dziekanatu} -- osobę korzystającą z systemów administracyjnych.
+    \item \textbf{Jednostkę ISG} -- zespół odpowiedzialny za określone usługi wsparcia technicznego.
+    \item \textbf{Kanał telefoniczny} -- środek komunikacji wykorzystywany do kontaktu.
+    \item \textbf{System administracyjny} -- aplikację wykorzystywaną do obsługi spraw studenckich.
+    \item \textbf{System zgłoszeń} -- narzędzie umożliwiające weryfikację rzeczywistych prac technicznych.
+    \item \textbf{Oficjalny kanał wsparcia} -- sposób niezależnego potwierdzenia tożsamości rozmówcy.
+\end{enumerate}
+
+Ważnym elementem scenariusza jest wykorzystanie informacji o wcześniejszych pracach technicznych. Rozmówca może powoływać się na aktualizację, zmianę konfiguracji lub prace konserwacyjne dotyczące systemu.
+
+Sama znajomość nazw usług, procedur czy jednostek organizacyjnych nie stanowi jednak potwierdzenia tożsamości osoby dzwoniącej.
+
+Z tego względu istotnym założeniem scenariusza jest możliwość zweryfikowania informacji o wykonanych pracach za pośrednictwem niezależnego kanału komunikacji.
+
 \subsection{Przebieg ataku i techniki socjotechniczne}\label{subsec:scen3-przebieg}
+
+Scenariusz rozpoczyna się od połączenia telefonicznego skierowanego do dziekanatu.
+
+Rozmówca przedstawia się jako pracownik wsparcia technicznego ISG i informuje o konieczności sprawdzenia działania systemu po przeprowadzonych wcześniej pracach technicznych.
+
+Jako uzasadnienie kontaktu podaje potrzebę potwierdzenia, czy wprowadzone zmiany nie wpłynęły negatywnie na funkcjonowanie usługi.
+
+\paragraph{Przykładowy dialog telefoniczny}
+
+\begin{quote}
+\textbf{Caller:} Good morning, I'm calling regarding the system used by your unit. I'm calling from the ISG technical support unit. Some update and configuration work was recently carried out on one of the services. We'd like to confirm that everything is working correctly after it was completed.
+
+\textbf{Dean's office employee:} Good morning. Which system exactly are you referring to?
+
+\textbf{Caller:} It's the system used in day-to-day administrative work. As part of the changes made, we'd like to check whether there are any issues with accessing the service.
+
+\textbf{Dean's office employee:} Was any documentation created for this work, or a ticket raised in the service system?
+
+\textbf{Caller:} The work was part of routine technical maintenance. We'd just like to confirm that the system is functioning correctly from the users' side.
+
+\textbf{Dean's office employee:} I understand. In that case, could you provide a ticket number, or let me know where I can check the scope of the work performed?
+
+\textbf{Caller:} Of course. What we're mainly interested in is confirming that the service is working properly.
+
+\textbf{Dean's office employee:} Thank you. I'll contact ISG through the official channel and confirm whether such work was actually carried out.
+
+\textbf{Caller:} I understand. Thank you for your time.
+
+\textbf{Dean's office employee:} Thank you, goodbye.
+\end{quote}
+
+Przedstawiony dialog pokazuje, że pracownik może zachować ostrożność i zweryfikować zasadność kontaktu, nawet jeżeli rozmowa na pierwszy rzut oka przypomina standardową czynność wsparcia technicznego.
+
+W przypadku rozwinięcia scenariusza rozmówca może próbować nakłonić pracownika do wykonania dodatkowych czynności, takich jak zatwierdzenie nieoczekiwanej operacji, przekazanie danych uwierzytelniających lub instalacja dodatkowego oprogramowania.
+
+Takie żądania stanowią istotny sygnał ostrzegawczy i powinny skutkować przerwaniem rozmowy oraz niezależną weryfikacją kontaktu.
+
+W scenariuszu wykorzystano następujące techniki socjotechniczne:
+
+\begin{itemize}
+    \item \textbf{Podszywanie się pod pracownika technicznego} -- wykorzystanie autorytetu jednostki odpowiedzialnej za wsparcie informatyczne.
+    \item \textbf{Odwołanie do wcześniejszych prac technicznych} -- stworzenie wrażenia, że rozmowa jest kontynuacją rzeczywistego procesu administracyjnego.
+    \item \textbf{Wykorzystanie rutyny zawodowej} -- nawiązanie do codziennego korzystania z systemów informatycznych.
+    \item \textbf{Budowanie zaufania} -- przedstawienie rozmowy jako standardowej czynności kontrolnej.
+    \item \textbf{Presja sytuacyjna} -- sugerowanie, że brak współpracy może utrudnić prawidłowe funkcjonowanie systemu.
+\end{itemize}
+
+Potencjalnym skutkiem powodzenia scenariusza może być ujawnienie informacji organizacyjnych, przekazanie danych dostępowych lub wykonanie nieautoryzowanej operacji na stanowisku pracownika.
+
 \subsection{Bariery obronne i wykrywanie}\label{subsec:scen3-obrona}
+
+Podstawowym zabezpieczeniem przed tego rodzaju zagrożeniem jest wdrożenie jednoznacznych procedur weryfikacji osób kontaktujących się telefonicznie w sprawach technicznych.
+
+Pracownicy dziekanatu powinni mieć możliwość sprawdzenia, czy określone prace rzeczywiście zostały wykonane. W tym celu należy korzystać z oficjalnego systemu zgłoszeń lub kontaktować się z jednostką wsparcia za pośrednictwem wcześniej znanych danych kontaktowych.
+
+Szczególnie istotne jest przestrzeganie zasady, zgodnie z którą pracownicy wsparcia technicznego nie powinni żądać haseł, kodów jednorazowych ani zatwierdzania nieoczekiwanych operacji uwierzytelniających.
+
+Dodatkowe mechanizmy ochronne obejmują:
+
+\begin{itemize}
+    \item weryfikację tożsamości rozmówcy przez oficjalny kanał kontaktowy;
+    \item sprawdzanie informacji o przeprowadzonych pracach technicznych;
+    \item korzystanie z systemu zgłoszeń;
+    \item zakaz przekazywania haseł i kodów MFA;
+    \item zakaz instalowania oprogramowania na polecenie niezweryfikowanego rozmówcy;
+    \item dokumentowanie podejrzanych połączeń;
+    \item szkolenia pracowników administracyjnych w zakresie rozpoznawania vishingu.
+\end{itemize}
+
+W przypadku wykrycia podejrzanego kontaktu pracownik powinien zakończyć rozmowę, nie wykonywać przekazanych poleceń i zgłosić zdarzenie odpowiedniej jednostce.
+
+Opisany scenariusz pokazuje, że nawet przy stosowaniu zaawansowanych zabezpieczeń technicznych organizacja pozostaje narażona na manipulację pracownikami. Właściwa weryfikacja rozmówcy i przestrzeganie ustalonych procedur bezpieczeństwa stanowią podstawowe bariery ograniczające ryzyko tego rodzaju ataków.
