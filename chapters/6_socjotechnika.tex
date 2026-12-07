@@ -3,13 +3,12 @@
 \section{Powierzchnia ataku i kluczowe wektory}\label{sec:synteza-powierzchni-ataku}
 \subsection{Główne punkty ekspozycji D-INFK}\label{subsec:punkty-ekspozycji}
 
-Dane z rozdziałów \ref{ch:organizacja}--\ref{ch:personel-slady} ilustrują efekt mozaiki (podrozdział \ref{subsec:definicja-osint}): pojedyncze informacje publikowane na stronach D-INFK i w rejestrach nie stanowią błędu konfiguracyjnego, lecz po zestawieniu wyznaczają cztery główne wektory socjotechniczne.
+Dane z rozdziałów \ref{ch:organizacja}--\ref{ch:personel-slady} ilustrują efekt mozaiki (podrozdział \ref{subsec:definicja-osint}): pojedyncze informacje publikowane na stronach D-INFK i w rejestrach nie stanowią błędu konfiguracyjnego, lecz po zestawieniu wyznaczają trzy główne obszary ekspozycji.
 
 \begin{enumerate}
     \item \textbf{Ekspozycja tożsamościowa i pocztowa:} Katalog \mbox{\code{inf.ethz.ch}}\code{/people.html} udostępnia 695 profili wraz z budynkami i rolami (podrozdział \ref{subsec:ksiazki-adresowe}), przy czym 92,9\% z 694 adresów stosuje wzorzec \code{<imie>.<nazwisko>}, a 85,6\% leży w domenie \mbox{\code{inf.ethz.ch}} (podrozdział \ref{subsec:schematy-email}). Strefa \mbox{\code{inf.ethz.ch}} dziedziczy z \mbox{\code{ethz.ch}} politykę \mbox{\code{v=DMARC1;}} \mbox{\code{p=none;}} \mbox{\code{sp=none}} bez raportów \code{rua} i \code{ruf} (tabela \ref{tab:mail-security}), a dział studiów utrzymuje skrzynki przyjmujące pocztę spoza uczelni (tabela \ref{tab:ch5-skrzynki-funkcyjne}).
     \item \textbf{Ekspozycja środowiskowa i technologiczna:} Analiza metadanych 31 publicznych plików PDF (podrozdział \ref{subsec:analiza-exiftool}, rysunek \ref{fig:ch5-exiftool-srodowiska}) pokazała wyraźny podział narzędzi: w administracji studiów dominuje Windows z Microsoft 365 i Acrobat PDFMaker (14 z 31 plików; 45,2\%), podczas gdy kadra naukowa pracuje głównie w LaTeX-u, Linuksie i macOS. Po stronie webowej centralna brama \mbox{\code{access.ethz.ch}} (tabela \ref{tab:punkty-saml}) opiera się na TOTP, które nie chroni przed serwerem pośredniczącym AitM.
     \item \textbf{Ekspozycja proceduralna i organizacyjna:} Przetarg na platformę ITSM/ESM wygrany 6 listopada 2026 roku przez DXC Technology Switzerland GmbH za 6 mln CHF (podrozdział \ref{subsec:zamowienia-simap}, tabela \ref{tab:zamowienia-it}) tworzy aktualny pretekst migracyjny. Dokumentacja ISG D-INFK (podrozdział \ref{subsec:dorking-isg}, tabela \ref{tab:isg-topologia-uslugi}) ujawnia ponadto szczegóły obsługi zgłoszeń: Service Desk w \mbox{\code{CAB E 48}} (starsze oznaczenie \mbox{\code{CAB E 41.1}}), numer \mbox{\code{+41 44 632 7210}} (wew. \code{27210}), godziny przyjęć (09:30--11:30, 13:30--16:30), format biletów Znuny \mbox{\code{[ISGINF #1xxxxx]}}, agenta \code{Config5} dla stacji Linux i zasadę \textit{Limited Warranty}.
-    \item \textbf{Ekspozycja na styku konta i dostępu fizycznego:} Kontrola dostępu \textit{dormakaba exos 9300} łączy czytniki nocne \textit{Online} (karta i PIN) z zamkami wewnętrznymi \textit{CardLink} (\textit{Offline}), gdzie wycofanie unieważnionej karty trwa do 30 dni (podrozdział \ref{subsec:bezpieczenstwo-fizyczne}). Reset kodu PIN w portalu \mbox{\code{mycontact.ethz.ch}} wymaga tylko logowania kontem \code{nethz}, bez podawania starego kodu.
 \end{enumerate}
 
 Powiązanie ustaleń OSINT z zaprojektowanymi wektorami zestawiają tabela \ref{tab:ch6-mapa-ekspozycji} oraz rysunek \ref{fig:ch6-mapa-wektorow}.
@@ -37,11 +36,6 @@ Powiązanie ustaleń OSINT z zaprojektowanymi wektorami zestawiają tabela \ref{
         Proxy L7 przechwytuje hasło i ciasteczka sesyjne podczas logowania na żywo. &
         Scenariusz 1 i 3 (węzeł AitM). \\
         \midrule
-        Kontrola dostępu (podrozdz. \ref{subsec:bezpieczenstwo-fizyczne}) &
-        Reset PIN w \mbox{\code{mycontact.ethz.ch}} przez \code{nethz}; okno CardLink do 30 dni. &
-        Warunkowy pivot logiczno-fizyczny po kradzieży karty ETH. &
-        Skutek wtórny w Scenariuszu 1. \\
-        \midrule
         Metadane i skrzynki (rys. \ref{fig:ch5-exiftool-srodowiska}, tab. \ref{tab:ch5-skrzynki-funkcyjne}) &
         Windows i Word M365 w administracji (45,2\%); otwarte skrzynki rekrutacji. &
         Plik DOCX otwierany rutynowo w środowisku docelowym. &
@@ -55,17 +49,16 @@ Powiązanie ustaleń OSINT z zaprojektowanymi wektorami zestawiają tabela \ref{
     \end{tabularx}
 \end{table}
 
-\TikzFigure[0.95]{ch6_mapa_wektorow.tex}{Synteza powierzchni ataku D-INFK: przepływ od danych OSINT do scenariuszy socjotechnicznych i warunkowego pivotu}{fig:ch6-mapa-wektorow}
+\TikzFigure[0.95]{ch6_mapa_wektorow.tex}{Synteza powierzchni ataku D-INFK: przepływ od danych OSINT do scenariuszy socjotechnicznych}{fig:ch6-mapa-wektorow}
 
 \subsection{Podatności procedur i czynnika ludzkiego}\label{subsec:podatnosci-ludzkie}
 
-Rozpoznanie sieciowe i aplikacyjne (rozdziały \ref{ch:infrastruktura} i \ref{ch:domeny-web}) wykazało szczelną ochronę brzegu sieci w zakresie \mbox{\code{129.132.0.0/16}}, brak usług administracyjnych wystawionych bez logowania oraz powszechne MFA/OTP na \mbox{\code{access.ethz.ch}}, w Exchange Online i na \mbox{\code{sslvpn.ethz.ch}}. Proste ataki sieciowe i słownikowe są w tych warunkach nieefektywne (podrozdział \ref{subsec:ryzyko-poswiadczen}), dlatego główny ciężar ryzyka spoczywa na czterech punktach po stronie procedur i użytkowników:
+Rozpoznanie sieciowe i aplikacyjne (rozdziały \ref{ch:infrastruktura} i \ref{ch:domeny-web}) wykazało szczelną ochronę brzegu sieci w zakresie \mbox{\code{129.132.0.0/16}}, brak usług administracyjnych wystawionych bez logowania oraz powszechne MFA/OTP na \mbox{\code{access.ethz.ch}}, w Exchange Online i na \mbox{\code{sslvpn.ethz.ch}}. Proste ataki sieciowe i słownikowe są w tych warunkach nieefektywne (podrozdział \ref{subsec:ryzyko-poswiadczen}), dlatego główny ciężar ryzyka spoczywa na trzech punktach po stronie procedur i użytkowników:
 
 \begin{itemize}
     \item \textbf{Przechwycenie sesji zamiast łamania MFA:} Pośrednik L7 (\textit{Adversary-in-the-Middle}, AitM) przekazuje login, hasło i kod TOTP do prawdziwej bramy w czasie rzeczywistym, po czym przejmuje wystawione ciasteczka sesyjne.
     \item \textbf{Rutynowe otwieranie załączników z zewnątrz:} Jednostki obsługujące rekrutację na studia i staże muszą odbierać wiadomości z nieznanych domen i pracować na plikach biurowych w środowisku Windows z Microsoft 365.
     \item \textbf{Zaufanie do wewnętrznego słownictwa:} Odwołanie do autentycznych nazw i godzin pracy (\code{Config5}, \code{OS-Kiosk}, format biletów Znuny, \mbox{\code{CAB E 48}}) obniża czujność odbiorcy podczas kontaktu telefonicznego lub mailowego.
-    \item \textbf{Warunkowa luka logiczno-fizyczna:} Samo przejęcie konta \code{nethz} z dostępem do \mbox{\code{mycontact.ethz.ch}} nie otwiera budynku CAB, a zgłoszenie kradzieży karty blokuje czytniki nocne natychmiast. Pivot powstaje dopiero przy jednoczesnym posiadaniu fizycznej karty przed jej zastrzeżeniem (zmiana PIN-u pozwala przejść 2FA na wejściu nocnym) lub dzięki 30-dniowemu oknu unieważnienia w zamkach offline CardLink wewnątrz CAB (podrozdział \ref{subsec:bezpieczenstwo-fizyczne}).
 \end{itemize}
 
 Poniżej opisano trzy teoretyczne scenariusze wykorzystujące te wektory: pośrednictwo w sesji SSO, dokument ze znacznikiem śledzącym oraz podszycie telefoniczne pod wsparcie ISG.
@@ -90,13 +83,13 @@ Zgodnie z analizą przepływu na rysunku \ref{fig:przeplyw-aai-sesja} statyczna 
 
 Rozdziały \ref{ch:domeny-web} i \ref{ch:personel-slady} wykazały rozdzielenie punktów logowania w ETH Zürich. Brama \mbox{\code{access.ethz.ch}} obsługuje usługi SWITCHaai (np. \mbox{\code{moodle-app2.let.ethz.ch}}) oraz ETH WebCenter (\mbox{\code{password.ethz.ch}}). Poczta Exchange Online (\mbox{\code{outlook.office.com}}) korzysta natomiast z federacji ADFS (\mbox{\code{idbdfedin16.ethz.ch}}\code{/adfs/ls}, podrozdział \ref{subsec:bazy-naruszen}), a \mbox{\code{gitlab.inf.ethz.ch}} z logowania \code{NETHZ} LDAP i \textit{passkeys}. Pojedynczy szablon proxy (\textit{phishlet}) wycelowany w \mbox{\code{access.ethz.ch}} przechwytuje więc jawne hasło \code{nethz} i sesję powiązanego serwisu SWITCHaai lub WebCenter, lecz nie otwiera bezpośrednio Exchange Online ani GitLaba bez osobnego pośrednictwa ADFS.
 
-Dla domeny pomocniczej, przykładowo \mbox{\code{eth-itsm-portal.ch}}, wymagana jest spójna konfiguracja rekordów DNS i certyfikat Let's Encrypt. Przykładową strefę przedstawia listing \ref{lst:ch6-dns-lookalike}, a podsumowanie komponentów zawiera tabela \ref{tab:ch6-scen1-arch}.
+Ponieważ podmiot zewnętrzny nie może zarejestrować subdomeny w strefie \mbox{\code{ethz.ch}}, stosuje się domenę pomocniczą typu \textit{lookalike}, na przykład \mbox{\code{access-ethz.ch}}, która wizualnie naśladuje rzeczywistą bramę \mbox{\code{access.ethz.ch}} przez zamianę kropki na myślnik. Wymaga ona pełnego zestawu rekordów DNS oraz certyfikatu Let's Encrypt. Przykładową strefę przedstawia listing \ref{lst:ch6-dns-lookalike}, a podsumowanie komponentów zawiera tabela \ref{tab:ch6-scen1-arch}.
 
 \begin{lstlisting}[style=code, caption={Przykładowa konfiguracja strefy DNS dla domeny lookalike}, label={lst:ch6-dns-lookalike}]
-; Strefa DNS: eth-itsm-portal.ch
+; Strefa DNS: access-ethz.ch
 @                   IN A       <IP_SERWERA_PROXY>
-sso                 IN A       <IP_SERWERA_PROXY>
-@                   IN MX 10   mail.eth-itsm-portal.ch.
+mail                IN A       <IP_SERWERA_SMTP>
+@                   IN MX 10   mail.access-ethz.ch.
 @                   IN TXT     "v=spf1 ip4:<IP_SERWERA_SMTP> -all"
 sel1._domainkey     IN TXT     "v=DKIM1; k=rsa; p=<klucz_publiczny_RSA_2048>"
 _dmarc              IN TXT     "v=DMARC1; p=reject; adkim=s; aspf=s"
@@ -130,10 +123,10 @@ _dmarc              IN TXT     "v=DMARC1; p=reject; adkim=s; aspf=s"
 
 \subsection{Przebieg ataku i techniki socjotechniczne}\label{subsec:scen1-przebieg}
 
-Atak rozpoczyna się od wysłania z domeny \mbox{\code{eth-itsm-portal.ch}} wiadomości do wytypowanego pracownika sekretariatu z prośbą o jednorazową weryfikację konta w portalu ITSM/ESM. Przykładowa wiadomość:
+Atak rozpoczyna się od wysłania z domeny \mbox{\code{access-ethz.ch}} wiadomości do wytypowanego pracownika sekretariatu z prośbą o jednorazową weryfikację konta w portalu ITSM/ESM. Przykładowa wiadomość:
 
 \begin{quote}
-\textbf{From:} ETH Service Portal (\mbox{\code{noreply@eth-itsm-portal.ch}})
+\textbf{From:} ETH Service Portal (\mbox{\code{noreply@access-ethz.ch}})
 
 \textbf{Subject:} Action required: Verify your nethz profile in the new ITSM self-service portal
 
@@ -144,7 +137,7 @@ As part of the ongoing rollout of the new central IT Service Management (ITSM/ES
 
 To retain access to department hardware requests and support routing before the legacy form is archived on Friday, please confirm your \code{nethz} profile synchronization via the onboarding link below:
 
-\mbox{\code{https://sso.eth-itsm-portal.ch/itsm/onboarding-verify}}
+\mbox{\code{https://access-ethz.ch/itsm/onboarding-verify}}
 
 Should you need assistance in person, the D-INFK Service Desk remains available at \mbox{CAB E 48} (Mon--Fri, 09:30--11:30 and 13:30--16:30) or via internal extension 27210.
 
@@ -155,26 +148,25 @@ Best regards,\par\nopagebreak
 
 Po kliknięciu odnośnika przebieg odpowiada sekwencji z części B rysunku \ref{fig:przeplyw-aai-sesja}:
 \begin{enumerate}
-    \item Przeglądarka ofiary łączy się z \mbox{\code{sso.eth-itsm-portal.ch}}, weryfikuje certyfikat TLS i pobiera ekran logowania serwowany przez proxy z \mbox{\code{access.ethz.ch}}.
+    \item Przeglądarka ofiary łączy się z \mbox{\code{access-ethz.ch}}, weryfikuje certyfikat TLS i pobiera ekran logowania serwowany przez proxy z \mbox{\code{access.ethz.ch}}.
     \item Użytkownik wpisuje login \code{nethz}, hasło i bieżący kod TOTP, które pośrednik przekazuje od razu do właściwego IdP.
     \item Po poprawnym logowaniu usługa docelowa zwraca odpowiedź \code{SAMLResponse} oraz ciasteczka sesyjne z flagami \code{Secure} i \code{HttpOnly}; na poziomie proxy L7 flagi te nie blokują odczytu tokenu.
     \item Proxy zapisuje aktywną sesję i przekierowuje przeglądarkę na autentyczną stronę uczelni.
 \end{enumerate}
 
-Wiarygodność wiadomości opiera się na odwołaniu do rzeczywistego wdrożenia DXC Technology, przytoczeniu prawdziwych godzin przyjęć w \mbox{\code{CAB E 48}} i numeru \code{27210} oraz braku żądania odesłania hasła w mailu, przy umiarkowanej presji zamknięcia starego formularza w piątek. Głównym skutkiem jest pozyskanie hasła \code{nethz} i przejęcie sesji w usługach powiązanych z \mbox{\code{access.ethz.ch}}. Jeżeli uzyskany dostęp obejmuje portal \mbox{\code{mycontact.ethz.ch}}, otwiera się również warunkowa ścieżka fizyczna opisana w podrozdziale \ref{subsec:podatnosci-ludzkie}.
+Wiarygodność wiadomości opiera się na odwołaniu do rzeczywistego wdrożenia DXC Technology, przytoczeniu prawdziwych godzin przyjęć w \mbox{\code{CAB E 48}} i numeru \code{27210} oraz braku żądania odesłania hasła w mailu, przy umiarkowanej presji zamknięcia starego formularza w piątek. Skutkiem udanego ataku jest pozyskanie hasła \code{nethz} oraz przejęcie sesji w usługach powiązanych z \mbox{\code{access.ethz.ch}}.
 
 \subsection{Bariery obronne i wykrywanie}\label{subsec:scen1-obrona}
 
 \lead{Ocena ryzyka}
-Prawdopodobieństwo powodzenia scenariusza oceniono jako \textbf{średnie do wysokiego}. Kontrakt ITSM/ESM jest jawny, a bramka \mbox{\code{access.ethz.ch}} oparta na haśle i TOTP nie broni się przed pośrednikiem L7; ryzyko ogranicza głównie ocena reputacji świeżych domen \textit{lookalike} w Microsoft EOP. Wpływ ataku jest \textbf{wysoki}, ponieważ prowadzi do przejęcia poświadczeń \code{nethz} oraz sesji federacyjnych, a przy utracie karty pracowniczej ułatwia również fizyczne wejście do CAB.
+Prawdopodobieństwo powodzenia scenariusza oceniono jako \textbf{średnie do wysokiego}. Kontrakt ITSM/ESM jest jawny, a bramka \mbox{\code{access.ethz.ch}} oparta na haśle i TOTP nie broni się przed pośrednikiem L7; ryzyko ogranicza głównie ocena reputacji świeżych domen \textit{lookalike} w Microsoft EOP. Wpływ ataku jest \textbf{wysoki}, ponieważ prowadzi do przejęcia poświadczeń \code{nethz} oraz sesji w usługach federacyjnych uczelni.
 
 \lead{Bariery techniczne, detekcja i mitygacja}
-Skuteczne ograniczenie wektora AitM wymaga równoległego wdrożenia mechanizmów na czterech warstwach:
+Skuteczne ograniczenie wektora AitM wymaga równoległego wdrożenia mechanizmów na trzech warstwach:
 \begin{itemize}
-    \item \textbf{Uwierzytelnianie powiązane z domeną (FIDO2 / WebAuthn / \textit{passkeys}):} Zgodnie ze specyfikacją W3C WebAuthn \cite{ch6_webauthn} klucz sprzętowy lub \textit{passkey} podpisuje wyzwanie kryptograficzne z dokładnym adresem źródła (\textit{Origin}, np. \mbox{\code{access.ethz.ch}}). Próba logowania przez \mbox{\code{sso.eth-itsm-portal.ch}} wywołuje niezgodność originu w przeglądarce i blokuje działanie proxy.
+    \item \textbf{Uwierzytelnianie powiązane z domeną (FIDO2 / WebAuthn / \textit{passkeys}):} Zgodnie ze specyfikacją W3C WebAuthn \cite{ch6_webauthn} klucz sprzętowy lub \textit{passkey} podpisuje wyzwanie kryptograficzne z dokładnym adresem źródła (\textit{Origin}, np. \mbox{\code{access.ethz.ch}}). Próba logowania przez \mbox{\code{access-ethz.ch}} wywołuje niezgodność originu w przeglądarce i blokuje działanie proxy.
     \item \textbf{Kontrola na brzegu poczty (Microsoft EOP / Defender):} Zaostrzenie filtracji nowo rejestrowanych domen (NRD), przepisywanie łączy (\textit{Safe Links}), oznaczanie poczty spoza uczelni oraz detekcja podszywania się pod nazwy wewnętrznych jednostek (\textit{Display Name spoofing}) obniżają dostarczalność kampanii.
     \item \textbf{Detekcja anomalii sesyjnych (IAM / SIEM):} Powtórne użycie ciasteczka z innego adresu IP lub ASN (poza \code{AS559} i szwajcarskimi operatorami), zmiana odcisku TLS (JA3/JA4) oraz rozbieżność między urządzeniem logującym a wywołującym aplikację pozwalają automatycznie wygasić sesję.
-    \item \textbf{Dodatkowe potwierdzenie zmiany PIN w \mbox{\code{mycontact.ethz.ch}}:} Wymóg podania dotychczasowego kodu PIN lub weryfikacji w punkcie obsługi odcina zdalne przygotowanie wejścia fizycznego po przejęciu konta \code{nethz}.
 \end{itemize}
 
 \section{Scenariusz 2: Dokument z ładunkiem śledzącym}\label{sec:scenariusz-2}
@@ -194,6 +186,7 @@ Pretekst stanowi prośba kandydata na studia magisterskie lub program \textit{St
 
 Plik \code{.docx} jest archiwum ZIP zawierającym strukturę XML dokumentu. Znacznik \textit{Canary Token} (klasy Thinkst Canarytokens \cite{ch6_canarytokens}) wykorzystuje standardowe powiązanie zewnętrzne OOXML bez makr VBA: w pliku \code{word/_rels/settings.xml.rels} dopisuje się relację \code{attachedTemplate} z atrybutem \code{TargetMode="External"}, kierującą na unikalny adres na serwerze śledzącym (listing \ref{lst:ch6-ooxml-rel}). Alternatywnie podobne odwołanie można umieścić jako zewnętrzny obiekt w \code{word/_rels/document.xml.rels}.
 
+\newpage
 \begin{lstlisting}[style=code, caption={Wpis relacji zewnętrznej w strukturze OOXML pliku DOCX}, label={lst:ch6-ooxml-rel}]
 <!-- Fragment pliku word/_rels/settings.xml.rels -->
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -286,7 +279,7 @@ Trzeci scenariusz analizuje atak głosowy (\textit{vishing}, MITRE ATT\&CK \mbox
 
 Podstawę legendy tworzą dane z witryny \mbox{\code{isg.inf.ethz.ch}} oraz spisu personelu w rozdziałach \ref{ch:organizacja} i \ref{ch:domeny-web}:
 \begin{itemize}
-    \item \textbf{Struktura i lokalizacja ISG (tabele \ref{tab:isg-personel} i \ref{tab:isg-topologia-uslugi}):} Service Desk mieści się w \mbox{\code{CAB E 48}} (tel. \mbox{\code{+41 44 632 7210}}, wew. \code{27210}), biuro kierownika ISG Stefana Waltera znajduje się w \mbox{\code{CAB E 46}} (\mbox{\code{+41 44 632 82 15}}), a administratorzy Linux (np. \anon{Admin_Linux_MB}) pracują w pokojach \mbox{\code{CAB E 43}}--\mbox{\code{CAB E 48}}.
+    \item \textbf{Struktura i lokalizacja ISG (tabele \ref{tab:isg-personel} i \ref{tab:isg-topologia-uslugi}):} Service Desk działa w pokoju \mbox{\code{CAB E 48}} (tel. \mbox{\code{+41 44 632 7210}}, wew. \code{27210}), biuro kierownika ISG Stefana Waltera mieści się w \mbox{\code{CAB E 46}} (\mbox{\code{+41 44 632 82 15}}), a administratorzy Linux (np. \mbox{\anon{Admin_Linux_MB}}) zajmują sąsiednie pokoje \mbox{\code{CAB E 43}}--\mbox{\code{CAB E 48}}.
     \item \textbf{Zgłoszenia i harmonogram \code{Config5}:} System Znuny (\mbox{\code{support.inf.ethz.ch}}) nadaje biletom format \mbox{\code{[ISGINF #1xxxxx]}}. Agent \code{Config5} (\code{/usr/supp/config5/bin/config5}) uruchamia się przy starcie hosta i co godzinę między 5. a 15. minutą, nadpisując lokalne pliki; użytkownicy z kontem \code{root} objęci są zasadą \textit{Limited Warranty}.
 \end{itemize}
 

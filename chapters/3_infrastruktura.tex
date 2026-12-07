@@ -455,9 +455,9 @@ Analiza porównawcza dowodzi bardzo wysokiego poziomu higieny kryptograficznej (
     \item \textbf{Drobne różnice w utwardzaniu konfiguracji:} Wzorcem jest \code{gitlab.inf.ethz.ch} (ocena A+, PQC, HSTS oraz wyłącznie szyfry uwierzytelnione AEAD: \code{AES-GCM} i \code{ChaCha20-Poly1305}). Dla porównania \code{inf.ethz.ch} nie wdrożył jeszcze PQC i pozostawia pojedynczy szyfr CBC w TLS 1.2, natomiast klaster \code{isg.inf.ethz.ch} (ocena A) nie wysyła nagłówka HSTS oraz dopuszcza dwa starsze szyfry \code{CBC-SHA}. Mimo tych drobnych rozbieżności warstwa kryptograficzna TLS głównych serwisów wydziałowych nie przedstawia bezpośredniego wektora ataku kryptograficznego.
 \end{enumerate}
 
-\section{Pasywna ekspozycja portów i usług (Shodan, Censys)}\label{sec:shodan-censys}
+\section{Pasywna ekspozycja portów i usług (Shodan)}\label{sec:shodan-censys}
 
-Ostatnim etapem rozpoznania warstwy infrastrukturalnej jest ocena zewnętrznej powierzchni ataku w warstwie transportowej (L4) oraz identyfikacja banerów usług udostępnianych bezpośrednio w sieci Internet. Zgodnie z rygorystyczną metodyką pasywnego OSINT przyjętą w niniejszej pracy, analiza ta została przeprowadzona bez wysyłania jakichkolwiek pakietów skanujących w stronę infrastruktury ETH Zürich, wyłącznie na podstawie zagregowanych, publicznych indeksów wyszukiwarek \textit{Shodan} oraz \textit{Censys}. Pozwoliło to zweryfikować skuteczność polityk filtracji zapór brzegowych oraz rozstrzygnąć, czy perymetr sieciowy D-INFK dopuszcza bezpośrednią eksploatację usług warstwy L4.
+Ostatnim etapem rozpoznania warstwy infrastrukturalnej jest ocena zewnętrznej powierzchni ataku w warstwie transportowej (L4) oraz identyfikacja banerów usług udostępnianych bezpośrednio w sieci Internet. Zgodnie z rygorystyczną metodyką pasywnego OSINT przyjętą w niniejszej pracy, analiza ta została przeprowadzona bez wysyłania jakichkolwiek pakietów skanujących w stronę infrastruktury ETH Zürich, wyłącznie na podstawie publicznego indeksu wyszukiwarki \textit{Shodan}. Pozwoliło to zweryfikować skuteczność polityk filtracji zapór brzegowych oraz rozstrzygnąć, czy perymetr sieciowy D-INFK dopuszcza bezpośrednią eksploatację usług warstwy L4.
 
 \subsection{Indeksacja zasobów wydziałowych w warstwie L4}\label{subsec:wyniki-shodan-censys}
 
