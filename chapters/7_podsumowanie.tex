@@ -2,6 +2,192 @@
 
 \section{Najważniejsze znaleziska (Actionable Intelligence)}\label{sec:actionable-intelligence}
 
+Pasywne rozpoznanie Wydziału Informatyki D-INFK (rozdziały \ref{ch:organizacja}--\ref{ch:socjotechnika}) pokazało wyraźny rozjazd między centralną infrastrukturą uczelni a jej obrzeżami. Brzeg sieci i kryptografia utrzymywane przez \textit{Informatikdienste} (ID ETH) są dobrze zabezpieczone, natomiast główne luki leżą w polityce pocztowej, na serwerach pojedynczych katedr oraz w warstwie sesji i procedur podatnych na socjotechnikę. Poniższe znaleziska uszeregowano według trzech kryteriów operacyjnych: zasięgu ekspozycji, progu wykorzystania bez interakcji lub przy niskim progu socjotechnicznym oraz wpływu na poufność i tożsamość.
+
+\lead{Mocne strony infrastruktury (\textit{High Security Posture})}
+\begin{itemize}
+    \item \textbf{Szczelny perymetr L4 w Shodan:} Spośród 598 zaindeksowanych usług 556 (93,0\%) stanowią podstawowe porty \code{80}, \code{443} i \code{22} (plus 4 instancje na porcie \code{2222}), przy zerowej ekspozycji baz danych, RDP, SMB i VNC (rys. \ref{fig:shodan-facets}, tab. \ref{tab:shodan-porty}).
+    \item \textbf{Routing, DNS i kryptografia:} Prefiksy \code{AS559} chroni RPKI z obiektami ROA, strefa stosuje ukryty serwer główny (\mbox{\code{ns.ethz.ch}}) i podpis DNSSEC (\code{ECDSAP256SHA256}), a \mbox{\code{inf.ethz.ch}} oraz \mbox{\code{gitlab.inf.ethz.ch}} osiągają ocenę A+ z TLS 1.3 i HSTS, przy wdrożonym PQC \code{X25519MLKEM768} na \mbox{\code{gitlab.inf.ethz.ch}} i \mbox{\code{isg.inf.ethz.ch}} (rys. \ref{fig:ssllabs-ratings}, tab. \ref{tab:tls-parametry}).
+    \item \textbf{Kod źródłowy i indeksacja:} W sklonowanej próbie 28 repozytoriów (812 commitów) nie wykryto sekretów produkcyjnych (podrozdz. \ref{subsec:analiza-commitow}), a Google Dorking nie ujawnił plików \mbox{\code{.env}}, zrzutów SQL ani kluczy SSH (tab. \ref{tab:google-dorking-macierz}).
+    \item \textbf{Reagowanie na incydenty i MFA:} Obsługę incydentów zapewnia siedmioosobowy zespół ETH CSIRT w \mbox{\code{OCT G 12}} zintegrowany ze \code{SWITCH-CERT} (podrozdz. \ref{subsec:whois-historia}), a główne punkty wejścia (\mbox{\code{access.ethz.ch}}, Exchange Online, \mbox{\code{sslvpn.ethz.ch}}) wymuszają MFA/OTP (podrozdz. \ref{subsec:ryzyko-poswiadczen}).
+\end{itemize}
+
+Zestawienie ośmiu priorytetowych ekspozycji wraz ze znaczeniem operacyjnym zawiera tabela \ref{tab:ch7-actionable-findings}.
+
+{\tablefont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{\dimexpr0.125\linewidth-6pt\relax} L{\dimexpr0.405\linewidth-8pt\relax} L{\dimexpr0.32\linewidth-6pt\relax} L{\dimexpr0.15\linewidth-4pt\relax}@{}}
+    \caption{Priorytetowy rejestr znalezisk operacyjnych (\textit{Actionable Intelligence}) dla D-INFK}\label{tab:ch7-actionable-findings} \\
+    \toprule
+    \hcell{Priorytet} & \hcell{Znalezisko i dowód OSINT} & \hcell{Znaczenie operacyjne} & \hcell{Źródło} \\
+    \midrule
+    \endfirsthead
+    \multicolumn{4}{@{}l}{\small\textit{Tabela \thetable\ (cd.)}} \\
+    \toprule
+    \hcell{Priorytet} & \hcell{Znalezisko i dowód OSINT} & \hcell{Znaczenie operacyjne} & \hcell{Źródło} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\small\textit{Ciąg dalszy na następnej stronie}} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    Wysoki &
+    \textbf{Federacja SSO bez FIDO2 i ślady infostealerów:} Brama \mbox{\code{access.ethz.ch}} (\mbox{\code{ForceAuthn="1"}}) i równoległy ADFS (\code{idbdfedin16.ethz.ch/adfs/ls}) polegają na TOTP/hasłach bez sprzętowego FIDO2 (host \code{aai-logon.ethz.ch} zwraca 404 z banerem Tomcat 10.1.45). W zbiorze 2\,420 wpisów Hudson Rock dla \mbox{\code{ethz.ch}} (wobec 1 wpisu strony trzeciej dla \mbox{\code{inf.ethz.ch}}) widnieje 194 trafień OWA, 90 ADFS oraz 18 historycznych rekordów \code{gitlab.inf.ethz.ch/users/sign_in}. &
+    Proxy L7 (AitM) przechwytuje ciasteczka sesyjne podczas logowania z TOTP na \mbox{\code{access.ethz.ch}}; zapisy infostealerów wskazują historyczne ryzyko przejęcia sesji i haseł po stronie urządzeń końcowych (przy wymogu weryfikacji aktualności tokenów). &
+    Rys. \ref{fig:przeplyw-aai-sesja}, tab. \ref{tab:ch5-wycieki-telemetria}, podrozdz. \ref{sec:scenariusz-1} \\
+    \midrule
+    Wysoki &
+    \textbf{Konfiguracja L7 i LLM w LeakIX (\code{AS559}):} Indeks pasywny wskazuje 41 znalezisk w \code{AS559}, w tym 13 plików \mbox{\code{.DS_Store}}, 8 \mbox{\code{.git/config}}, 7 otwartych rejestrów kontenerowych (m.in. \code{docker-mirror.inf.ethz.ch} ze 100 obrazami), 4 Swagger UI (\code{registry.inf}, \code{harbor.inf}, \code{appliedcrypto-chat}, \code{chat.rycolab}), 4 GraphQL (częściowo publiczny GitLab) oraz nieautoryzowany endpoint Ollama \code{mds-ollama.inf.ethz.ch} (\code{v0.20.6}). &
+    Przy potwierdzeniu na żywo niezabezpieczony punkt Ollama i otwarte rejestry pozwalają na bezpośredni dostęp do zasobów GPU/LLM, obrazów kontenerów, schematów API oraz historii repozytoriów z \mbox{\code{.git/config}}. &
+    Tab. \ref{tab:ch5-wycieki-telemetria}, rys. \ref{fig:ch5-leakix-kategorie} \\
+    \midrule
+    Wysoki &
+    \textbf{Brak egzekwowania DMARC i szeroki SPF:} Strefa \mbox{\code{inf.ethz.ch}} dziedziczy z \mbox{\code{ethz.ch}} politykę \code{DMARC p=none; sp=none} bez raportów \code{rua}/\code{ruf}, bez MTA-STS, TLS-RPT, DANE i \code{selector2} DKIM; \code{SPF -all} zużywa 8 z 10 zapytań DNS (pule Google i SendGrid). &
+    Filtracja MS EOP (\code{AS8075}) ogranicza prosty spoofing do wewnątrz ETH, lecz odbiorcy zewnętrzni (partnerzy, kandydaci) nie mają ochrony przed podszyciem pod domeny uczelni, a CSIRT nie dostaje raportów nadużyć. &
+    Podrozdz. \ref{subsec:ochrona-poczty-dmarc}, tab. \ref{tab:mail-security} \\
+    \midrule
+    Średni--wysoki &
+    \textbf{Luki webowe L7 usług ISG i katedr:} Niewspierane \mbox{\code{PHP/7.4.33}} (\code{netsec}, \code{las}, \code{cgl}), niezabezpieczone \code{PHPSESSID} bez \code{Secure}/\code{HttpOnly} (\mbox{\code{zisc.ethz.ch}}, \code{backupbox.inf.ethz.ch}), brak HSTS i \code{Secure} na \code{OTRSBrowserHasCookie} (\code{support.inf.ethz.ch}), brak HSTS/CSP (\mbox{\code{isg.inf.ethz.ch}}, \mbox{\code{vis.ethz.ch}}, \code{syssec.ethz.ch}), puste \mbox{\code{CSP: ""}} (\code{gitlab.inf.ethz.ch}), błąd SAN \code{CN=spclgitlab.ethz.ch} (\code{git.spcl.inf.ethz.ch}), certyfikat zastępczy \code{tls-not-configured}, brak izolacji PHP na \code{people.inf.ethz.ch}, nagłówki \code{x-typo3-debug-cache} (\code{bmi}, \code{mds}) i słabsze szyfry CBC (\code{inf}, \code{isg}). &
+    Podnosi ryzyko błędów w wycofanym PHP/CMS, przejęcia sesji HTTP oraz odczytu plików między użytkownikami współdzielonego hostingu na serwerze stron osobistych. &
+    Tab. \ref{tab:tls-parametry}, \ref{tab:audyt-naglowkow-http}, rys. \ref{fig:naglowki-l7-macierz}, podrozdz. \ref{subsec:ct-logs}, \ref{subsec:technologie-cms} \\
+    \midrule
+    Średni--wysoki &
+    \textbf{Ekspozycja L4 na węzłach badawczych:} W Shodan figuruje 7 serwerów z RPC \code{portmapper} (\code{111}, m.in. \mbox{\code{ast-epyc1--5}}, \mbox{\code{cxrun4-asl}}), 3 węzły z agentem \code{Munin} (\code{4949}), 1 jawny punkt \code{LDAP} (\code{389}), 8 instancji \code{Ncat http proxy}, dedykowany \code{OpenVPN} (\code{1194}), starszy \code{htor.inf.ethz.ch} (\mbox{\code{Apache/2.4.25}}, porty \code{6666}, \code{9999}, \code{10443}) oraz drukarka 3D \code{ultimakers5.inf.ethz.ch} (\mbox{\code{Nginx 1.14.2}}). &
+    Węzły spoza centralnego standardu zaporowego mogą posłużyć do enumeracji usług RPC/NFS, katalogu LDAP, tunelowania przez proxy lub wstępnego rozpoznania podsieci katedralnych. &
+    Podrozdz. \ref{subsec:wyniki-shodan-censys}, tab. \ref{tab:shodan-porty}, rys. \ref{fig:shodan-rpc} \\
+    \midrule
+    Średni--wysoki &
+    \textbf{Dane operacyjne (OPSEC) pod socjotechnikę i dostawy:} Kontrakt DXC ITSM/ESM (6 mln CHF, 6.11.2026; wgląd w AD/IdM), przetarg HPC/AI \mbox{\code{806887-2026}} (do 18.01.2027), prognoza FCF (-70 mln CHF na 2025 r.; 2024: -27 mln), 225 mln CHF grantów SNSF/Innosuisse (2024), katalog 695/694 e-maili (92,9\% \code{<imie>.<nazwisko>}), 11 skrzynek funkcyjnych, ExifTool 14/31 (45,2\%) Windows/M365, 180+ stron wiki ISG (\mbox{\code{CAB E 48}}, \code{27210}, Znuny, \code{Config5}), jawne kalendarze MRBS (\code{bookings.inf.ethz.ch}), rola \mbox{\anon{Purchase_TS}} (3 skrzynki przetargowe) oraz imienne dane ETH CSIRT (\mbox{\code{OCT G 12}}) i \code{AW1297-RIPE}. &
+    Umożliwia budowę precyzyjnych pretekstów migracyjnych, grantowych (\textit{ETHIS}/\mbox{\code{my.snf.ch}}), BEC wobec zakupów IT i vishingu pod ISG lub zespół reagowania, a także mapowanie dostawców sprzętu HPC/BMC przed wdrożeniem. &
+    Tab. \ref{tab:zamowienia-it}, \ref{tab:isg-topologia-uslugi}, \ref{tab:ch5-skrzynki-funkcyjne}, podrozdz. \ref{subsec:whois-historia}, rys. \ref{fig:ch5-exiftool-srodowiska} \\
+    \midrule
+    Niski--średni &
+    \textbf{Nazwy wewnętrzne w CT/SAN, GitOps i SOCMINT:} 9 wzorców wildcard i nazwy dev w \mbox{\code{crt.sh}} (\code{argocd.k8s-isg-dev}, \code{dex.k8s-isg-dev}, \code{grafana.k8s-isg-dev}, \code{keycloak-admin}, \code{pma.mysql.inf.ethz.ch}), 21 e-maili S/MIME (5 funkcyjnych), 4 klastry K8s ISG (\code{k8s-isg}, \code{k8s-isg-dev}, \code{k8s-isg-test}, \code{k8s-moredev}), adres \code{OU-ISG/ansible/pull.git} i konto Docker Hub \mbox{\anon{Dev_Web_MM}}, 31,5\% prywatnych e-maili na GitHubie oraz 7 pseudonimów WhatsMyName. &
+    Odsłania wewnętrzną architekturę zarządzania klastrami Kubernetes i automatyzacji Ansible przed uzyskaniem dostępu oraz wiąże konta badaczy z profilami poza uczelnią. &
+    Podrozdz. \ref{subsec:wyniki-enumeracji}, \ref{subsec:analiza-commitow}, tab. \ref{tab:ch5-whatsmyname-korelacja} \\
+    \midrule
+    Niski--średni &
+    \textbf{Publiczne runnery CI/CD (\textit{self-hosted}):} Repozytorium \code{spcl/dace} (1\,416 forków) deklaruje tagi \code{[self-hosted, gpu]} i \code{[self-hosted, linux]}, a \code{project-openenzian} używa \code{[vivado, enzian-docker]} oraz rejestru \mbox{\code{registry.ethz.ch}}. &
+    Przy błędnej konfiguracji wyzwalaczy \textit{pull request} od zewnętrznych kontributorów runnery \textit{self-hosted} mogą narazić zasoby wewnętrzne GPU/FPGA na wykonanie kodu. &
+    Podrozdz. \ref{subsec:analiza-commitow}, list. \ref{lst:ch5-gitlab-github-api} \\
+\end{longtable}
+}
+
+\lead{Powiązanie ustaleń z wektorami ataku}
+Dane z tabeli \ref{tab:ch7-actionable-findings} przekładają się bezpośrednio na trzy scenariusze z rozdziału \ref{ch:socjotechnika} (rys. \ref{fig:ch6-mapa-wektorow}, tab. \ref{tab:ch6-syntetyczna-ocena-ryzyka}): kontrakt DXC i brak FIDO2 na \mbox{\code{access.ethz.ch}} umożliwiają atak AitM przez \mbox{\code{access-ethz.ch}} (podrozdział \ref{sec:scenariusz-1}), profil Windows/M365 administracji (45,2\%) oraz otwarte skrzynki rekrutacyjne pozwalają na użycie znacznika DOCX OOXML (podrozdział \ref{sec:scenariusz-2}, rys. \ref{fig:ch6-canary-ooxml}), a publiczna dokumentacja ISG (\mbox{\code{CAB E 48}}, wew. \code{27210}, Znuny, \code{Config5}) daje materiał do vishingu (podrozdział \ref{sec:scenariusz-3}, rys. \ref{fig:ch6-vishing-eskalacja}). Niezależnie od socjotechniki węzły z Shodan i LeakIX pozostają dostępne bezpośrednio z internetu.
+
 \section{Macierz powierzchni ataku i zestawienia zbiorcze}\label{sec:macierz-powierzchni-ataku}
 
+Skalę rekonesansu w podziale na rozdziały podsumowuje tabela \ref{tab:ch7-metryki-zbiorcze}, a priorytety naprawcze przypisane do właściwych jednostek zawiera tabela \ref{tab:ch7-macierz-remediacji}.
+
+\begin{table}[H]
+    \centering
+    \caption{Zbiorcze metryki pasywnego rekonesansu dla rozdziałów 2--6}\label{tab:ch7-metryki-zbiorcze}
+    \tablefont
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\linewidth}{L{0.18\linewidth} Y L{0.29\linewidth}}
+        \toprule
+        \hcell{Rozdział} & \hcell{Zakres próby i główne metryki} & \hcell{Dominujący wynik oceny} \\
+        \midrule
+        \ref{ch:organizacja}. Profil organizacyjny &
+        8 budynków D-INFK, 4 przetargi publiczne (\mbox{\code{simap.ch}}/TED: m.in. DXC 6 mln CHF, HPC \mbox{\code{806887-2026}}), 18 obszarów usług ISG, 62 spółki spin-off (1993--2025). &
+        Rozbudowany kontekst operacyjny dla pretekstów i monitoringu łańcucha dostaw (tab. \ref{tab:budynki-dinfk}, \ref{tab:zamowienia-it}, \ref{tab:isg-personel}). \\
+        \midrule
+        \ref{ch:infrastruktura}. Infrastruktura L3/L4 &
+        System \code{AS559}, bloki \mbox{\code{129.132.0.0/16}} i \mbox{\code{2001:67c:10ec::/48}}, 598 usług Shodan (93,0\% porty \code{80}/\code{443}/\code{22}; 0 DB/RDP/SMB/VNC; 7 RPC \code{111}, 3 Munin \code{4949}, 1 LDAP \code{389}, 8 Ncat proxy), \code{DMARC p=none}. &
+        Mocny brzeg centralny (RPKI, DNSSEC, TLS 1.3/PQC) przy słabej polityce pocztowej i anomaliach L4 katedr (tab. \ref{tab:mail-security}, \ref{tab:shodan-porty}). \\
+        \midrule
+        \ref{ch:domeny-web}. Domeny i aplikacje L7 &
+        1\,931 subdomen \mbox{\code{*.inf.ethz.ch}} oraz 406 w domenach powiązanych, 74 sprawdzone w DNS (62 \code{NOERROR}, 12 \code{NXDOMAIN}), 25 serwisów w audycie L7 (3 z \mbox{\code{PHP/7.4.33}}), 30 migawek Wayback (1997--2026), 180+ stron Foswiki ISG, 0 wycieków \mbox{\code{.env}}/SQL. &
+        Kontrast między spójną ochroną centralnych platform (AEM, OS-Kiosk) a słabszą konfiguracją L7 usług katedr i ISG; brak FIDO2 na \mbox{\code{access.ethz.ch}} (tab. \ref{tab:zrodla-enumeracji}, \ref{tab:audyt-naglowkow-http}, \ref{tab:google-dorking-macierz}). \\
+        \midrule
+        \ref{ch:personel-slady}. Personel, metadane i kod &
+        695 profili / 694 e-maile (92,9\% \code{<imie>.<nazwisko>}, 85,6\% \mbox{\code{@inf.ethz.ch}}), 11 skrzynek funkcyjnych, 31 PDF ExifTool (45,2\% Windows/M365), 611 repozytoriów (94 GitLab + 517 GitHub), próba 28 projektów (812 commitów, 36 CI/CD, 0 sekretów), Hudson Rock 1 (\mbox{\code{inf.ethz.ch}}) wobec 2\,420 (\mbox{\code{ethz.ch}}, 18 \mbox{\code{gitlab.inf}}), COMB 29/148, 41 LeakIX. &
+        Niska skuteczność ataków słownikowych przy dużej ilości danych przydatnych w socjotechnice, ekspozycji w LeakIX i historycznych śladach infostealerów (tab. \ref{tab:ch5-repozytoria-dinfk}, \ref{tab:ch5-wycieki-telemetria}). \\
+        \midrule
+        \ref{ch:socjotechnika}. Scenariusze ataków &
+        3 koncepcje ataków bez testów aktywnych: AitM SSO (\mbox{\code{access-ethz.ch}}), DOCX Canary (\code{attachedTemplate}), Vishing ISG (\code{27210}, Znuny, \code{Config5}). &
+        Najwyższe ryzyko niosą przejęcie sesji AitM i vishing; DOCX Canary ograniczają filtry EOP i \textit{Protected View} (tab. \ref{tab:ch6-syntetyczna-ocena-ryzyka}, rys. \ref{fig:ch6-mapa-wektorow}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+{\tablefont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{\dimexpr0.15\linewidth-6pt\relax} L{\dimexpr0.27\linewidth-8pt\relax} L{\dimexpr0.135\linewidth-6pt\relax} L{\dimexpr0.115\linewidth-6pt\relax} L{\dimexpr0.33\linewidth-6pt\relax}@{}}
+    \caption{Macierz powierzchni ataku, odpowiedzialności i priorytetów remediacji}\label{tab:ch7-macierz-remediacji} \\
+    \toprule
+    \hcell{Warstwa} & \hcell{Główna ekspozycja} & \hcell{Właściciel} & \hcell{Horyzont} & \hcell{Priorytetowa remediacja} \\
+    \midrule
+    \endfirsthead
+    \multicolumn{5}{@{}l}{\small\textit{Tabela \thetable\ (cd.)}} \\
+    \toprule
+    \hcell{Warstwa} & \hcell{Główna ekspozycja} & \hcell{Właściciel} & \hcell{Horyzont} & \hcell{Priorytetowa remediacja} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\small\textit{Ciąg dalszy na następnej stronie}} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    Poczta i DNS &
+    \code{DMARC p=none; sp=none}, brak \code{rua}/\code{ruf}, MTA-STS/DANE, \code{selector2}, \code{SPF 8/10}. &
+    ID ETH &
+    Quick Win / Architekt. &
+    Uruchomić raportowanie \code{rua}, przejść do \code{p=quarantine} i \code{p=reject}, dodać \code{selector2} DKIM, MTA-STS/TLS-RPT i uprościć SPF. \\
+    \midrule
+    Federacja SSO i ADFS &
+    \mbox{\code{access.ethz.ch}}, \code{idbdfedin16.ethz.ch} (TOTP/hasła bez FIDO2), OWA/ADFS w Hudson Rock, baner Tomcat \code{aai-logon}. &
+    ID ETH &
+    Architekt. &
+    Wymusić sprzętowe FIDO2 / WebAuthn (\textit{passkeys}) na \mbox{\code{access.ethz.ch}} i ADFS dla administracji i kadry; zintegrować alerty infostealerów z unieważnianiem sesji. \\
+    \midrule
+    Telefonia, zakupy i OPSEC obrony &
+    Kontrakt DXC (AD/IdM), zakupy (\mbox{\anon{Purchase_TS}}, 3 skrzynki), imienny ETH CSIRT (\mbox{\code{OCT G 12}}) i \code{AW1297-RIPE}, ruch SIP DID. &
+    ID ETH &
+    Quick Win / Architekt. &
+    Utrzymać blokadę połączeń z zewnątrz prezentujących pulę \mbox{\code{+41 44 632 XX XX}} na centrali PBX (docelowo RFC 8224); zastąpić dane imienne w RIPE/CSIRT rolami funkcyjnymi i wprowadzić weryfikację zmian faktur oraz dostępu DXC (jawność \mbox{\code{simap.ch}} stanowi ryzyko akceptowane). \\
+    \midrule
+    Platformy i usługi ISG &
+    Brak HSTS/CSP (\code{isg.inf}), brak HSTS/\code{Secure} (\code{support.inf}), niezabezpieczone \code{PHPSESSID} (\code{backupbox.inf}), puste \code{CSP} i 18 śladów \code{gitlab.inf}, PHP na \code{people.inf}, MRBS \code{bookings.inf}, Swagger \code{registry.inf}. &
+    ISG D-INFK &
+    Quick Win / Architekt. &
+    Dodać brakujące nagłówki HSTS/CSP i flagi \code{Secure}/\code{HttpOnly}, odizolować odczyt PHP na \code{people.inf}, ograniczyć odczyt MRBS i Swagger \code{registry.inf} do użytkowników zalogowanych oraz włączyć \textit{passkeys} jako zalecaną metodę logowania w GitLabie. \\
+    \midrule
+    Wiki ISG, GitOps, metadane i rekrutacja &
+    180+ stron wiki ISG (\mbox{\code{CAB E 48}}, \code{27210}, Znuny, \code{Config5}), \code{OU-ISG/ansible}, 4 klastry K8s ISG, 45,2\% PDF Windows/M365, załączniki \mbox{\code{.docx}} w rekrutacji. &
+    ISG D-INFK &
+    Architekt. &
+    Automatycznie usuwać metadane publikowanych PDF D-INFK (analogiczne wdrożenie w \code{rechtssammlung} po stronie ID ETH), ograniczyć widoczność detali operacyjnych i nazw dev na wiki/GitLabie, zablokować zdalne szablony OOXML w GPO i przenieść rekrutację na formularze WWW. \\
+    \midrule
+    Serwisy WWW i TLS katedr &
+    \mbox{\code{PHP/7.4.33}} EOL (\code{netsec}, \code{las}, \code{cgl}), niezabezpieczone \code{PHPSESSID} (\code{zisc.ethz.ch}), brak nagłówków (\code{zisc}, \code{vis}, \code{syssec}), błąd SAN \code{git.spcl}, certyfikat \code{tls-not-configured}, debug TYPO3, szyfry CBC. &
+    Katedry i jednostki powiązane &
+    Quick Win &
+    Zastąpić lub wycofać \mbox{\code{PHP/7.4.33}}, poprawić certyfikat SAN \code{git.spcl.inf.ethz.ch}, usunąć certyfikaty zastępcze, wyłączyć nagłówki debugowe TYPO3, wycofać słabsze szyfry CBC oraz dodać flagi ciasteczek i nagłówki L7 (właściciel \code{vis.ethz.ch}: VSETH). \\
+    \midrule
+    Węzły L4, kontenery i LLM &
+    \code{mds-ollama.inf.ethz.ch} bez autoryzacji, otwarte rejestry, \mbox{\code{.git/config}}, Swagger (\code{chat.rycolab}, \code{appliedcrypto-chat}), 7 RPC \code{111}, 3 Munin \code{4949}, \code{LDAP 389}, 8 Ncat proxy, \code{OpenVPN 1194}, \code{htor}/\code{ultimakers5}. &
+    Katedry i jednostki powiązane &
+    Quick Win / Architekt. &
+    Zweryfikować stan na żywo i odciąć z internetu endpoint Ollama, porty \code{111}/\code{4949}/\code{389}/Ncat proxy, \mbox{\code{.git/config}}, Swagger UI i otwarte rejestry (za VPN/firewall) oraz wdrożyć okresową inwentaryzację węzłów przeciw \textit{Shadow IT}. \\
+    \midrule
+    Repozytoria GitHub i CI/CD &
+    Dedykowane runnery \code{[self-hosted, gpu]}, \code{[vivado, enzian-docker]}, 31,5\% prywatnych e-maili w commitach GitHub, korelacja WhatsMyName. &
+    Zespoły badawcze &
+    Architekt. &
+    Ograniczyć uruchamianie runnerów \textit{self-hosted} na niezweryfikowanych \textit{pull requestach} z forków, odizolować je sieciowo oraz zalecić użycie adresów \code{noreply} w publicznych commitach. \\
+\end{longtable}
+}
+
 \section{Wnioski końcowe}\label{sec:wnioski-koncowe}
+
+Wyniki z rozdziałów \ref{ch:organizacja}--\ref{ch:socjotechnika} potwierdzają w praktyce efekt mozaiki (podrozdział \ref{subsec:definicja-osint}): w otwartym środowisku akademickim o ryzyku decydują nie braki na centralnej zaporze L3/L4, lecz zestawienie jawnych danych organizacyjnych, polityki pocztowej bez egzekwowania, nieizolowanych usług badawczych oraz sesji podatnych na pośrednictwo AitM.
+
+Dalsze wzmacnianie centralnych bramek L3/L4 nie zmniejszy wyraźnie tego ryzyka. Największy efekt przyniosą cztery działania z tabeli \ref{tab:ch7-macierz-remediacji}: wdrożenie sprzętowego FIDO2 w federacji tożsamości, egzekwowanie DMARC z raportowaniem nadużyć, odcięcie lub aktualizacja wystawionych usług katedralnych L4/L7 oraz konsekwentna weryfikacja zwrotna w obsłudze zgłoszeń IT i zamówień.
+
+\lead{Granice metodyki pasywnej}
+Zgodnie z przyjętą metodyką pasywną (podrozdział \ref{subsec:zgodnosc-prawna}, tabela \ref{tab:legalnosc-osint}) wnioski oparto wyłącznie na obserwacji źródeł publicznych bez wysyłania pakietów testowych, prób logowania ani kontaktu z personelem. Ocena reguł Microsoft EOP i EDR, aktualnego stanu usług z LeakIX i łatek za banerami L7, aktywności GPO dla szablonów OOXML oraz podatności pracowników wymagałaby autoryzowanych testów aktywnych zgodnych z FADP i art. 143\textsuperscript{bis} StGB.
