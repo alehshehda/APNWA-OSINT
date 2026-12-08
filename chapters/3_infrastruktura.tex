@@ -269,13 +269,13 @@ Szczegółowa klasyfikacja wykrytych portów oraz banerów usług (zestawiona w 
 \end{tabularx}
 \end{table}
 
-\Figure[0.52]{shodan_portmapper_111.jpg}{Pasywna identyfikacja otwartej usługi RPC portmapper (port 111 TCP/UDP) na węzłach obliczeniowych ast-epyc oraz cxrun4-asl (Shodan)}{fig:shodan-rpc}
+\Figure[0.48]{shodan_portmapper_111.jpg}{Pasywna identyfikacja otwartej usługi RPC portmapper (port 111 TCP/UDP) na węzłach obliczeniowych ast-epyc oraz cxrun4-asl (Shodan)}{fig:shodan-rpc}
 
 \lead{Ocena perymetru i kierunki dalszego rekonesansu}
 
 Synteza wyników Rozdziału \ref{ch:infrastruktura} potwierdza wysoką dojrzałość brzegową D-INFK (\textit{High Security Posture}):
 \begin{itemize}
-    \item \textbf{Szczelność zapór L4:} całkowity brak ekspozycji baz danych (\code{3306}, \code{5432}, \code{27017}, \code{6379}) oraz protokołów zdalnego dostępu (\code{RDP 3389}, \code{VNC 5900}, \code{SMB 445}).
-    \item \textbf{Izolowane anomalie katedralne:} otwarty port \code{111} RPC (\code{portmapper}, rysunek \ref{fig:shodan-rpc}), \code{Munin} (\code{4949}), starszy serwer \code{htor.inf.ethz.ch} (\code{Apache/2.4.25}) oraz drukarka \code{ultimakers5.inf.ethz.ch} nie dają bezpośredniego wejścia do sieci CAB.
-    \item \textbf{Zmiana wektora ataku:} wobec odporności warstw L3/L4 (RPKI, VPN, DNSSEC, TLS 1.3/PQC) kluczowymi punktami wejścia pozostają aplikacje webowe L7 (Rozdział \ref{ch:domeny-web}) oraz słabość \textbf{DMARC (\code{p=none; sp=none})} wraz z jawnością danych kadrowych (Rozdział \ref{ch:socjotechnika}).
+    \item \textbf{Szczelność zapór L4:} brak ekspozycji baz danych (\code{3306}, \code{5432}, \code{27017}, \code{6379}) oraz protokołów zdalnego dostępu (\code{RDP 3389}, \code{VNC 5900}, \code{SMB 445}).
+    \item \textbf{Izolowane anomalie punktowe:} otwarty port \code{111} RPC (\code{portmapper}, rys. \ref{fig:shodan-rpc}), \code{Munin} (\code{4949}), serwer \code{htor.inf.ethz.ch} (\code{Apache/2.4.25}) i drukarka \code{ultimakers5.inf.ethz.ch} nie dają wejścia do sieci CAB.
+    \item \textbf{Zmiana wektora ataku:} wobec odporności L3/L4 (RPKI, VPN, DNSSEC, TLS 1.3/PQC) głównym celem pozostają aplikacje L7 (Rozdział \ref{ch:domeny-web}), słabość \textbf{DMARC (\code{p=none; sp=none})} oraz dane kadrowe (Rozdział \ref{ch:socjotechnika}).
 \end{itemize}
