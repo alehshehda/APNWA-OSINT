@@ -51,9 +51,7 @@ Duża autonomia badawcza instytutów przekłada się na dwa istotne punkty ekspo
 
 \subsection{Struktura i zadania grupy wsparcia IT (ISG D-INFK)}\label{subsec:administracja-isg}
 
-Podczas gdy centralne usługi teleinformatyczne Politechniki są zarządzane przez ogólnouczelniany dział \textit{Informatikdienste (ID)}, Wydział Informatyki utrzymuje w pełni autonomiczną, wyspecjalizowaną jednostkę wsparcia - \textit{IT Service Group (ISG D-INFK / ISGINF)} \cite{eth_isg}. Jednostka ta odpowiada za kompleksowe utrzymanie lokalnej infrastruktury serwerowej, klastrów obliczeniowych, laboratoriów dydaktycznych oraz stacji roboczych pracowników naukowych.
-
-Na czele zespołu stoi Stefan Walter (\textit{Head IT Services / ISL}), reprezentujący jednocześnie pion techniczny w Radzie Wydziału (DL). Szczegółowa eksploracja zasobów portalu \code{isg.inf.ethz.ch} pozwoliła na zidentyfikowanie pełnego składu osobowego grupy wsparcia, podziału ról technologicznych, a także przypisanych gabinetów i numerów telefonów w budynku CAB, co zestawiono w tabeli \ref{tab:isg-personel}.
+Niezależnie od centralnego działu IT uczelni (\textit{Informatikdienste -- ID}), D-INFK utrzymuje własny zespół wsparcia \textbf{ISG D-INFK} kierowany przez Stefana Waltera \cite{eth_isg}. Dane z portalu \code{isg.inf.ethz.ch} pozwoliły zmapować pełny podział ról oraz gabinetów w budynku CAB (tabela \ref{tab:isg-personel}).
 
 \begin{table}[H]
     \centering
@@ -76,46 +74,14 @@ Na czele zespołu stoi Stefan Walter (\textit{Head IT Services / ISL}), reprezen
     \end{tabularx}
 \end{table}
 
-\lead{Katalog usług i domen operacyjnych ISG D-INFK}
-
-Analiza publicznie dostępnego katalogu wsparcia technicznego ISG pozwoliła na precyzyjne sklasyfikowanie 18 domen operacyjnych realizowanych przez wydziałowy zespół IT, które podzielono na cztery kluczowe filary technologiczne:
-\begin{enumerate}
-    \item \textbf{Infrastruktura obliczeniowa, orkiestracja i przechowywanie danych:}
-    \begin{itemize}
-        \item \textit{Cluster Computing i Kubernetes:} Utrzymanie wielowęzłowych klastrów obliczeniowych HPC oraz środowisk kontenerowych na potrzeby zaawansowanych symulacji naukowych.
-        \item \textit{Storage i Backup:} Zapewnianie wydziałowych zasobów dyskowych, sieciowych systemów plików (NFS/SMB) oraz regularnych migawek i kopii zapasowych danych badawczych.
-    \end{itemize}
-    \item \textbf{Środowiska stacji roboczych i laboratoria studenckie:}
-    \begin{itemize}
-        \item \textit{Desktops and Laptops:} Przygotowywanie, instalacja sieciowa i standaryzacja obrazów systemów operacyjnych na urządzeniach pracowników.
-        \item \textit{Student Computer Labs:} Utrzymanie publicznych sal terminalowych i laboratoriów komputerowych zlokalizowanych w budynku CAB.
-        \item \textit{Software, Printing i Multimedia:} Repozytoria oprogramowania licencjonowanego, infrastruktura druku sieciowego.
-    \end{itemize}
-    \item \textbf{Zarządzanie tożsamością, dostępem i bezpieczeństwem sieciowym:}
-    \begin{itemize}
-        \item \textit{User Accounts:} Zarządzanie uprawnieniami, atrybutami POSIX i grupami dostępowymi skorelowanymi z centralnymi kontami \code{nethz}.
-        \item \textit{Remote Access i Network:} Konfiguracja bezpiecznego dostępu zdalnego (wydziałowe tunele VPN, bramy bastionowe SSH) oraz lokalnej segmentacji sieci LAN i Wi-Fi.
-        \item \textit{Security:} Wdrażanie zaleceń bezpieczeństwa, obsługa incydentów we współpracy z ETH-CSIRT oraz egzekwowanie dobrych praktyk kryptograficznych.
-    \end{itemize}
-    \item \textbf{Komunikacja, rozwój oprogramowania i usługi WWW:}
-    \begin{itemize}
-        \item \textit{Collaboration Platforms, Mail i Mailing Lists:} Obsługa wydziałowych list dyskusyjnych i platform pracy grupowej uzupełniających centralną pocztę uczelnianą.
-        \item \textit{Version Control:} Utrzymanie instancji GitLab (\code{gitlab.inf.ethz.ch}) dedykowanej projektom dydaktycznym i badawczym wydziału.
-        \item \textit{Web:} Hosting witryn grup badawczych i konferencji naukowych pod domenami instytutowymi.
-    \end{itemize}
-\end{enumerate}
-
-\lead{Wnioski infrastrukturalne i analiza wektorów ataku (Actionable Intelligence)}
-
-Struktura zespołu ISG oraz katalog świadczonych usług ujawniają kluczowe wektory wywiadowcze o krytycznym znaczeniu dla kolejnych etapów rekonesansu oraz modelowania scenariuszy socjotechnicznych:
-
-\begin{enumerate}
-    \item \textbf{Topologia fizycznego skrzydła IT w budynku CAB:} Pokoje administratorów tworzą zwarty kompleks na parterze budynku CAB w pokojach \code{CAB E 43}--\code{CAB E 48}, w bezpośrednim sąsiedztwie Helpdesku \code{CAB E 41.1}. Informacja ta ma fundamentalne znaczenie dla analizy ochrony obwodowej w podrozdziale \ref{sec:lokalizacja} i scenariuszy obecności fizycznej w rozdziale \ref{ch:socjotechnika}.
-    \item \textbf{Mapowanie wewnętrznej numeracji telefonicznej:} Bezpośrednie numery telefonów personelu należą do zwartej puli z prefiksem \code{+41 44 632 72 XX} oraz \code{+41 44 632 81/82 XX}. W scenariuszach vishingowych atakujący może wykorzystać techniki fałszowania tożsamości, podszywając się pod konkretny numer wewnętrzny administratora Windows.
-    \item \textbf{Ujawnienie schematu nazw kont nethz:} Analiza adresów e-mail personelu odsłania regułę generowania identyfikatorów kont użytkowników w usłudze \code{nethz} (zbitki literowe nazwiska i imienia do maksymalnie 8 znaków), co ułatwia enumerację kont i ataki typu \textit{password spraying}.
-    \item \textbf{Wektory pretextingu oparte na usługach (Remote Access, GitLab, Backup):} Udokumentowane procedury usług dają napastnikowi gotowe preteksty techniczne. Komunikat od \code{helpdesk@inf.ethz.ch} o rzekomym wygaśnięciu certyfikatu VPN, konieczności ponownej autoryzacji klucza SSH w usłudze \code{gitlab.inf.ethz.ch} lub przekroczeniu limitu dyskowego nie wzbudza podejrzeń i wymusza natychmiastowe kliknięcie w link phishingowy.
-    \item \textbf{Punkt zaczepienia łańcucha dostaw (Supply Chain):} Zidentyfikowanie roli \anon{Purchase_TS} (pokój \code{CAB E 48}) odpowiadającej za zamówienia sprzętu wskazuje konkretny cel osobowy dla fałszywych faktur, ofert dostawców i złośliwych załączników pod pretekstem wyceny serwerów.
-\end{enumerate}
+\lead{Katalog usług i wektory ataku (\textit{Actionable Intelligence})}
+Publiczny katalog ISG obejmuje 18 domen operacyjnych w czterech obszarach: (1) klastry HPC, Kubernetes i \textit{Storage/Backup} (NFS/SMB); (2) stacje robocze, sale studenckie i druk sieciowy; (3) konta \code{nethz} (POSIX/AD), VPN/SSH i bezpieczeństwo (współpraca z ETH-CSIRT); (4) poczta, listy dyskusyjne, \code{gitlab.inf.ethz.ch} i hosting WWW. Zestawienie struktury z katalogiem usług ujawnia cztery wektory dla kolejnych etapów analizy:
+\begin{itemize}
+    \item \textbf{Topologia i numeracja ISG:} biura \code{CAB E 43}--\code{E 48} tworzą zwarty ciąg przy Helpdesku (\code{CAB E 41.1}), a telefony personelu mieszczą się w blokach \code{+41 44 632 72 XX} oraz \code{81/82 XX} (podstawa spoofingu w vishingu, Rozdział \ref{ch:socjotechnika}).
+    \item \textbf{Schemat kont \code{nethz}:} e-maile kadry ujawniają regułę tworzenia 8-znakowych loginów (zbitka nazwiska i imienia), co ułatwia enumerację kont.
+    \item \textbf{Gotowe preteksty usługowe:} komunikaty z \code{helpdesk@inf.ethz.ch} o wygaśnięciu VPN, kluczach SSH w \code{gitlab.inf.ethz.ch} czy przekroczeniu limitu backupu.
+    \item \textbf{Łańcuch dostaw:} rola \anon{Purchase_TS} (\code{CAB E 48}) wskazuje bezpośredni cel dla fałszywych faktur i ofert sprzętowych.
+\end{itemize}
 
 \section{Otoczenie fizyczne i infrastruktura kampusowa}\label{sec:lokalizacja}
 
