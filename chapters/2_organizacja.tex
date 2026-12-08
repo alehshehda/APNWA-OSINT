@@ -133,9 +133,21 @@ System \textbf{dormakaba exos 9300} (\textit{Schliessmanagement ETH}) łączy cz
     \item \textbf{Podsystem Offline / CardLink (\textit{Data-on-Card}):} bateryjne okucia \textit{Kaba c-lever} (rys. \ref{fig:cardlink-fitting}) nie mają łączności z siecią; uprawnienia z \textit{Meldeportal} zapisywane są na chipie karty w terminalach \textit{Update-Terminal} (w odróżnieniu od \textit{Validierungsterminal} drukujących datę na pasku TRW) z limitem ważności \textbf{30 dni} (\textit{Updatefrist: 30 Tage}). Rozmieszczenie punktów na kampusie (w tym w CAB) pokazuje mapa \ref{fig:campus-access-map}.
 \end{itemize}
 
-\Figure[0.65]{kaba_card_readers.jpg}{Sieciowe czytniki ścienne dormakaba stosowane na perymetrze budynków ETH: moduł z klawiaturą PIN oraz czytniki zbliżeniowe RFID}{fig:kaba-readers}
-
-\Figure[0.42]{cardlink_door_fitting.png}{Autonomiczne okucie drzwiowe CardLink (Kaba c-lever) z wbudowanym czytnikiem RFID niewymagające połączenia z siecią}{fig:cardlink-fitting}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.55\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/kaba_card_readers.jpg}
+        \caption{Czytniki sieciowe Online (PIN + RFID)}\label{fig:kaba-readers}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.36\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/cardlink_door_fitting.png}
+        \caption{Autonomiczne okucie CardLink (Offline)}\label{fig:cardlink-fitting}
+    \end{subfigure}
+    \caption{Dualizm systemu kontroli dostępu dormakaba-exos w budynkach ETH}\label{fig:kaba-dualism}
+\end{figure}
 
 \Figure[0.60]{campus_electronic_access_map.jpg}{Rozmieszczenie sieciowych punktów dostępu oraz terminali aktualizacyjnych Update-Terminal (oznaczonych symbolem T) na kampusie ETH Zentrum}{fig:campus-access-map}
 
