@@ -1,0 +1,90 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,fit,backgrounds,shapes.multipart
+% Hybrydowa architektura pocztowa D-INFK oraz analiza słabości DMARC p=none / brak MTA-STS.
+\begin{tikzpicture}
+  % --- Wiersz 1: Legalny ruch wychodzący i przychodzący ---
+  \node[splitcard_accent, text width=4.4cm, minimum height=2.55cm] (spf_out) {%
+    \textbf{\texttt{SPF -all} (architektura hybrydowa)}
+    \nodepart{second}
+    \texttt{include:\_id.ethz.ch} (\texttt{spf1..7})\\
+    \textbf{8/10 zapytań DNS} (limit RFC 7208)\\
+    9 hostów D-INFK (m.in. \texttt{gitlab})\\
+    Pule M365, Google oraz SendGrid%
+  };
+
+  \node[splitcard_accent, text width=4.4cm, minimum height=2.55cm, right=1.35cm of spf_out] (dkim_sig) {%
+    \textbf{Podpis \texttt{DKIM} (\texttt{selector1})}
+    \nodepart{second}
+    \texttt{CNAME} $\rightarrow$ Microsoft 365\\
+    Klucz publiczny \textbf{RSA 2048-bit}\\
+    Dla \texttt{ethz.ch} oraz \texttt{inf.ethz.ch}\\
+    \textit{Uwaga:} brak \texttt{selector2} (rotacja)%
+  };
+
+  \node[splitcard, text width=4.5cm, minimum height=2.55cm, right=1.35cm of dkim_sig] (mx_recv) {%
+    \textbf{Odbiór \texttt{MX} i tranzyt SMTP}
+    \nodepart{second}
+    Brama \textbf{Microsoft EOP} (\texttt{AS8075})\\
+    Obsługa \texttt{STARTTLS} i \texttt{CAA}\\
+    \textbf{Brak \texttt{MTA-STS}, \texttt{TLS-RPT}, \texttt{DANE}}\\
+    Ryzyko: \textit{STARTTLS downgrade}%
+  };
+
+  % --- Wiersz 2: Wektor nadużyć wynikający z DMARC p=none ---
+  \node[splitcard, draw=acadRed, rectangle split part fill={acadFill, white}, text width=4.4cm, minimum height=2.45cm, below=1.65cm of spf_out] (atk_mail) {%
+    \textbf{Nadawca zewnętrzny / atak}
+    \nodepart{second}
+    Własny \texttt{MAIL FROM} (zdaje \texttt{SPF})\\
+    Sfałszowany nagłówek \texttt{From:}\\
+    Podszycie pod \texttt{@inf.ethz.ch}\\
+    Brak poprawnego podpisu \texttt{DKIM}%
+  };
+
+  \node[splitcard, draw=acadRed, rectangle split part fill={acadFill, white}, text width=4.4cm, minimum height=2.45cm, right=1.35cm of atk_mail] (dmarc_chk) {%
+    \textbf{Polityka \texttt{DMARC} (luka)}
+    \nodepart{second}
+    Brak rekordu \texttt{\_dmarc.inf.ethz.ch}\\
+    Dziedziczone z \texttt{\_dmarc.ethz.ch}:\\
+    \texttt{v=DMARC1; p=none; sp=none}\\
+    Brak raportów \texttt{rua=} oraz \texttt{ruf=}%
+  };
+
+  \node[splitcard, draw=acadRed, rectangle split part fill={acadFill, white}, text width=4.5cm, minimum height=2.45cm, right=1.35cm of dmarc_chk] (impact) {%
+    \textbf{Skutek i wektor (Rozdz. \ref{ch:socjotechnika})}
+    \nodepart{second}
+    Brak odrzucenia przez \texttt{DMARC}\\
+    ETH CSIRT bez telemetrii nadużyć\\
+    Partnerzy zewnętrzni: \textit{spoofing}\\
+    Pracownicy D-INFK: \textit{lookalike} + \textit{vishing}%
+  };
+
+  % --- Strefy w tle ---
+  \begin{scope}[on background layer]
+    \node[zone, fit=(spf_out)(dkim_sig)(mx_recv), inner sep=9pt, yshift=4pt] (z_legit) {};
+    \node[zone, draw=acadRed, fit=(atk_mail)(dmarc_chk)(impact), inner sep=9pt, yshift=4pt] (z_risk) {};
+  \end{scope}
+  \node[anchor=north west, font=\scriptsize\bfseries, text=acadBlue]
+    at ([xshift=6pt, yshift=-3pt]z_legit.north west) {WARSTWA UWIERZYTELNIANIA NADAWCY I SZYFROWANIA TRANZYTU};
+  \node[anchor=north west, font=\scriptsize\bfseries, text=acadRed]
+    at ([xshift=6pt, yshift=-3pt]z_risk.north west) {POWIERZCHNIA SPOOFINGU NAGŁÓWKA \texttt{From:} (RYZYKO WYSOKIE)};
+
+  % --- Strzałki ---
+  \draw[->, thick, draw=acadBlue] (spf_out.east) --
+    node[flowlabel, above=2pt, text=acadBlue] {Wyrównanie}
+    (dkim_sig.west);
+
+  \draw[flow] (dkim_sig.east) --
+    node[flowlabel, above=2pt] {SMTP / TLS}
+    (mx_recv.west);
+
+  \draw[alert] (atk_mail.east) --
+    node[flowlabel, above=2pt, text=acadRed] {Błąd align \texttt{From:}}
+    (dmarc_chk.west);
+
+  \draw[alert] (dmarc_chk.east) --
+    node[flowlabel, above=2pt, text=acadRed] {Akceptacja (\texttt{p=none})}
+    (impact.west);
+
+  \draw[ctrl] (mx_recv.south) --
+    node[flowlabel, right=3pt, text=acadMuted] {Heurystyka EOP}
+    (impact.north);
+\end{tikzpicture}

@@ -46,7 +46,7 @@ Zestawienie ośmiu priorytetowych ekspozycji wraz ze znaczeniem operacyjnym zawi
     Wysoki &
     \textbf{Brak egzekwowania DMARC i szeroki SPF:} Strefa \mbox{\code{inf.ethz.ch}} dziedziczy z \mbox{\code{ethz.ch}} politykę \code{DMARC p=none; sp=none} bez raportów \code{rua}/\code{ruf}, bez MTA-STS, TLS-RPT, DANE i \code{selector2} DKIM; \code{SPF -all} zużywa 8 z 10 zapytań DNS (pule Google i SendGrid). &
     Filtracja MS EOP (\code{AS8075}) ogranicza prosty spoofing do wewnątrz ETH, lecz odbiorcy zewnętrzni (partnerzy, kandydaci) nie mają ochrony przed podszyciem pod domeny uczelni, a CSIRT nie dostaje raportów nadużyć. &
-    Podrozdz. \ref{subsec:ochrona-poczty-dmarc}, tab. \ref{tab:mail-security} \\
+    Podrozdz. \ref{subsec:ochrona-poczty-dmarc}, rys. \ref{fig:ch3-poczta-spf-dmarc} \\
     \midrule
     Średni--wysoki &
     \textbf{Luki webowe L7 usług ISG i katedr:} Niewspierane \mbox{\code{PHP/7.4.33}} (\code{netsec}, \code{las}, \code{cgl}), niezabezpieczone \code{PHPSESSID} bez \code{Secure}/\code{HttpOnly} (\mbox{\code{zisc.ethz.ch}}, \code{backupbox.inf.ethz.ch}), brak HSTS i \code{Secure} na \code{OTRSBrowserHasCookie} (\code{support.inf.ethz.ch}), brak HSTS/CSP (\mbox{\code{isg.inf.ethz.ch}}, \mbox{\code{vis.ethz.ch}}, \code{syssec.ethz.ch}), puste \mbox{\code{CSP: ""}} (\code{gitlab.inf.ethz.ch}), błąd SAN \code{CN=spclgitlab.ethz.ch} (\code{git.spcl.inf.ethz.ch}), certyfikat zastępczy \code{tls-not-configured}, brak izolacji PHP na \code{people.inf.ethz.ch}, nagłówki \code{x-typo3-debug-cache} (\code{bmi}, \code{mds}) i słabsze szyfry CBC (\code{inf}, \code{isg}). &
@@ -97,7 +97,7 @@ Skalę rekonesansu w podziale na rozdziały podsumowuje tabela \ref{tab:ch7-metr
         \midrule
         \ref{ch:infrastruktura}. Infrastruktura L3/L4 &
         System \code{AS559}, bloki \mbox{\code{129.132.0.0/16}} i \mbox{\code{2001:67c:10ec::/48}}, 598 usług Shodan (93,0\% porty \code{80}/\code{443}/\code{22}; 0 DB/RDP/SMB/VNC; 7 RPC \code{111}, 3 Munin \code{4949}, 1 LDAP \code{389}, 8 Ncat proxy), \code{DMARC p=none}. &
-        Mocny brzeg centralny (RPKI, DNSSEC, TLS 1.3/PQC) przy słabej polityce pocztowej i anomaliach L4 katedr (tab. \ref{tab:mail-security}, \ref{tab:shodan-porty}). \\
+        Mocny brzeg centralny (RPKI, DNSSEC, TLS 1.3/PQC) przy słabej polityce pocztowej i anomaliach L4 katedr (rys. \ref{fig:ch3-poczta-spf-dmarc}, tab. \ref{tab:shodan-porty}). \\
         \midrule
         \ref{ch:domeny-web}. Domeny i aplikacje L7 &
         1\,931 subdomen \mbox{\code{*.inf.ethz.ch}} oraz 406 w domenach powiązanych, 74 sprawdzone w DNS (62 \code{NOERROR}, 12 \code{NXDOMAIN}), 25 serwisów w audycie L7 (3 z \mbox{\code{PHP/7.4.33}}), 30 migawek Wayback (1997--2026), 180+ stron Foswiki ISG, 0 wycieków \mbox{\code{.env}}/SQL. &
