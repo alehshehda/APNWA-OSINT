@@ -1,0 +1,93 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,shapes.multipart
+% Radialna mapa kluczowych prefiksów IPv4 oraz IPv6 rozgłaszanych w systemie autonomicznym AS559.
+\begin{tikzpicture}[
+  hub/.style = {
+    splitcard_accent,
+    text width=3.9cm,
+    inner sep=5pt,
+    rectangle split part align={center, center}
+  },
+  leaf/.style = {
+    splitcard,
+    text width=4.0cm,
+    inner sep=4pt
+  },
+  leaf_eth/.style = {
+    splitcard_accent,
+    text width=4.1cm,
+    inner sep=4pt
+  }
+]
+  % --- Węzeł centralny: AS559 (SWITCHlan) ---
+  \node[hub] (as559) at (0, 0) {%
+    \textbf{AS559 (SWITCHlan)}
+    \nodepart{second}
+    \texttt{LEGACY / ALLOCATED}\\
+    117 pref. IPv4 $\cdot$ 9 bloków IPv6\\
+    RPKI ROA (odporność BGP)%
+  };
+
+  % --- 7 węzłów obwodowych (elipsa 6.6cm x 4.5cm — brak kolizji) ---
+  \node[leaf_eth] (eth_v4) at (90:6.6cm and 4.5cm) {%
+    \textbf{ETH Zürich (\texttt{ETHZ-NET})}
+    \nodepart{second}
+    \texttt{129.132.0.0/16} (IPv4, 65\,536)\\
+    Kampus Zentrum, CAB, D-INFK\\
+    Aktywny od 18.08.2000%
+  };
+
+  \node[leaf_eth] (eth_v6) at (35:6.6cm and 4.5cm) {%
+    \textbf{ETH Zürich (\texttt{ETHZ-IPv6-NET})}
+    \nodepart{second}
+    \texttt{2001:67c:10ec::/48} (IPv6)\\
+    Alokacja bezpośrednia PI\\
+    Podstawa Dual-Stack D-INFK%
+  };
+
+  \node[leaf] (cscs) at (-15:6.6cm and 4.5cm) {%
+    \textbf{CSCS Lugano}
+    \nodepart{second}
+    \texttt{192.33.88.0/21} (IPv4, 2\,048)\\
+    Centrum Superkomputerowe ETH\\
+    Węzły obliczeniowe i storage AI%
+  };
+
+  \node[leaf] (sw_v4) at (-65:6.6cm and 4.5cm) {%
+    \textbf{SWITCHlan Core Network}
+    \nodepart{second}
+    \texttt{130.59.0.0/16} (IPv4, 65\,536)\\
+    Szkieletowa sieć tranzytowa NREN%
+  };
+
+  \node[leaf] (sw_v6) at (-115:6.6cm and 4.5cm) {%
+    \textbf{SWITCH Backbone IPv6}
+    \nodepart{second}
+    \texttt{2001:620::/32} (IPv6 /32)\\
+    Szkieletowy blok tranzytowy%
+  };
+
+  \node[leaf] (uzh) at (-165:6.6cm and 4.5cm) {%
+    \textbf{Universität Zürich (UZH)}
+    \nodepart{second}
+    \texttt{130.60.0.0/16} (IPv4, 65\,536)\\
+    Sąsiadująca sieć akademicka\\
+    Aktywny od 18.08.2000%
+  };
+
+  \node[leaf] (epfl) at (145:6.6cm and 4.5cm) {%
+    \textbf{EPFL Lausanne}
+    \nodepart{second}
+    \texttt{128.178.0.0/15} (IPv4, 131\,072)\\
+    Federalny Instytut w Lozannie\\
+    Aktywny od 18.08.2000%
+  };
+
+  % --- Połączenia radialne ---
+  \draw[->, very thick, draw=acadBlue] (as559) -- (eth_v4);
+  \draw[->, very thick, draw=acadBlue] (as559) -- (eth_v6);
+  \draw[flow] (as559) -- (cscs);
+  \draw[flow] (as559) -- (sw_v4);
+  \draw[flow] (as559) -- (sw_v6);
+  \draw[flow] (as559) -- (uzh);
+  \draw[flow] (as559) -- (epfl);
+\end{tikzpicture}

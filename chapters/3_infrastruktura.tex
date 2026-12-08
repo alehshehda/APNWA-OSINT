@@ -12,32 +12,9 @@ Węzeł AS559 funkcjonuje w wielościeżkowym modelu \textit{multi-homed} (ponad
 
 \Figure[0.70]{ripe_as559_prefix_count.png}{Wieloletnia historia liczby ogłaszanych prefiksów IPv4 i IPv6 w latach 2000--2026 dowodząca wysokiej stabilności routingu (RIPE Stat)}{fig:ripe-prefix-count}
 
-Z perspektywy rekonesansu D-INFK kluczowe znaczenie ma identyfikacja bloków należących bezpośrednio do ETH Zürich w relacji do pozostałych instytucji domeny federalnej, co zestawiono w tabeli \ref{tab:as559-prefiksy}.
+Z perspektywy rekonesansu D-INFK kluczowe znaczenie ma identyfikacja bloków należących bezpośrednio do ETH Zürich w relacji do pozostałych instytucji domeny federalnej, co przedstawiono na schemacie \ref{fig:ch3-as559-prefiksy}.
 
-\begin{table}[H]
-\caption{Kluczowe prefiksy IPv4 i IPv6 rozgłaszane w systemie autonomicznym AS559 (RIPE Stat)}
-\label{tab:as559-prefiksy}
-\centering\tablefont
-\begin{tabularx}{\linewidth}{L{0.22\linewidth} C{0.14\linewidth} L{0.34\linewidth} Y}
-\toprule
-\hcell{Prefiks CIDR} & \hcell{Wersja / Pula} & \hcell{Jednostka / Instytucja nadrzędna} & \hcell{Status i obserwacja RIPE} \\
-\midrule
-129.132.0.0/16 & IPv4 (65\,536) & \textbf{ETH Zürich (ETHZ-NET)} \newline Główny kampus Zentrum, CAB i D-INFK & Aktywny nieprzerwanie od 18.08.2000 \newline Podstawa sieci wydziałowej \\
-\midrule
-128.178.0.0/15 & IPv4 (131\,072) & EPFL Lausanne (Federalny Instytut w Lozannie) & Aktywny od 2000-08-18 \\
-\midrule
-130.60.0.0/16 & IPv4 (65\,536) & Universität Zürich (UZH) \newline Sąsiadująca infrastruktura akademicka & Aktywny od 2000-08-18 \\
-\midrule
-130.59.0.0/16 & IPv4 (65\,536) & SWITCHlan Core Network & Szkieletowa sieć tranzytowa NREN \\
-\midrule
-192.33.88.0/21 & IPv4 (2\,048) & CSCS Lugano (Centrum Superkomputerowe ETH) & Węzły obliczeniowe i storage AI \\
-\midrule
-2001:67c:10ec::/48 & IPv6 (/48) & \textbf{ETH Zürich (ETHZ-IPv6-NET)} & Alokacja bezpośrednia PI \\
-\midrule
-2001:620::/32 & IPv6 (/32) & SWITCH Backbone IPv6 & Szkieletowy blok tranzytowy \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\TikzFigure[0.98]{ch3_as559_prefiksy.tex}{Radialna mapa kluczowych prefiksów IPv4 i IPv6 rozgłaszanych w systemie autonomicznym AS559 (RIPE Stat)}{fig:ch3-as559-prefiksy}
 
 \lead{Wnioski dla oceny bezpieczeństwa brzegowego (Actionable Intelligence)}
 
@@ -233,16 +210,15 @@ Zidentyfikowana konfiguracja \code{DMARC (p=none; sp=none)} bez raportowania \co
 
 \section{Analiza certyfikatów kryptograficznych TLS}\label{sec:certyfikaty-tls}
 
-Kolejnym filarem pasywnego rozpoznania infrastruktury brzegowej jest analiza warstwy kryptograficznej protokołu TLS oraz publicznych rejestrów przejrzystości certyfikatów (\textit{Certificate Transparency}, CT). Badanie wystawianych certyfikatów X.509, polityk autoryzacji urzędów certyfikacji (\code{DNS CAA}) oraz wspieranych zestawów szyfrów pozwala ocenić poziom automatyzacji zarządzania kluczami w organizacji, wykryć przestarzałe lub słabe konfiguracje kryptograficzne oraz zweryfikować wdrożenie nowoczesnych mechanizmów obronnych, takich jak HSTS czy kryptografia postkwantowa (PQC). Analizę tę rozpoczyna przegląd logów CT oraz polityki doboru urzędów certyfikacji dla domeny \code{ethz.ch} i subdomeny \code{inf.ethz.ch}.
+Audyt certyfikatów X.509, logów \textit{Certificate Transparency} (CT), polityki \code{DNS CAA} oraz konfiguracji TLS pozwala ocenić automatyzację PKI i wykryć słabe punkty szyfrowania usług D-INFK.
 
 \subsection{Eksploracja logów Certificate Transparency (crt.sh)}\label{subsec:ct-logs}
 
-Wszystkie kluczowe serwisy internetowe Wydziału Informatyki (\code{inf.ethz.ch}, \code{isg.inf.ethz.ch}, \code{gitlab.inf.ethz.ch}) publikują swoje certyfikaty w publicznych logach \textit{Certificate Transparency} (atrybut \code{Certificate Transparency: Yes} wbudowany bezpośrednio w rozszerzenia SCT certyfikatów). Korelacja historii wpisów w rejestrach CT z aktywną polityką \code{DNS CAA} opublikowaną dla domeny nadrzędnej \code{ethz.ch} (rysunek \ref{fig:ssllabs-caa}) pozwala prześledzić wyraźną ewolucję ekosystemu PKI uczelni:
+Główne serwisy wydziałowe (\code{inf.ethz.ch}, \code{isg.inf.ethz.ch}, \code{gitlab.inf.ethz.ch}) publikują certyfikaty w rejestrach CT. Korelacja tych wpisów z polityką \code{DNS CAA} domeny \code{ethz.ch} (rysunek \ref{fig:ssllabs-caa}) ujawnia cztery kluczowe cechy ekosystemu PKI:
 \begin{itemize}
-    \item \textbf{Warstwa historyczna i komercyjne CA:} W rekordach \code{CAA} nadal figurują autoryzacje dla tradycyjnych, komercyjnych oraz akademickich urzędów certyfikacji wykorzystywanych historycznie w ramach programu SWITCH PKI oraz GÉANT TCS: \code{quovadisglobal.com}, \code{sectigo.com}, \code{digicert.com}, a także dostawców chmurowych (\code{pki.goog}, \code{amazon.com}, \code{amazontrust.com}, \code{amazonaws.com}).
-    \item \textbf{Dominacja zautomatyzowanego Let's Encrypt (ACME):} Współczesna infrastruktura produkcyjna D-INFK przeszła niemal całkowicie na zautomatyzowane certyfikaty krótkoterminowe (90-dniowy cykl życia) wystawiane przez urząd \textbf{Let's Encrypt}, zarówno przez pośrednie urzędy krzywych eliptycznych (\code{YE1}), jak i RSA (\code{YR1}, \code{YR2} w łańcuchu \code{Root YR} $\rightarrow$ \code{ISRG Root X1}).
-    \item \textbf{Automatyzacja w środowiskach kontenerowych i laboratoriach:} Wdrożenie automatycznego odnawiania certyfikatów widoczne jest zarówno w centralnym klastrze Kubernetes grupy ISG (\code{isg.inf.ethz.ch}), jak i na wydziałowych serwerach kontenerowych (np. moduł \code{letsencrypt-nginx-proxy-companion} wykryty na \code{edtools-cntr1.inf.ethz.ch}). Na obrzeżach infrastruktury (serwery pojedynczych katedr, np. \code{edu.abz.inf.ethz.ch}, \code{hilliges-ait.inf.ethz.ch}) spotyka się jednak domyślny certyfikat zastępczy \code{tls-not-configured.inf.ethz.ch}, wskazujący na wirtualne hosty pozbawione aktywnej konfiguracji ACME.
-    \item \textbf{Ujawnienie wewnętrznego punktu PKI w rekordzie CAA:} Rekord \code{iodef} w polityce CAA wskazuje bezpośrednio adres \code{mailto:id-bd-ws-pki-lra@id.ethz.ch}, ujawniając strukturę wewnętrznego Lokalnego Urzędu Rejestracji (\textit{Local Registration Authority}, LRA) w ramach działu IT uczelni.
+    \item \textbf{Autoryzowani wystawcy (\code{CAA}):} obok historycznych i chmurowych CA (\code{quovadisglobal.com}, \code{sectigo.com}, \code{digicert.com}, \code{pki.goog}, \code{amazon.com}) dominują krótkoterminowe (90-dniowe) certyfikaty \textbf{Let's Encrypt} (ACME: \code{YE1} ECDSA oraz \code{YR1}/\code{YR2} RSA).
+    \item \textbf{Automatyzacja i wyjątki katedralne:} odnawianie ACME działa w klastrze Kubernetes ISG oraz na serwerach kontenerowych (\code{letsencrypt-nginx-proxy-companion} na \code{edtools-cntr1}), lecz na serwerach katedr (\code{edu.abz}, \code{hilliges-ait}) pojawia się domyślny certyfikat zastępczy \code{tls-not-configured.inf.ethz.ch}.
+    \item \textbf{Punkt kontaktowy PKI:} rekord \code{iodef} w polityce CAA ujawnia wewnętrzny adres Lokalnego Urzędu Rejestracji: \code{id-bd-ws-pki-lra@id.ethz.ch}.
 \end{itemize}
 
 \Figure[0.82]{ssllabs_inf_cert_caa.png}{Szczegóły certyfikatu ECDSA Let's Encrypt (YE1), statusu Certificate Transparency oraz pełnej polityki DNS CAA domeny ethz.ch (Qualys SSL Labs)}{fig:ssllabs-caa}
