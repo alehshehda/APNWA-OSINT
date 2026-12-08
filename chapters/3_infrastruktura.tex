@@ -121,26 +121,24 @@ Zmapowane podsieci tworzą trzy wyraźnie rozdzielone strefy funkcjonalne:
 
 \lead{Ocena segmentacji logicznej i fizycznej sieci w budynku CAB}
 
-Zestawienie danych z dokumentacji ISG oraz pasywnej ekspozycji zewnętrznej pozwala precyzyjnie ocenić architekturę bezpieczeństwa budynku CAB (\textit{Universitätstrasse 6}):
+Korelacja dokumentacji ISG z danymi \textit{Shodan} ujawnia wyraźny podział na ściśle chronioną sieć kliencką i bardziej otwarte węzły badawcze w budynku CAB (\textit{Universitätstrasse 6}):
 \begin{enumerate}
-    \item \textbf{Pełna izolacja stacji roboczych i laboratoriów studenckich w CAB:} Dokumentacja ISG jednoznacznie potwierdza, że stacje robocze w publicznych salach komputerowych (\code{CAB H 56}, \code{CAB H 57}) oraz otwartych strefach roboczych (\code{CAB F 31}, \code{CAB G 41}) są całkowicie odizolowane od bezpośredniego ruchu przychodzącego z sieci Internet. Dostęp zdalny do zasobów wewnętrznych wymaga przejścia przez uwierzytelnione bastiony SSH (\code{jumphost1/2.inf.ethz.ch}, rysunek \ref{fig:isg-jumphosts}) lub bramę \code{sslvpn.ethz.ch}. Co istotne, brama VPN wymusza ścisłą separację logiczną ról poprzez odrębne grupy dostępowe i sufiksy domenowe: \code{@staff-net.ethz.ch} (\code{-g staff-net}) dla pracowników i doktorantów oraz \code{@student-net.ethz.ch} (\code{-g student-net}) dla studentów (rysunek \ref{fig:isg-vpn}), co skutecznie ogranicza ruch boczny.
-    \item \textbf{Fizyczna koncentracja infrastruktury krytycznej:} Kluczowe serwery wydziałowe oraz sprzęt sieciowy zlokalizowano w wydzielonych, chronionych serwerowniach budynku CAB (\code{CAB D 53.1} oraz \code{CAB D 56}), oddzielonych fizycznie i logicznie od ogólnodostępnych pracowni studenckich. Gniazda Ethernet w pomieszczeniach biurowych i dydaktycznych podlegają dynamicznemu krosowaniu VLAN-ów poprzez 802.1X, co uniemożliwia trywialne wpięcie nieautoryzowanego urządzenia do podsieci serwerowej.
-    \item \textbf{Asymetria bezpieczeństwa na węzłach badawczych (Shadow IT / Research Nodes):} Pomimo wzorowej izolacji stacji klienckich w budynku CAB, pasywna analiza \textit{Shodan} ujawniła, że wybrane serwery obliczeniowe i katedralne pozostają bezpośrednio wystawione na ruch zewnętrzny bez restrykcyjnej filtracji brzegowej. Przykładem są serwery \code{ast-epyc1} oraz \code{ast-epyc3--5} z otwartą usługą RPC \code{portmapper} (port 111 TCP/UDP), serwer katedralny \code{htor.inf.ethz.ch} działający na przestarzałym silniku Apache 2.4.25 z dodatkowymi portami niestandardowymi (6666, 9999, 10443) oraz sieciowa drukarka 3D \code{ultimakers5.inf.ethz.ch}. Stanowi to dowód na istnienie zdecentralizowanej administracji na poziomie pojedynczych katedr badawczych, co zostanie szczegółowo przeanalizowane w podrozdziale \ref{sec:shodan-censys}.
+    \item \textbf{Izolacja stacji i separacja ról w CAB:} stacje w pracowniach (\code{CAB H 56/57}) oraz strefach roboczych (\code{CAB F 31}, \code{CAB G 41}) są odcięte od ruchu przychodzącego z Internetu. Dostęp zdalny wymusza bastiony \code{jumphost1/2.inf.ethz.ch} (rysunek \ref{fig:isg-jumphosts}) lub \code{sslvpn.ethz.ch} z separacją grup \code{@staff-net.ethz.ch} i \code{@student-net.ethz.ch} (rysunek \ref{fig:isg-vpn}).
+    \item \textbf{Ochrona infrastruktury krytycznej:} serwerownie (\code{CAB D 53.1}, \code{CAB D 56}) są fizycznie i logicznie oddzielone od sal studenckich, a gniazda Ethernet w biurach i salach zabezpiecza dynamiczny przydział VLAN przez 802.1X.
+    \item \textbf{Asymetria węzłów katedralnych (\textit{Shadow IT}):} w przeciwieństwie do sieci CAB, część serwerów badawczych pozostaje wystawiona bezpośrednio na ruch z zewnątrz (np. \code{ast-epyc1}, \code{ast-epyc3--5} z portem 111 RPC, \code{htor.inf.ethz.ch} ze starszym Apache 2.4.25 i portami 6666/9999/10443 czy drukarka 3D \code{ultimakers5.inf.ethz.ch}), co omówiono w podrozdziale \ref{sec:shodan-censys}.
 \end{enumerate}
 
 \section{Analiza rejestracyjna WHOIS i RDAP}\label{sec:whois-rdap}
 
-Uzupełnieniem technicznego mapowania routingu BGP oraz wewnętrznej segmentacji podsieci jest weryfikacja warstwy formalno-prawnej i administracyjnej zidentyfikowanych zasobów. Badanie publicznych baz rejestracyjnych w oparciu o protokoły WHOIS oraz nowszy, ustrukturyzowany standard RDAP pozwala ustalić faktycznego właściciela przestrzeni adresowej, jurysdykcję rejestratora domeny, historię modyfikacji obiektów oraz strukturę zespołów odpowiedzialnych za utrzymanie sieci i reagowanie na incydenty. Z punktu widzenia testów penetracyjnych i rekonesansu OSINT analiza ta ma podwójny cel: z jednej strony weryfikuje odporność organizacji na ataki przejęcia domeny lub prefiksów na styku z rejestratorem, z drugiej zaś pozwala zidentyfikować punkty kontaktowe i strukturę kadrową działów bezpieczeństwa. Rozpoznanie to rozpoczyna się od szczegółowej inspekcji rekordów własnościowych przypisanych do bloków IP oraz domeny uczelnianej.
+Weryfikacja baz WHOIS oraz RDAP pozwala ustalić właściciela pul IP, jurysdykcję rejestratora i stabilność delegacji, co ocenia odporność na przejęcie zasobów oraz ujawnia kontakty zespołów bezpieczeństwa.
 
 \subsection{Wpisy rejestracyjne domen i bloków adresowych}\label{subsec:whois-domeny-ip}
 
-W celu ustalenia statusu prawnego oraz parametrów delegacji zasobów sieciowych ETH Zürich przeanalizowano wpisy w regionalnym rejestrze internetowym \textbf{RIPE NCC} (\textit{RIPE Database}) oraz w krajowym rejestrze domen szwajcarskich \textbf{SWITCH NIC} (\code{nic.ch} oraz interfejs \textit{RDAP}).
-
-\lead{Analiza obiektów RIPE \code{inetnum} oraz \code{inet6num}}
-
-Przegląd wpisów w bazie RIPE potwierdził, że główna pula adresowa IPv4 uczelni (\code{129.132.0.0 - 129.132.255.255}) figuruje pod nazwą \code{ETH-ETHER}. Zasób ten posiada status historyczny \code{LEGACY} z datą utworzenia oznaczoną jako \code{1970-01-01T00:00:00Z} oraz ostatnią modyfikacją z dnia \code{2016-04-14} (rysunek \ref{fig:ripe-inetnum}). Brak jakichkolwiek zmian w obiekcie od ponad dekady świadczy o wyjątkowej stabilności zarządzania przestrzenią adresową.
-
-Równolegle zweryfikowano obiekt \code{inet6num} dla bloku \code{2001:67c:10ec::/48} (rysunek \ref{fig:ripe-inet6num}). W przeciwieństwie do historycznej alokacji IPv4, przestrzeń IPv6 nosi nazwę \code{ETHZ-NET-IPv6}, posiada status \code{ASSIGNED PI} oraz powiązany obiekt \code{route6} rozgłaszany bezpośrednio z systemu autonomicznego \code{AS559} (\code{mnt-by: AS559-MNT}). Przestrzeń ta została przydzielona 18 września 2012 roku i podobnie jak blok IPv4 ostatnią aktualizację przeszła w dniu 14 kwietnia 2016 roku.
+Inspekcja rejestrów \textbf{RIPE NCC} oraz \textbf{SWITCH NIC} (\code{nic.ch} / \textit{RDAP}) potwierdziła długoterminową stabilność własnościową zasobów ETH Zürich:
+\begin{itemize}
+    \item \textbf{Blok IPv4 \code{129.132.0.0/16} (\code{ETH-ETHER}):} status historyczny \code{LEGACY} (utw. \code{1970-01-01}, ost. modyfikacja \code{2016-04-14}), chroniony przez \code{RIPE-NCC-LEGACY-MNT} i \code{SWITCH-MNT} (rysunek \ref{fig:ripe-inetnum}).
+    \item \textbf{Blok IPv6 \code{2001:67c:10ec::/48} (\code{ETHZ-NET-IPv6}):} status \code{ASSIGNED PI} (przydział 2012 r., ost. modyfikacja \code{2016-04-14}) z obiektem \code{route6} rozgłaszanym z \code{AS559} (rysunek \ref{fig:ripe-inet6num}).
+\end{itemize}
 
 \begin{figure}[H]
     \centering
@@ -158,36 +156,9 @@ Równolegle zweryfikowano obiekt \code{inet6num} dla bloku \code{2001:67c:10ec::
     \caption{Rekordy własnościowe przestrzeni adresowej ETH Zürich w bazie RIPE Database}\label{fig:ripe-objects}
 \end{figure}
 
-\lead{Weryfikacja domeny \code{ethz.ch} w rejestrze SWITCH NIC i RDAP}
-
-Analiza rejestracyjna domeny nadrzędnej \code{ethz.ch} (z której subdomena wydziałowa \code{inf.ethz.ch} dziedziczy strefę delegacji oraz politykę własnościową) przeprowadzona za pomocą interfejsu \code{nic.ch} oraz protokołu \textit{RDAP} (\code{https://rdap.nic.ch/domain/ethz.ch}) wykazała następujące parametry (rysunek \ref{fig:nic-ethz}):
-\begin{itemize}
-    \item \textbf{Rejestrator (\textit{Registrar}):} szwajcarski operator \textbf{Infomaniak Network SA} (Les Acacias, CH-1227, \code{support@infomaniak.com}), co potwierdza przechowywanie delegacji domeny w zaufanej, krajowej jurysdykcji szwajcarskiej.
-    \item \textbf{Wiek i status rejestracji:} pierwsza rejestracja domeny nastąpiła przed 1 stycznia 1996 roku, a aktualny status w protokole RDAP to \code{active}.
-    \item \textbf{Zabezpieczenie DNSSEC:} pole \code{delegationSigned} przyjmuje wartość \code{true} (\textit{DNSSEC: yes}), co kryptograficznie uwierzytelnia rekordy strefy przed atakami zatruwania pamięci podręcznej (\textit{DNS Cache Poisoning}).
-    \item \textbf{Delegacja serwerów nazw:} rekordy wskazują na trzy autorytatywne serwery nazw z pełną obsługą stosu IPv4 oraz IPv6: \code{ns1.ethz.ch} (\code{129.132.98.8}, \code{2001:67c:10ec::a}), \code{ns2.ethz.ch} (\code{129.132.250.8}, \code{2001:67c:10ec::b}) oraz zewnętrzny serwer zapasowy sieci akademickiej \code{ns2.switch.ch} (\code{130.59.31.29}, \code{2001:620:0:ff::2f}).
-\end{itemize}
+Domena nadrzędna \code{ethz.ch} (z której \code{inf.ethz.ch} dziedziczy delegację) utrzymywana jest w szwajcarskiej jurysdykcji przez rejestratora \textbf{Infomaniak Network SA} (status \code{active} od okresu sprzed 1996 r., rysunek \ref{fig:nic-ethz}). Protokół RDAP potwierdza aktywny \textbf{DNSSEC} (\code{delegationSigned: true}) oraz delegację na trzy serwery nazw Dual-Stack: \code{ns1.ethz.ch}, \code{ns2.ethz.ch} i zapasowy \code{ns2.switch.ch}.
 
 \Figure[0.58]{nic_ethz_ch_whois.png}{Wpis rejestracyjny domeny ethz.ch w krajowym rejestrze SWITCH NIC (nic.ch)}{fig:nic-ethz}
-
-Wszystkie kluczowe parametry rejestracyjne zasobów adresowych i domenowych zestawiono zbiorczo w tabeli \ref{tab:whois-zestawienie}.
-
-\begin{table}[H]
-\caption{Zestawienie wpisów rejestracyjnych WHOIS/RDAP dla zasobów ETH Zürich i D-INFK}
-\label{tab:whois-zestawienie}
-\centering\tablefont
-\begin{tabularx}{\linewidth}{L{0.23\linewidth} L{0.25\linewidth} L{0.22\linewidth} Y}
-\toprule
-\hcell{Zasób / Obiekt} & \hcell{Rejestr / Organizacja} & \hcell{Status / Wiek} & \hcell{Kluczowe mechanizmy ochrony} \\
-\midrule
-\code{129.132.0.0/16} (\code{ETH-ETHER}) & RIPE NCC \newline \code{ORG-ETHZ1-RIPE} & \code{LEGACY} \newline (utw. 1970, mod. 2016) & \code{RIPE-NCC-LEGACY-MNT}, \code{SWITCH-MNT}, \code{IRT-SWITCH-CERT} \\
-\midrule
-\code{2001:67c:10ec::/48} (\code{ETHZ-NET-IPv6}) & RIPE NCC \newline \code{ORG-ETHZ1-RIPE} & \code{ASSIGNED PI} \newline (utw. 2012, mod. 2016) & \code{RIPE-NCC-END-MNT}, \code{SWITCH-MNT}, powiązany \code{route6} w AS559 \\
-\midrule
-Domena \code{ethz.ch} (nadrzędna dla \code{inf.ethz.ch}) & SWITCH NIC / RDAP \newline Infomaniak Network SA & \code{active} \newline (przed 01.01.1996) & \code{DNSSEC: yes} (\code{delegationSigned: true}), redundantny \code{ns2.switch.ch} \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 \subsection{Kontakty techniczne i zespoły reagowania (CSIRT)}\label{subsec:whois-historia}
 
@@ -199,31 +170,22 @@ Inspekcja obiektów powiązanych w bazie RIPE Database zrekonstruowała struktur
 
 Obsługa incydentów działa dwupoziomowo: pierwszą linię stanowi wewnętrzny zespół \textbf{ETH CSIRT} (siedmiu specjalistów pod kierownictwem \anon{Kierownik_CSIRT_01}, pokój \code{OCT G 12}, z jawnymi telefonami i adresami \code{@ethz.ch}/\code{@id.ethz.ch} w katalogu publicznym), natomiast na poziomie krajowym wpisy wskazują zespół \textbf{SWITCH-CERT} (\code{IRT-SWITCH-CERT}, \code{cert@switch.ch}).
 
-\lead{Ocena stabilności i ryzyka przejęcia zasobów}
-Wielopoziomowa ochrona delegacji domeny \code{ethz.ch} (Infomaniak Network SA, DNSSEC) oraz obiektów RIPE (\code{SWITCH-MNT}, brak zmian bloków IP od 2016 r.) praktycznie wyklucza ataki \textit{Domain/Prefix Hijacking} (\textit{High Security Posture}). Jedyną istotną powierzchnią ekspozycji pozostaje akademicka jawność danych kadrowych (\code{AW1297-RIPE}, skład ETH CSIRT w \code{OCT G 12}), wykorzystywana jako kontekst dla scenariuszy \textit{spear-phishingu} i \textit{vishingu} w Rozdziale \ref{ch:socjotechnika}.
+\lead{Ocena stabilności i ryzyka}
+Zabezpieczenie domeny \code{ethz.ch} (Infomaniak, DNSSEC) i wpisów RIPE (\code{SWITCH-MNT}, brak zmian od 2016 r.) eliminuje ryzyko przejęcia domeny i bloków IP (\textit{High Security Posture}). Jedyną powierzchnią ekspozycji jest jawność danych personelu (\code{AW1297-RIPE}, zespół ETH CSIRT w \code{OCT G 12}), wykorzystana w scenariuszach socjotechnicznych w Rozdziale \ref{ch:socjotechnika}.
 
 \section{Konfiguracja DNS i bezpieczeństwo poczty}\label{sec:dns-poczta}
 
-System nazw domenowych (DNS) stanowi centralny punkt odniesienia dla wszystkich usług sieciowych oraz komunikacji elektronicznej organizacji, przez co jego konfiguracja bezpośrednio determinuje powierzchnię ataku zarówno w warstwie technicznej, jak i socjotechnicznej. Pasywna inspekcja strefy DNS pozwala zrekonstruować architekturę serwerów autorytatywnych, zweryfikować ciągłość kryptograficznego łańcucha zaufania DNSSEC oraz zmapować bramy pocztowe odpowiedzialne za filtrowanie korespondencji przychodzącej. W kontekście planowania scenariuszy inżynierii społecznej dla Wydziału Informatyki (D-INFK) krytyczne znaczenie ma analiza mechanizmów uwierzytelniania nadawców poczty elektronicznej, które rozstrzygają o podatności domeny na bezpośrednie podszywanie się pod adresy wewnętrzne. Badanie tej warstwy rozpoczyna się od dekompozycji architektury strefy oraz kluczowych rekordów infrastrukturalnych.
+Konfiguracja strefy DNS oraz mechanizmów pocztowych bezpośrednio określa powierzchnię ataku na infrastrukturę sieciową i komunikację e-mail organizacji.
 
 \subsection{Architektura i rekordy strefy DNS}\label{subsec:rekordy-dns}
 
-Pasywne odpytanie rekordów strefowych dla domeny nadrzędnej \code{ethz.ch} oraz subdomeny wydziałowej \code{inf.ethz.ch} wykazało scentralizowany model zarządzania przestrzenią nazw uczelni.
+\lead{Model Hidden Primary (SOA, NS) i walidacja DNSSEC}
 
-\lead{Model Hidden Primary (SOA, NS) i brak odrębnej delegacji subdomeny}
-
-Kluczową obserwacją architektoniczną jest fakt, że subdomena \code{inf.ethz.ch} nie posiada własnych rekordów \code{NS} ani osobnej podstrefy delegowanej na serwery wydziałowe: wszystkie rekordy D-INFK są utrzymywane bezpośrednio wewnątrz monolitycznej strefy głównej \code{ethz.ch}. Analiza rekordu \code{SOA} oraz audyt delegacji na poziomie serwera rejestru krajowego \code{f.nic.ch} w narzędziu \textit{IntoDNS} (rysunek \ref{fig:intodns-ns}) ujawniają klasyczną architekturę ukrytego serwera nadrzędnego:
-\begin{itemize}
-    \item jako serwer źródłowy (\code{MNAME}) wskazano niepublikowany na zewnątrz węzeł \code{ns.ethz.ch} (kontakt: \code{hostmaster@ethz.ch}, numer seryjny \code{472701}, parametry synchronizacji: \code{refresh 10800 s}, \code{retry 3600 s}, \code{expire 604800 s} oraz krótki domyślny czas życia \code{TTL 300 s} ułatwiający szybkie przełączanie awaryjne),
-    \item ruch zapytań publicznych obsługują trzy serwery wtórne (\code{TTL 3600 s}) z poprawnie skonfigurowanymi rekordami sklejającymi (\textit{Glue Records} zgodnie z RFC 1912), rozproszone pomiędzy dwie niezależne sieci autonomiczne: dwa węzły kampusowe (\code{ns1.ethz.ch}: \code{129.132.98.8} / \code{2001:67c:10ec::a} oraz \code{ns2.ethz.ch}: \code{129.132.250.8} / \code{2001:67c:10ec::b}) oraz zewnętrzny węzeł zapasowy operatora akademickiego SWITCH (\code{ns2.switch.ch}: \code{130.59.31.29} / \code{2001:620:0:ff::2f}).
-\end{itemize}
-Ukrycie głównego serwera \code{ns.ethz.ch} za serwerami wtórnymi skutecznie chroni proces zarządzania strefą przed ukierunkowanymi atakami odmowy usługi oraz próbami bezpośredniej eksploatacji interfejsu administracyjnego DNS.
+Subdomena \code{inf.ethz.ch} nie posiada osobnej delegacji \code{NS} -- wszystkie rekordy D-INFK utrzymywane są centralnie w monolitycznej strefie \code{ethz.ch}. Audyt w narzędziu \textit{IntoDNS} (rysunek \ref{fig:intodns-ns}) potwierdza architekturę ukrytego serwera głównego (\textit{Hidden Primary}, \code{MNAME: ns.ethz.ch}, domyślne \code{TTL 300 s}) chronionego przez trzy publiczne serwery wtórne Dual-Stack (\code{ns1.ethz.ch}, \code{ns2.ethz.ch} oraz zapasowy \code{ns2.switch.ch} z poprawnymi rekordami \textit{Glue} wg RFC 1912), co utrudnia ataki na interfejs zarządzania strefą.
 
 \Figure[0.82]{intodns_parent_ns.png}{Weryfikacja delegacji serwerów nazw na węźle nadrzędnym f.nic.ch oraz rekordów sklejających Glue wg RFC 1912 (IntoDNS)}{fig:intodns-ns}
 
-\lead{Kryptograficzna walidacja łańcucha DNSSEC}
-
-Weryfikacja przeprowadzona narzędziem \textit{Verisign DNSSEC Analyzer} (rysunek \ref{fig:verisign-dnssec}) potwierdziła pełną spójność i poprawność podpisów kryptograficznych od strefy głównej (\code{.}) przez rejestr krajowy \code{ch} (\code{DS=58745/SHA-256}) aż do strefy \code{ethz.ch} (\code{DS=43502/SHA-256}). Uczelnia wykorzystuje nowoczesny algorytm krzywych eliptycznych \textbf{ECDSAP256SHA256} (klucz podpisujący \code{DNSKEY=43502/SEP}), którym bezpośrednio uwierzytelniane są rekordy adresowe wydziału (w tym rekord \code{A 129.132.19.216} dla \code{inf.ethz.ch} opatrzony podpisem \code{RRSIG=43502}). Rozwiązanie to gwarantuje pełną odporność na ataki podmiany odpowiedzi DNS w tranzycie.
+Narzędzie \textit{Verisign DNSSEC Analyzer} (rysunek \ref{fig:verisign-dnssec}) potwierdziło pełny, spójny łańcuch zaufania DNSSEC od strefy głównej (\code{.}) przez \code{.ch} do \code{ethz.ch} z użyciem algorytmu \textbf{ECDSAP256SHA256}, co kryptograficznie chroni rekordy \code{inf.ethz.ch} przed zatruwaniem i podmianą odpowiedzi w tranzycie.
 
 \Figure[0.56]{verisign_dnssec_inf.png}{Pełna walidacja łańcucha zaufania DNSSEC dla subdomeny inf.ethz.ch z algorytmem ECDSAP256SHA256 (Verisign DNSSEC Analyzer)}{fig:verisign-dnssec}
 

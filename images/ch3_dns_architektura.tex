@@ -1,8 +1,8 @@
 % !tikz-libs: babel,positioning,arrows.meta,calc,fit,backgrounds,shapes.multipart
 % Architektura strefy DNS ethz.ch / inf.ethz.ch, łańcuch DNSSEC oraz rekordy usługowe.
 \begin{tikzpicture}
-  % --- Kolumna 1: Hidden Primary & Strefa nadrzędna ---
-  \node[splitcard, text width=4.3cm, minimum height=2.55cm] (hid_pri) at (0, 0) {%
+  % --- Wiersz 1: Hidden Primary -> Serwery wtórne NS -> DNSSEC ---
+  \node[splitcard, text width=4.4cm, minimum height=2.65cm] (hid_pri) at (0, 0) {%
     \textbf{Hidden Primary (\texttt{SOA})}
     \nodepart{second}
     \texttt{MNAME: ns.ethz.ch} (ukryty)\\
@@ -11,8 +11,7 @@
     Brak osobnej delegacji \texttt{NS} dla \texttt{inf}%
   };
 
-  % --- Kolumna 2: Autorytatywne NS (Dual-Stack) ---
-  \node[splitcard_accent, text width=4.6cm, minimum height=2.55cm, right=1.35cm of hid_pri] (ns_sec) {%
+  \node[splitcard_accent, text width=4.6cm, minimum height=2.65cm, right=2.45cm of hid_pri] (ns_sec) {%
     \textbf{Serwery wtórne \texttt{NS} (Dual-Stack)}
     \nodepart{second}
     \texttt{ns1.ethz.ch} (\texttt{.98.8} / \texttt{::a})\\
@@ -21,8 +20,7 @@
     \textit{Glue Records} zgodne z RFC 1912%
   };
 
-  % --- Kolumna 3: Rekordy usługowe i DNSSEC ---
-  \node[splitcard_accent, text width=4.6cm, minimum height=2.55cm, right=1.35cm of ns_sec] (dnssec) {%
+  \node[splitcard_accent, text width=4.7cm, minimum height=2.65cm, right=2.65cm of ns_sec] (dnssec) {%
     \textbf{Łańcuch zaufania \texttt{DNSSEC}}
     \nodepart{second}
     Korzeń (\texttt{.}) $\rightarrow$ \texttt{.ch} (\texttt{DS=58745})\\
@@ -31,8 +29,8 @@
     Podpis \texttt{RRSIG=43502} dla \texttt{inf.ethz.ch}%
   };
 
-  % --- Dolny rząd: Rekordy MX (EOP) oraz TXT (usługowe) ---
-  \node[splitcard, text width=5.6cm, minimum height=2.25cm, below=1.55cm of $(hid_pri.south)!0.5!(ns_sec.south)$] (mx_eop) {%
+  % --- Wiersz 2: Rekordy MX (EOP) oraz TXT (usługowe) ---
+  \node[splitcard, text width=6.2cm, minimum height=2.40cm, below=2.15cm of $(hid_pri.south)!0.5!(ns_sec.south)$] (mx_eop) {%
     \textbf{Poczta przychodząca (\texttt{MX})}
     \nodepart{second}
     \texttt{0 ethz-ch.mail.protection.outlook.com}\\
@@ -41,33 +39,35 @@
     4x IPv4 (\texttt{52.101.185/187.*}) + 4x IPv6%
   };
 
-  \node[splitcard, text width=5.6cm, minimum height=2.25cm, below=1.55cm of $(ns_sec.south)!0.5!(dnssec.south)$, xshift=1.4cm] (txt_srv) {%
-    \textbf{Rekordy usługowe (\texttt{TXT})}
+  \node[splitcard, text width=6.0cm, minimum height=2.40cm, right=1.80cm of mx_eop] (txt_srv) {%
+    \textbf{Rekordy usługowe (\texttt{TXT} / \texttt{A})}
     \nodepart{second}
     \texttt{MS=C9ACE593...} (walidacja Microsoft 365)\\
-    \texttt{x-sciondiscovery=8041} (węzeł badawczy SCION)\\
+    \texttt{x-sciondiscovery=8041} (węzeł SCION)\\
     \texttt{A/AAAA inf.ethz.ch}: \texttt{.19.216} / \texttt{::216}%
   };
 
-  % --- Strefy logiczne w tle ---
+  % --- Strefy logiczne w tle (z zapasem góry na etykietę) ---
+  \coordinate (top_pad_1) at ($(ns_sec.north)+(0,0.65cm)$);
+  \coordinate (top_pad_2) at ($(mx_eop.north)+(0,0.65cm)$);
   \begin{scope}[on background layer]
-    \node[zone, fit=(hid_pri)(ns_sec)(dnssec), inner sep=9pt, yshift=4pt] (z_core) {};
-    \node[zone, fit=(mx_eop)(txt_srv), inner sep=9pt] (z_srv) {};
+    \node[zone, fit=(hid_pri)(ns_sec)(dnssec)(top_pad_1), inner sep=10pt] (z_core) {};
+    \node[zone, fit=(mx_eop)(txt_srv)(top_pad_2), inner sep=10pt] (z_srv) {};
   \end{scope}
   \node[anchor=north west, font=\scriptsize\bfseries, text=acadMuted]
-    at ([xshift=6pt, yshift=-3pt]z_core.north west) {ARCHITEKTURA STREFY \texttt{ethz.ch} I WALIDACJA KRYPTOGRAFICZNA};
+    at ([xshift=6pt, yshift=-4pt]z_core.north west) {ARCHITEKTURA STREFY \texttt{ethz.ch} I WALIDACJA KRYPTOGRAFICZNA};
   \node[anchor=north west, font=\scriptsize\bfseries, text=acadMuted]
-    at ([xshift=6pt, yshift=-3pt]z_srv.north west) {ZASOBY PUBLIKOWANE DLA \texttt{inf.ethz.ch}};
+    at ([xshift=6pt, yshift=-4pt]z_srv.north west) {ZASOBY PUBLIKOWANE DLA \texttt{inf.ethz.ch}};
 
   % --- Strzałki przepływu ---
   \draw[flow] (hid_pri.east) --
-    node[flowlabel, above=2pt] {AXFR / Notify}
+    node[flowlabel, above=3pt] {AXFR / Notify}
     (ns_sec.west);
 
   \draw[->, thick, draw=acadBlue] (ns_sec.east) --
-    node[flowlabel, above=2pt, text=acadBlue] {Podpisane rekordy}
+    node[flowlabel, above=3pt, text=acadBlue] {Podpisane rekordy}
     (dnssec.west);
 
-  \draw[flow] (ns_sec.south) |- ([yshift=0.55cm]mx_eop.north) -- (mx_eop.north);
-  \draw[flow] (ns_sec.south) |- ([yshift=0.55cm]txt_srv.north) -- (txt_srv.north);
+  \draw[flow] (ns_sec.south) -- ++(0,-0.62cm) -| (mx_eop.north);
+  \draw[flow] (ns_sec.south) -- ++(0,-0.62cm) -| (txt_srv.north);
 \end{tikzpicture}
