@@ -96,18 +96,7 @@ Poza kompleksem CAB/CNB wydział wykorzystuje obiekty pomocnicze i komercyjne (\
 
 \subsection{Strefy dostępu i zabezpieczenia fizyczne budynków}\label{subsec:bezpieczenstwo-fizyczne}
 
-Skuteczność ochrony teleinformatycznej organizacji jest nierozerwalnie związana z rygorem fizycznej kontroli dostępu do obiektów budowlanych. Analiza procedur bezpieczeństwa (\textit{Safety, Security, Health and Environment - SSHE / SGU}), oficjalnych instrukcji technicznych systemu zamykania (\textit{Schliessmanagement / eZuko}) oraz zebrany materiał fotograficzny pozwoliły na zrekonstruowanie zaawansowanego, hybrydowego modelu kontroli dostępu w kompleksie CAB/CNB.
-
-\lead{Harmonogram dostępu i podział na strefy bezpieczeństwa}
-
-Budynek CAB funkcjonuje w zróżnicowanym reżimie czasowym, dzieląc przestrzeń na strefy o odmiennym poziomie kontroli:
-\begin{itemize}
-    \item \textbf{Strefa publiczna (otwarta w dni robocze w godz. 07:00--19:00):} Główne wejścia od strony Universitätstrasse pozostają odryglowane w ciągu dnia. Obejmuje hol główny, reprezentacyjny atriowy korytarz (bez fizycznych kołowrotów i stałego posterunku straży), aule wykładowe \code{CAB G 11} i \code{G 61}, stołówkę \textit{SV Restaurant CAB}, kawiarnię \textit{Irrational Coffee} oraz kompleks sportowy \textit{ASVZ}. W tych godzinach wstęp do budynku nie wymaga okazywania żadnych poświadczeń tożsamości.
-    \item \textbf{Strefa chroniona 24/7 (całodobowa kontrola elektroniczna):} Skrzydło wsparcia IT (\code{CAB E 43}--\code{CAB E 48}), gabinety profesorskie, laboratoria badawcze instytutów (InfSec, Systems) oraz sale serwerowe podlegają bezwzględnej kontroli dostępu przez całą dobę.
-    \item \textbf{Reżim nocny i weekendowy:} Po godzinie 19:00 oraz w dni wolne od pracy zewnętrzne drzwi obwodowe budynku zostają zablokowane elektromagnetycznie. Wejście do obiektu staje się możliwe wyłącznie po zbliżeniu aktywnej karty uprawnionego pracownika lub studenta.
-\end{itemize}
-
-Strukturę stref bezpieczeństwa kompleksu CAB oraz mechanizmy autoryzacji zestawiono w tabeli \ref{tab:strefy-dostepu-cab}.
+Analiza procedur bezpieczeństwa (\textit{SSHE / SGU}) oraz instrukcji systemu zamykania (\textit{Schliessmanagement / eZuko}) ujawniła hybrydowy model kontroli dostępu w kompleksie CAB/CNB. W dni robocze (07:00--19:00) wejścia główne i strefy ogólnodostępne (hol, kantyna, aule G, ASVZ) pozostają otwarte bez weryfikacji tożsamości, podczas gdy po 19:00 i w weekendy cały obwód przechodzi w tryb karty elektronicznej. Skrzydło ISG (\code{CAB E 41.1}--\code{E 48}), laboratoria oraz serwerownia podlegają kontroli całodobowej (tabela \ref{tab:strefy-dostepu-cab}).
 
 \begin{table}[H]
     \centering
@@ -125,30 +114,16 @@ Strukturę stref bezpieczeństwa kompleksu CAB oraz mechanizmy autoryzacji zesta
     \end{tabularx}
 \end{table}
 
-\lead{Architektura i charakterystyka wizualna karty kampusowej (ETH Card)}
+\lead{Architektura karty kampusowej (ETH Card)}
 
-Głównym fizycznym poświadczeniem tożsamości oraz instrumentem kontroli dostępu (SKD) w obiektach Politechniki jest elektroniczna karta zbliżeniowa ETH Card. Karta pełni wielofunkcyjną rolę: cyfrowego klucza do drzwi, legitymacji bibliotecznej (\textit{ETH Library}), karty usług poligraficznych (\textit{Print Service}) oraz identyfikatora zniżkowego i sportowego (\textit{ASVZ}).
-
-Analiza oficjalnej dokumentacji wizualnej uczelni pozwoliła na precyzyjną dekompozycję układu graficznego oraz elementów zabezpieczających identyfikatora, co przedstawiono na rysunku \ref{fig:eth-card-anatomy}.
-
-\Figure[0.70]{eth_card_anatomy.jpg}{Anatomia karty identyfikacyjnej ETH Card: dekompozycja danych stałych, paska termoczułego TRW oraz rewersu z numerem SKD}{fig:eth-card-anatomy}
-
-Karta ETH charakteryzuje się dwudzielną konstrukcją warstwy wizualnej:
+Głównym nośnikiem kontroli dostępu (SKD), poświadczeń bibliotecznych i płatności poligraficznych jest karta zbliżeniowa \textbf{ETH Card} (rysunek \ref{fig:eth-card-anatomy}). Jej warstwa wizualna dzieli się na trzy strefy:
 \begin{itemize}
-    \item \textbf{Strefa danych niezmiennych (\textit{Unalterable data}):} Górna część karty z niebiesko-szarym paskiem tła zawiera naniesione fabrycznie logo \textit{ETH Zürich}, fotografię biometryczną posiadacza, nazwisko i imię (\textit{Muster Thomas}) oraz datę urodzenia w formacie \code{DD.MM.YYYY}. Dane te nie ulegają zmianie w toku eksploatacji karty.
-    \item \textbf{Strefa danych modyfikowalnych (\textit{Alterable data}):} Dolna, biała część awersu pokryta jest folią termoczułą wielokrotnego zapisu (\textit{Thermo-ReWrite - TRW}). Nadruk na pasku jest dynamicznie nanoszony i kasowany w dedykowanych terminalach walidacyjnych zlokalizowanych na kampusach Zentrum i Hönggerberg. Pole to zawiera:
-    \begin{itemize}
-        \item Rolę zawodową (\textit{Professional role}): \code{Studies}, \code{Continuing Education}, \code{Guest}, \code{Staff unlimited}, \code{Staff temporary} lub \code{Lecturers}.
-        \item Przypisanie organizacyjne (\textit{Organisational responsibility}): np. \code{D-INFK}, \code{D-MAVT} lub skrót programu studiów.
-        \item Numer identyfikacyjny studenta/pracownika oraz oznaczenie członkostwa w zrzeszeniu studentów (\code{VSETH}).
-        \item Wielką literę wyróżnika zniżkowego: \textbf{S} (dla studentów studiów podstawowych) lub \textbf{G} (dla gości akademickich, rys. \ref{fig:eth-card-variants}).
-        \item Datę ważności (\textit{Gültig bis / valid through}): określającą rygorystyczny termin wygaśnięcia uprawnień.
-        \item Logotyp \textbf{ASVZ}: potwierdzający automatyczne uprawnienie do obiektów sportowych (drukowany wyłącznie na kartach studentów i stażystów).
-    \end{itemize}
-    \item \textbf{Rewers karty i identyfikator budynkowy:} Rewers identyfikatora (rys. \ref{fig:eth-card-anatomy}) składa się z granatowego pola z paskiem na podpis odręczny oraz kodu kreskowego biblioteki wraz ze znacznikami kalibracyjnymi drukarki termicznej (\textit{card positioning marks}). Kluczowym elementem z punktu widzenia kontroli dostępu jest umieszczony w białej ramce \textbf{sześciocyfrowy numer ewidencyjny (\textit{Identity card number / access to buildings})}, jednoznacznie mapujący fizyczny blankiet do profilu uprawnień w centralnym systemie kontrolerów drzwiowych.
+    \item \textbf{Dane stałe (góra awersu):} logo ETH, fotografia biometryczna, imię i nazwisko oraz data urodzenia.
+    \item \textbf{Pasek termoczuły TRW (dół awersu):} dane nadrukowywane w terminalach walidacyjnych -- rola (\code{Studies}, \code{Guest}, \code{Staff}, \code{Lecturers}), jednostka (\code{D-INFK}), data ważności, logo \code{ASVZ} oraz wyróżnik \textbf{S} (student) lub \textbf{G} (gość z prefiksem \code{G99999}).
+    \item \textbf{Rewers karty:} kod kreskowy biblioteki oraz kluczowy dla SKD \textbf{sześciocyfrowy numer ewidencyjny} (\textit{access to buildings}), mapujący kartę do profilu uprawnień.
 \end{itemize}
 
-\Figure[0.70]{eth_card_variants.jpg}{Zróżnicowanie wizualne identyfikatora ETH Card w zależności od roli: student (litera S, logo ASVZ), studia podyplomowe (MAS) oraz gość akademicki (litera G, prefiks G99999)}{fig:eth-card-variants}
+\Figure[0.65]{eth_card_anatomy.jpg}{Anatomia karty identyfikacyjnej ETH Card: dekompozycja danych stałych, paska termoczułego TRW oraz rewersu z numerem SKD}{fig:eth-card-anatomy}
 
 \lead{System kontroli dostępu dormakaba-exos i dualizm architektoniczny}
 
@@ -198,7 +173,7 @@ Syntetyczna korelacja zebranej dokumentacji technicznej CardLink, fotografii ide
 \begin{enumerate}
     \item \textbf{30-dniowe okno podatności po unieważnieniu karty (\textit{CardLink Revocation Delay}):} Zgodnie z oficjalną instrukcją techniczną ETH (\textit{User Guide for CardLink}): \textit{\enquote{W przypadku zagubienia lub kradzieży karty (...) uprawnienia dostępowe dla komponentów CardLink/Offline pozostają aktywne do momentu upłynięcia 30-dniowego okresu ważności lub do czasu aktualizacji karty w terminalu}}. Ponieważ autonomiczne okucia drzwiowe w budynku CAB nie posiadają łączności z siecią, centralna blokada skradzionej karty w systemie exos nie propaguje się natychmiastowo do drzwi gabinetów i laboratoriów. Napastnik, który wszedł w posiadanie karty pracownika naukowego, dysponuje oknem czasowym (do 30 dni) na fizyczne otwarcie zabezpieczonych pomieszczeń offline, nawet jeśli prawowity właściciel zgłosił już utratę dokumentu w biurze obsługi.
     \item \textbf{Wektor przejęcia fizycznego dostępu poprzez kompromitację tożsamości nethz:} Powiązanie procedury nadawania PIN-u z portalem \code{mycontact.ethz.ch} bez wymogu znajomości starego kodu PIN stanowi poważną lukę krzyżową (pivot logiczno-fizyczny). Atakujący, który pozyska poświadczenia domenowe \code{nethz} pracownika w wyniku kampanii spear-phishingowej, może zalogować się do portalu, zmienić kod PIN do drzwi na własny, a następnie posłużyć się fizycznie skradzioną lub znalezioną kartą na perymetrze nocnym CAB, obchodząc barierę dwuskładnikowego uwierzytelnienia (karta + PIN).
-    \item \textbf{Fabrykacja fizyczna identyfikatora gościa (\textit{Guest Badge Forgery}):} Zebrana dokumentacja fotograficzna (rys. \ref{fig:eth-card-variants}) ujawnia dokładny układ graficzny karty gościa akademickiego (\textit{Guest}). Karta ta cechuje się literą \textbf{G}, prefiksem numeru \code{G99999} oraz oznaczeniem wydziału (\code{D-INFK}). W ciągu dnia portierzy oraz pracownicy naukowi weryfikują obecność identyfikatora wyłącznie powierzchownie wzrokiem. Wykonanie wysokiej jakości atrapy identyfikatora gościa z przypisaniem do D-INFK zapewnia perfekcyjny kamuflaż podczas poruszania się po korytarzach CAB i STF pod pretekstem udziału w seminariach ZISC.
+    \item \textbf{Fabrykacja fizyczna identyfikatora gościa (\textit{Guest Badge Forgery}):} Zebrana dokumentacja wizualna (rys. \ref{fig:eth-card-anatomy}) ujawnia układ karty oraz schemat identyfikatora gościa (\textit{Guest}) z literą \textbf{G}, prefiksem \code{G99999} i oznaczeniem \code{D-INFK}. W ciągu dnia portierzy oraz pracownicy naukowi weryfikują obecność identyfikatora wyłącznie powierzchownie wzrokiem. Wykonanie wysokiej jakości atrapy identyfikatora gościa z przypisaniem do D-INFK zapewnia perfekcyjny kamuflaż podczas poruszania się po korytarzach CAB i STF pod pretekstem udziału w seminariach ZISC.
     \item \textbf{Pozyskanie numeru dostępowego metodą Shoulder Surfingu:} Jawne nadrukowanie sześciocyfrowego numeru ewidencyjnego (\textit{identity card number}) na rewersie karty stanowi lukę proceduralną. W kawiarni \textit{Irrational Coffee} (poziom E CAB) lub stołówce pracownicy często odkładają karty na stoły rewersem do góry. Sfotografowanie rewersu karty pozwala napastnikowi na kontakt telefoniczny z Helpdeskiem ISG (\code{CAB E 41.1}) lub ochroną: podszywając się pod pracownika i podając poprawny numer identyfikacyjny z rewersu, atakujący może zgłosić problem techniczny i wyłudzić doraźne zdalne otwarcie drzwi.
     \item \textbf{Wektor tailgatingu przy rampie towarowej CNB:} Zdjęcie strefy towarowej CNB (rys. \ref{fig:cnb-delivery}) potwierdza obecność wydzielonego miejsca dla palących tuż obok wejścia personelu i zjazdu do rampy podziemnej. W kulturze akademickiej powszechny jest nawyk przytrzymywania drzwi osobom wchodzącym z tyłu. Napastnik w stroju kuriera lub studenta może z łatwością wejść za pracownikiem powracającym z przerwy (\textit{piggybacking}), całkowicie omijając czytniki Kaba i procedurę autoryzacji CardLink.
 \end{enumerate}
