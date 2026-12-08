@@ -76,19 +76,17 @@ Zasoby D-INFK są rozproszone w obrębie Zurychu, z głównym ośrodkiem w kampu
 
 \lead{Kompleks CAB/CNB jako operacyjne serce wydziału}
 
-Główną siedzibą D-INFK jest budynek CAB (\textit{Universitätstrasse 6}), połączony wewnętrznie ze skrzydłem CNB. Na podstawie planu piętra E (rys. \ref{fig:cab-floor-plan}), strefy wejściowej (rys. \ref{fig:cab-portal}) i holu (rys. \ref{fig:cab-hall}) zrekonstruowano układ kondygnacji:
+Główną siedzibą D-INFK jest budynek CAB (\textit{Universitätstrasse 6}), połączony wewnętrznie ze skrzydłem CNB. Na podstawie planu piętra E (rys. \ref{fig:cab-floor-plan}) oraz strefy wejściowej (rys. \ref{fig:cab-portal}) zrekonstruowano układ kondygnacji:
 \begin{itemize}
     \item \textbf{Poziomy podziemne C i D:} centralna serwerownia ISGINF (klastry HPC, macierze dyskowe, szkielet światłowodowy).
     \item \textbf{Poziom E (skrzydło ISG):} korytarz IT z Helpdeskiem (\code{CAB E 41.1}) i gabinetami administratorów (\code{CAB E 43}--\code{E 48}), obok kawiarni \textit{Irrational Coffee}, \textit{AMIV} oraz strefy \textit{ASVZ} (rys. \ref{fig:cab-floor-plan}).
-    \item \textbf{Poziom F (wejściowy):} wejście z dziedzińca (rys. \ref{fig:cab-portal}), hol główny (rys. \ref{fig:cab-hall}), stołówka \textit{SV Restaurant} oraz organizacja studencka \textit{VIS}.
+    \item \textbf{Poziom F (wejściowy):} wejście z dziedzińca (rys. \ref{fig:cab-portal}), hol główny, stołówka \textit{SV Restaurant} oraz organizacja studencka \textit{VIS}.
     \item \textbf{Poziomy G i H:} główne aule wykładowe (\code{CAB G 11}, rys. \ref{fig:cab-g11}, oraz \code{CAB G 61} -- po 193 miejsca, generujące cykliczny ruch studentów), laboratoria (\code{CAB H 56/57}), biblioteka oraz gabinety Dziekanatu i instytutów InfSec, ML i IPLS.
 \end{itemize}
 
 \Figure[0.90]{cab_floor_plan.jpg}{Rzut poziomu E budynku CAB z zaznaczeniem korytarza ISG (pokoje 41--48), stref gastronomicznych oraz łącznika do budynku CNB}{fig:cab-floor-plan}
 
 \Figure[0.75]{cab_historic_portal.jpg}{Historyczna brama wejściowa i portal frontowy budynku CAB od strony Universitätstrasse 6}{fig:cab-portal}
-
-\Figure[0.75]{cab_interior_hall.jpg}{Wnętrze holu głównego budynku CAB demonstrujące brak fizycznych bramek kontroli dostępu w ciągu dnia}{fig:cab-hall}
 
 \Figure[0.85]{cab_g11_hoersaal.jpg}{Wielopoziomowa aula wykładowa CAB G 11 o pojemności 193 miejsc ze stanowiskiem prelegenta i węzłami multimedialnymi}{fig:cab-g11}
 
@@ -111,7 +109,7 @@ Poza kompleksem CAB/CNB wydział wykorzystuje obiekty pomocnicze i komercyjne (\
 
 \lead{Wnioski z analizy przestrzennej (\textit{Actionable Intelligence})}
 \begin{enumerate}
-    \item \textbf{Brak bramek w holu CAB (\textit{Zero-Checkpoint Entry}):} w ciągu dnia brak kołowrotów i stałej ochrony przy wejściu (rys. \ref{fig:cab-hall}), co daje swobodny dostęp z ulicy do holu, schodów i korytarzy z gabinetami.
+    \item \textbf{Brak bramek w holu CAB (\textit{Zero-Checkpoint Entry}):} w ciągu dnia brak kołowrotów i stałej ochrony przy wejściu, co daje swobodny dostęp z ulicy do holu, schodów i korytarzy z gabinetami.
     \item \textbf{Współdzielone budynki komercyjne (STD, STF):} obecność podmiotów zewnętrznych (\textit{Disney Research}, \textit{Hochbauamt}, rys. \ref{fig:std-entrance} i \ref{fig:stf-entrance}) rozmywa obwód ochrony na wspólnych klatkach i w windach.
     \item \textbf{Rampa dostawcza CNB:} sąsiedztwo bramy towarowej, otwieranej przy dostawach, oraz strefy dla palących przy wejściu personelu ułatwia atak typu \textit{tailgating} (rys. \ref{fig:cnb-delivery}).
     \item \textbf{Ekspozycja Wi-Fi na ciąg komunikacyjny:} bliskość przystanku tramwajowego \textit{ETH/Universitätsspital} umożliwia pasywny nasłuch \code{eduroam}/\code{eth-employee} oraz ataki \textit{Evil Twin} spoza budynku.
@@ -125,7 +123,7 @@ Skuteczność ochrony teleinformatycznej organizacji jest nierozerwalnie związa
 
 Budynek CAB funkcjonuje w zróżnicowanym reżimie czasowym, dzieląc przestrzeń na strefy o odmiennym poziomie kontroli:
 \begin{itemize}
-    \item \textbf{Strefa publiczna (otwarta w dni robocze w godz. 07:00--19:00):} Główne wejścia od strony Universitätstrasse pozostają odryglowane w ciągu dnia. Obejmuje hol główny, reprezentacyjny atriowy korytarz (w którym, jak wykazano na rys. \ref{fig:cab-hall}, brak jest fizycznych kołowrotów i stałego posterunku straży), aule wykładowe \code{CAB G 11} i \code{G 61}, stołówkę \textit{SV Restaurant CAB}, kawiarnię \textit{Irrational Coffee} oraz kompleks sportowy \textit{ASVZ}. W tych godzinach wstęp do budynku nie wymaga okazywania żadnych poświadczeń tożsamości.
+    \item \textbf{Strefa publiczna (otwarta w dni robocze w godz. 07:00--19:00):} Główne wejścia od strony Universitätstrasse pozostają odryglowane w ciągu dnia. Obejmuje hol główny, reprezentacyjny atriowy korytarz (bez fizycznych kołowrotów i stałego posterunku straży), aule wykładowe \code{CAB G 11} i \code{G 61}, stołówkę \textit{SV Restaurant CAB}, kawiarnię \textit{Irrational Coffee} oraz kompleks sportowy \textit{ASVZ}. W tych godzinach wstęp do budynku nie wymaga okazywania żadnych poświadczeń tożsamości.
     \item \textbf{Strefa chroniona 24/7 (całodobowa kontrola elektroniczna):} Skrzydło wsparcia IT (\code{CAB E 43}--\code{CAB E 48}), gabinety profesorskie, laboratoria badawcze instytutów (InfSec, Systems) oraz sale serwerowe podlegają bezwzględnej kontroli dostępu przez całą dobę.
     \item \textbf{Reżim nocny i weekendowy:} Po godzinie 19:00 oraz w dni wolne od pracy zewnętrzne drzwi obwodowe budynku zostają zablokowane elektromagnetycznie. Wejście do obiektu staje się możliwe wyłącznie po zbliżeniu aktywnej karty uprawnionego pracownika lub studenta.
 \end{itemize}
