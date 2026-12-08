@@ -1,0 +1,81 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,fit,backgrounds,shapes.multipart
+% Topologia korytarza ISG D-INFK na parterze budynku CAB (pokoje E 43 - E 48) z podziałem ról.
+\begin{tikzpicture}[
+  room/.style = {
+    splitcard,
+    text width=5.2cm,
+    minimum height=2.25cm,
+    inner sep=5pt
+  },
+  room_head/.style = {
+    splitcard_accent,
+    text width=5.2cm,
+    minimum height=2.25cm,
+    inner sep=5pt
+  },
+  room_warn/.style = {
+    splitcard,
+    draw=acadRed,
+    text width=5.2cm,
+    minimum height=2.25cm,
+    inner sep=5pt
+  }
+]
+  % --- Rząd górny: pokoje E 43, E 44.1, E 44.2 ---
+  \node[room] (e43) at (0, 0) {%
+    \textbf{CAB E 43 -- Linux}
+    \nodepart{second}
+    \textbf{\anon{Admin\_Linux\_MB}} (\textit{Linux Admin})\\
+    Stacje robocze Linux, repozytoria pakietów oraz instalacje sieciowe%
+  };
+
+  \node[room, right=0.65cm of e43] (e441) {%
+    \textbf{CAB E 44.1 -- Web i Kubernetes}
+    \nodepart{second}
+    \textbf{\anon{Dev\_Web\_MM}} (\textit{Web Dev}): portale WWW\\
+    \textbf{\anon{DevOps\_K8s\_MR}} (\textit{K8s/DevOps}): klastry K8s i chmura%
+  };
+
+  \node[room, right=0.65cm of e441] (e442) {%
+    \textbf{CAB E 44.2 -- DevOps i Edu}
+    \nodepart{second}
+    \textbf{\anon{DevOps\_Linux\_MB}} (\textit{DevOps}): serwery, CI/CD\\
+    \textbf{\anon{Admin\_Edu\_MS}} (\textit{Apprentice}): laboratoria studenckie%
+  };
+
+  % --- Rząd dolny: pokoje E 45, E 46 (Head), E 48 (Purchase / Service Desk) ---
+  \node[room, below=1.45cm of e43] (e45) {%
+    \textbf{CAB E 45 -- Windows i macOS}
+    \nodepart{second}
+    \textbf{\anon{Admin\_Win\_DB}} (\textit{Win Admin}): AD, GPO\\
+    \textbf{\anon{Admin\_Mac\_AK}} (\textit{Win/Mac}): stacje Apple%
+  };
+
+  \node[room_head, right=0.65cm of e45] (e46) {%
+    \textbf{CAB E 46 -- Kierownictwo ISG}
+    \nodepart{second}
+    \textbf{Stefan Walter} (\textit{Head IT Services / ISL})\\
+    Strategiczne zarządzanie ISG, projekty IT, członek zarządu DL%
+  };
+
+  \node[room_warn, right=0.65cm of e46] (e48) {%
+    \textbf{CAB E 48 -- Zakupy / Service Desk}
+    \nodepart{second}
+    \textbf{\anon{Purchase\_TS}} (\textit{Purchase / Multimedia})\\
+    Zamówienia sprzętowe, logistyka IT, punkt Service Desk (\texttt{E 41.1/E 48})%
+  };
+
+  % --- Oś korytarza i strefa w tle ---
+  \coordinate (cor_l) at ([xshift=-0.25cm]$(e43.south west)!0.5!(e45.north west)$);
+  \coordinate (cor_r) at ([xshift=0.25cm]$(e442.south east)!0.5!(e48.north east)$);
+  \draw[line width=2.2pt, draw=acadBlue!25] (cor_l) -- (cor_r);
+  \node[fill=white, font=\scriptsize\bfseries, text=acadBlue, inner sep=3pt]
+    at ($(cor_l)!0.5!(cor_r)$) {KORYTARZ SKRZYDŁA IT -- PARTER BUDYNKU CAB (POKOJE E 43--E 48)};
+
+  \foreach \r in {e43, e441, e442} {
+    \draw[semithick, draw=acadMuted] (\r.south) -- (\r.south |- cor_l);
+  }
+  \foreach \r in {e45, e46, e48} {
+    \draw[semithick, draw=acadMuted] (\r.north) -- (\r.north |- cor_l);
+  }
+\end{tikzpicture}

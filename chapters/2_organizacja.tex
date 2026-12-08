@@ -34,28 +34,9 @@ Duża autonomia badawcza instytutów przekłada się na dwa istotne punkty ekspo
 
 \subsection{Struktura i zadania grupy wsparcia IT (ISG D-INFK)}\label{subsec:administracja-isg}
 
-Niezależnie od centralnego działu IT uczelni (\textit{Informatikdienste -- ID}), D-INFK utrzymuje własny zespół wsparcia \textbf{ISG D-INFK} kierowany przez Stefana Waltera \cite{eth_isg}. Dane z portalu \code{isg.inf.ethz.ch} pozwoliły zmapować pełny podział ról oraz gabinetów w budynku CAB (tabela \ref{tab:isg-personel}).
+Niezależnie od centralnego działu IT uczelni (\textit{Informatikdienste -- ID}), D-INFK utrzymuje własny zespół wsparcia \textbf{ISG D-INFK} kierowany przez Stefana Waltera \cite{eth_isg}. Dane z portalu \code{isg.inf.ethz.ch} pozwoliły zmapować pełny podział ról oraz gabinetów w budynku CAB (rys. \ref{fig:ch2-isg-personel}).
 
-\begin{table}[H]
-    \centering
-    \caption{Struktura ról technologicznych i alokacji fizycznej personelu ISG D-INFK w budynku CAB}\label{tab:isg-personel}
-    \tablefont
-    \begin{tabularx}{\linewidth}{L{0.22\linewidth} L{0.26\linewidth} C{0.14\linewidth} Y}
-        \toprule
-        \hcell{Identyfikator roli} & \hcell{Specjalizacja operacyjna} & \hcell{Gabinet (CAB)} & \hcell{Zakres odpowiedzialności technologicznej} \\
-        \midrule
-        Stefan Walter & Head IT Services / Team Leader & CAB E 46 & Strategiczne zarządzanie ISG, koordynacja projektów IT. \\
-        \anon{Admin_Win_DB} & Windows Administrator & CAB E 45 & Zarządzanie stacjami Windows, domeną Active Directory i politykami GPO. \\
-        \anon{Admin_Mac_AK} & Windows / Mac Administrator & CAB E 45 & Wsparcie środowisk macOS i stacji roboczych Apple. \\
-        \anon{Admin_Linux_MB} & Linux Administrator & CAB E 43 & Utrzymanie stacji Linux, repozytoriów pakietów i instalacji sieciowych. \\
-        \anon{DevOps_Linux_MB} & Linux Admin / DevOps & CAB E 44.2 & Automatyzacja konfiguracji, utrzymanie serwerów wydziałowych i potoków CI/CD. \\
-        \anon{Dev_Web_MM} & Linux Admin / Web Developer & CAB E 44.1 & Rozwój i utrzymanie wewnętrznych portali WWW wydziału. \\
-        \anon{DevOps_K8s_MR} & Kubernetes / DevOps & CAB E 44.1 & Zarządzanie klastrami kontenerowymi Kubernetes i platformami chmurowymi. \\
-        \anon{Admin_Edu_MS} & Linux Admin / Apprentice Teacher & CAB E 44.2 & Opieka nad laboratoriami studenckimi i szkolenie kadr technicznych. \\
-        \anon{Purchase_TS} & Purchase / Multimedia & CAB E 48 & Realizacja zamówień sprzętowych, logistyka IT. \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
+\TikzFigure[0.98]{ch2_isg_personel.tex}{Struktura ról technologicznych i alokacji fizycznej personelu ISG D-INFK w skrzydle CAB E 43--E 48}{fig:ch2-isg-personel}
 
 \lead{Katalog usług i wektory ataku (\textit{Actionable Intelligence})}
 Publiczny katalog ISG obejmuje 18 domen operacyjnych w czterech obszarach: (1) klastry HPC, Kubernetes i \textit{Storage/Backup} (NFS/SMB); (2) stacje robocze, sale studenckie i druk sieciowy; (3) konta \code{nethz} (POSIX/AD), VPN/SSH i bezpieczeństwo (współpraca z ETH-CSIRT); (4) poczta, listy dyskusyjne, \code{gitlab.inf.ethz.ch} i hosting WWW. Zestawienie struktury z katalogiem usług ujawnia cztery wektory dla kolejnych etapów analizy:

@@ -41,7 +41,7 @@ Powiązanie ustaleń OSINT z zaprojektowanymi wektorami zestawiają tabela \ref{
         Plik DOCX otwierany rutynowo w środowisku docelowym. &
         Scenariusz 2 (DOCX Canary Token). \\
         \midrule
-        Dokumentacja ISG (tab. \ref{tab:isg-personel}, \ref{tab:isg-topologia-uslugi}) &
+        Dokumentacja ISG (rys. \ref{fig:ch2-isg-personel}, tab. \ref{tab:isg-topologia-uslugi}) &
         Pokoje \mbox{\code{CAB E 43}}--\mbox{\code{CAB E 48}}, wew. \code{27210}, Znuny \mbox{\code{[ISGINF #1xxxxx]}}, \code{Config5}. &
         Zestaw detali uwiarygodniających podszycie pod wsparcie ISG. &
         Scenariusz 3 (vishing do badacza Linux). \\
@@ -279,7 +279,7 @@ Trzeci scenariusz analizuje atak głosowy (\textit{vishing}, MITRE ATT\&CK \mbox
 
 Podstawę legendy tworzą dane z witryny \mbox{\code{isg.inf.ethz.ch}} oraz spisu personelu w rozdziałach \ref{ch:organizacja} i \ref{ch:domeny-web}:
 \begin{itemize}
-    \item \textbf{Struktura i lokalizacja ISG (tabele \ref{tab:isg-personel} i \ref{tab:isg-topologia-uslugi}):} Service Desk działa w pokoju \mbox{\code{CAB E 48}} (tel. \mbox{\code{+41 44 632 7210}}, wew. \code{27210}), biuro kierownika ISG Stefana Waltera mieści się w \mbox{\code{CAB E 46}} (\mbox{\code{+41 44 632 82 15}}), a administratorzy Linux (np. \mbox{\anon{Admin_Linux_MB}}) zajmują sąsiednie pokoje \mbox{\code{CAB E 43}}--\mbox{\code{CAB E 48}}.
+    \item \textbf{Struktura i lokalizacja ISG (rys. \ref{fig:ch2-isg-personel} i tab. \ref{tab:isg-topologia-uslugi}):} Service Desk działa w pokoju \mbox{\code{CAB E 48}} (tel. \mbox{\code{+41 44 632 7210}}, wew. \code{27210}), biuro kierownika ISG Stefana Waltera mieści się w \mbox{\code{CAB E 46}} (\mbox{\code{+41 44 632 82 15}}), a administratorzy Linux (np. \mbox{\anon{Admin_Linux_MB}}) zajmują sąsiednie pokoje \mbox{\code{CAB E 43}}--\mbox{\code{CAB E 48}}.
     \item \textbf{Zgłoszenia i harmonogram \code{Config5}:} System Znuny (\mbox{\code{support.inf.ethz.ch}}) nadaje biletom format \mbox{\code{[ISGINF #1xxxxx]}}. Agent \code{Config5} (\code{/usr/supp/config5/bin/config5}) uruchamia się przy starcie hosta i co godzinę między 5. a 15. minutą, nadpisując lokalne pliki; użytkownicy z kontem \code{root} objęci są zasadą \textit{Limited Warranty}.
 \end{itemize}
 
@@ -315,7 +315,7 @@ W praktyce fałszowanie numeru dzwoniącego (\textit{Caller ID spoofing}) ma jed
         Informacje z publicznej wiki; brak dostępu dzwoniącego do logów hosta. \\
         \midrule
         \mbox{\anon{Admin_Linux_MB}} i \mbox{\code{CAB E 43}} &
-        Podrozdz. \ref{subsec:administracja-isg}, tab. \ref{tab:isg-personel} &
+        Podrozdz. \ref{subsec:administracja-isg}, rys. \ref{fig:ch2-isg-personel} &
         Powołanie się na zespół Linux oraz kierownika ISG w \mbox{\code{CAB E 46}}. &
         Weryfikacja przez komunikator lub wizyta osobista w skrzydle \mbox{\code{CAB E}}. \\
         \bottomrule
