@@ -1,0 +1,110 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,shapes.multipart
+% Hierarchiczna struktura siedmiu instytutów badawczych D-INFK oraz powiązanie InfSec z ZISC.
+\begin{tikzpicture}[
+  root/.style = {
+    splitcard_accent,
+    text width=6.0cm,
+    inner sep=5pt,
+    rectangle split part align={center, center}
+  },
+  inst/.style = {
+    splitcard,
+    text width=3.85cm,
+    minimum height=1.75cm,
+    inner sep=4pt
+  },
+  inst_sec/.style = {
+    splitcard_accent,
+    text width=3.85cm,
+    minimum height=1.75cm,
+    inner sep=4pt
+  },
+  zisc_box/.style = {
+    splitcard,
+    draw=acadBlue,
+    text width=3.85cm,
+    inner sep=4pt
+  }
+]
+  % --- Węzeł główny ---
+  \node[root] (dinfk) at (0, 0) {%
+    \textbf{D-INFK -- 7 instytutów badawczych}
+    \nodepart{second}
+    Autonomia naukowa i własne klastry / subdomeny%
+  };
+
+  % --- Rząd 1: 4 instytuty (przerwa 0.7cm pośrodku na oś pionową) ---
+  \node[inst] (tcs) at (-6.9, -2.35) {%
+    \textbf{TCS (Teoretyczna)}
+    \nodepart{second}
+    \textbf{Prof. David Steurer}\\
+    Algorytmy, kryptografia teor.%
+  };
+
+  \node[inst] (icp) at (-2.3, -2.35) {%
+    \textbf{Computing Platforms}
+    \nodepart{second}
+    \textbf{Prof. Gustavo Alonso}\\
+    Klastry, FPGA/GPU, bazy danych%
+  };
+
+  \node[inst] (iiis) at (2.3, -2.35) {%
+    \textbf{IIIS (Systemy Inteligentne)}
+    \nodepart{second}
+    \textbf{Prof. Stelian Coros}\\
+    Robotyka, HCI, sensoryka%
+  };
+
+  \node[inst] (ivc) at (6.9, -2.35) {%
+    \textbf{IVC (Visual Computing)}
+    \nodepart{second}
+    \textbf{Prof. Siyu Tang}\\
+    Computer Vision, grafika 3D, VR%
+  };
+
+  % --- Rząd 2: 3 instytuty ---
+  \node[inst] (iml) at (-4.6, -4.85) {%
+    \textbf{IML (Machine Learning)}
+    \nodepart{second}
+    \textbf{Prof. Gunnar Rätsch}\\
+    Sieci neuronowe, bioinformatyka%
+  };
+
+  \node[inst] (ipls) at (0, -4.85) {%
+    \textbf{IPLS (Języki i Systemy)}
+    \nodepart{second}
+    \textbf{Prof. Zhendong Su}\\
+    Kompilatory (\texttt{pls.inf.ethz.ch})%
+  };
+
+  \node[inst_sec] (infsec) at (4.6, -4.85) {%
+    \textbf{InfSec (Bezpieczeństwo)}
+    \nodepart{second}
+    \textbf{Prof. Kenny Paterson}\\
+    Kryptografia, sieci, prywatność%
+  };
+
+  % --- Centrum ZISC pod InfSec ---
+  \node[zisc_box, below=0.75cm of infsec] (zisc) {%
+    \textbf{Centrum ZISC (od 2003 r.)}
+    \nodepart{second}
+    Współpraca InfSec z sektorem\\
+    finansowym i technologicznym%
+  };
+
+  % --- Magistrala Rzędu 1 i oś środkowa do Rzędu 2 ---
+  \coordinate (bus1) at (0, -1.10);
+  \coordinate (bus2) at (0, -3.65);
+
+  \draw[flow] (dinfk.south) -- (bus1) -| (tcs.north);
+  \draw[flow] (bus1) -| (icp.north);
+  \draw[flow] (bus1) -| (iiis.north);
+  \draw[flow] (bus1) -| (ivc.north);
+
+  \draw[flow] (bus1) -- (bus2) -| (iml.north);
+  \draw[flow] (bus2) -- (ipls.north);
+  \draw[->, thick, draw=acadBlue] (bus2) -| (infsec.north);
+  \draw[->, thick, draw=acadBlue] (infsec.south) --
+    node[flowlabel, right=3pt, text=acadBlue] {Partnerstwo przemysłowe}
+    (zisc.north);
+\end{tikzpicture}

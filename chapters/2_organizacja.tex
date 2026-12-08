@@ -21,26 +21,9 @@ Jawność składu zarządu umożliwia precyzyjny \textit{pretexting} oparty na a
 
 \subsection{Instytuty badawcze i laboratoria wydziałowe}\label{subsec:instytuty-laboratoria}
 
-Działalność naukowa D-INFK skupia się w siedmiu instytutach kierowanych przez mianowanych szefów (\textit{Head of Institute}) \cite{eth_dinfk_institutes}, zestawionych w tabeli \ref{tab:instytuty-dinfk}. Przy Instytucie InfSec działa dodatkowo centrum \textbf{ZISC} (\textit{Zurich Information Security and Privacy Center}), łączące badaczy z sektorem finansowym i technologicznym \cite{eth_zisc}.
+Działalność naukowa D-INFK skupia się w siedmiu instytutach kierowanych przez mianowanych szefów (\textit{Head of Institute}) \cite{eth_dinfk_institutes}, z powiązanym z Instytutem InfSec centrum współpracy przemysłowej \textbf{ZISC} \cite{eth_zisc}, co przedstawiono na schemacie \ref{fig:ch2-instytuty-dinfk}.
 
-\begin{table}[H]
-    \centering
-    \caption{Zestawienie instytutów badawczych D-INFK, kierownictwa i głównych obszarów badawczych}\label{tab:instytuty-dinfk}
-    \tablefont
-    \begin{tabularx}{\linewidth}{L{0.34\linewidth} L{0.26\linewidth} Y}
-        \toprule
-        \hcell{Instytut badawczy} & \hcell{Kierownik (Head)} & \hcell{Główny profil operacyjny i aktywa webowe} \\
-        \midrule
-        Institute for Theoretical Computer Science (TCS) & Prof. David Steurer & Teoria obliczeń, algorytmy aproksymacyjne, kryptografia teoretyczna i złożoność obliczeniowa. \\
-        Institute for Computing Platforms & Prof. Gustavo Alonso & Architektury sprzętowo-programowe, klastry wielordzeniowe, akceleracja FPGA/GPU i systemy bazodanowe. \\
-        Institute for Intelligent Interactive Systems (IIIS) & Prof. Stelian Coros & Robotyka obliczeniowa, fizyczna interakcja człowiek-komputer (HCI) oraz inteligentne systemy sensoryczne. \\
-        Institute for Visual Computing (IVC) & Prof. Siyu Tang & Widzenie komputerowe, przetwarzanie obrazu, rendering, grafika 3D oraz wirtualna rzeczywistość. \\
-        Institute for Information Security (InfSec) & Prof. Kenny Paterson & Kryptografia stosowana, bezpieczeństwo systemów sieciowych, weryfikacja formalna i ochrona prywatności. \\
-        Institute for Machine Learning (IML) & Prof. Gunnar Rätsch & Teoria uczenia maszynowego, sieci neuronowe, bioinformatyka obliczeniowa i medycyna precyzyjna. \\
-        Institute for Programming Languages and Systems (IPLS) & Prof. Zhendong Su & Języki programowania, optymalizacja kompilatorów, statyczna analiza kodu i automatyczna synteza programów (\code{pls.inf.ethz.ch}). \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
+\TikzFigure[0.98]{ch2_instytuty_dinfk.tex}{Struktura siedmiu instytutów badawczych D-INFK, kierownictwo oraz powiązanie z centrum ZISC}{fig:ch2-instytuty-dinfk}
 
 \lead{Ryzyko \textit{Shadow IT} i wektory socjotechniczne}
 Duża autonomia badawcza instytutów przekłada się na dwa istotne punkty ekspozycji:
@@ -85,22 +68,20 @@ Publiczny katalog ISG obejmuje 18 domen operacyjnych w czterech obszarach: (1) k
 
 \section{Otoczenie fizyczne i infrastruktura kampusowa}\label{sec:lokalizacja}
 
-Rozpoznanie otoczenia fizycznego stanowi integralny komponent filaru i metodyki OSINT. W analizie bezpieczeństwa teleinformatycznego warstwa fizyczna definiuje obwód zaufania organizacji, determinując bezpośredni dostęp do okablowania strukturalnego, gniazd sieciowych LAN, stacji roboczych personelu oraz serwerowni. Zgodnie z przyjętymi założeniami pasywnymi, analiza otoczenia fizycznego Wydziału Informatyki ETH Zürich została przeprowadzona wyłącznie w oparciu o publiczne plany kampusowe, oficjalne przewodniki nawigacyjne uczelni oraz zdjęcia satelitarne i panoramiczne Google Street View.
+Analiza otoczenia fizycznego określa obwód zaufania organizacji i potencjalny dostęp do sieci LAN czy serwerowni. Rozpoznanie przeprowadzono wyłącznie pasywnie na podstawie publicznych planów kampusowych, przewodników uczelni oraz zdjęć satelitarnych i Google Street View.
 
 \subsection{Lokalizacja i topologia obiektów wydziału}\label{subsec:budynki}
 
-Wydział Informatyki D-INFK nie stanowi zwartego, odizolowanego miasteczka akademickiego, lecz funkcjonuje w modelu rozproszonym w obrębie zurbanizowanej tkanki miejskiej Zurychu. Główna koncentracja zasobów wydziału przypada na historyczny kampus centralny (\textit{Campus Zentrum}), uzupełniony o zamiejscowe obiekty badawcze i budynki komercyjne, co zilustrowano na planie sytuacyjnym (rys. \ref{fig:campus-zentrum-map}).
-
-\Figure[0.80]{campus_zentrum_map.jpg}{Plan sytuacyjny kampusu ETH Zentrum z lokalizacją kompleksu budynków CAB, CNB i CHN oraz węzłów komunikacyjnych}{fig:campus-zentrum-map}
+Zasoby D-INFK są rozproszone w obrębie Zurychu, z głównym ośrodkiem w kampusie \textit{ETH Zentrum} oraz obiektami satelitarnymi.
 
 \lead{Kompleks CAB/CNB jako operacyjne serce wydziału}
 
-Główną siedzibą i centrum operacyjnym D-INFK jest zabytkowy kompleks CAB zlokalizowany przy \textit{Universitätstrasse 6, 8092 Zürich}, bezpośrednio połączony przewiązką ze skrzydłem CNB. Budynek CAB łączy reprezentacyjny charakter z rozbudowaną infrastrukturą techniczną. Analiza planu poziomu E (rys. \ref{fig:cab-floor-plan}), portalu wejściowego (rys. \ref{fig:cab-portal}) oraz wnętrza holu (rys. \ref{fig:cab-hall}) pozwoliła na odtworzenie szczegółowej topologii wewnętrznej:
+Główną siedzibą D-INFK jest budynek CAB (\textit{Universitätstrasse 6}), połączony wewnętrznie ze skrzydłem CNB. Na podstawie planu piętra E (rys. \ref{fig:cab-floor-plan}), strefy wejściowej (rys. \ref{fig:cab-portal}) i holu (rys. \ref{fig:cab-hall}) zrekonstruowano układ kondygnacji:
 \begin{itemize}
-    \item \textbf{Kondygnacje podziemne (poziomy C i D):} Mieszczą wydziałową serwerownię centralną zarządzaną przez grupę ISGINF, w tym węzły klastrów HPC, macierze dyskowe oraz główne punkty dystrybucyjne światłowodowego szkieletu sieciowego.
-    \item \textbf{Kondygnacja techniczna E (skrzydło ISG):} Jak uwidoczniono na planie \ref{fig:cab-floor-plan}, korytarz centralny mieści zwarty kompleks wsparcia IT: punkt bezpośredniej obsługi Helpdesk (\code{CAB E 41.1}) oraz gabinety administratorów (\code{CAB E 43}--\code{CAB E 48}). Na tym samym poziomie funkcjonują ogólnodostępna kawiarnia \textit{Irrational Coffee}, stowarzyszenie inżynierów \textit{AMIV} oraz kompleks sportowo-rekreacyjny \textit{ASVZ (Come And Be)}.
-    \item \textbf{Poziom wejściowy i reprezentacyjny F:} Obejmuje monumentalne wejście z dziedzińca z zabytkową bramą trójarkadową (\textit{Chemisches Laboratorium}, rys. \ref{fig:cab-portal}), reprezentacyjny hol centralny (rys. \ref{fig:cab-hall}), stołówkę studencką \textit{SV Restaurant CAB} oraz siedzibę stowarzyszenia studentów informatyki \textit{VIS}.
-    \item \textbf{Kondygnacje dydaktyczno-naukowe (poziomy G i H):} Mieszczą główne aule wykładowe (\code{CAB G 11}, \code{CAB G 61}), laboratoria terminalowe studentów (\code{CAB H 56}, \code{CAB H 57}), Bibliotekę Informatyczną (\textit{Computer Science Library}) oraz gabinety Dziekanatu i kluczowych profesorów instytutów InfSec, Machine Learning i IPLS.
+    \item \textbf{Poziomy podziemne C i D:} centralna serwerownia ISGINF (klastry HPC, macierze dyskowe, szkielet światłowodowy).
+    \item \textbf{Poziom E (skrzydło ISG):} korytarz IT z Helpdeskiem (\code{CAB E 41.1}) i gabinetami administratorów (\code{CAB E 43}--\code{E 48}), obok kawiarni \textit{Irrational Coffee}, \textit{AMIV} oraz strefy \textit{ASVZ} (rys. \ref{fig:cab-floor-plan}).
+    \item \textbf{Poziom F (wejściowy):} wejście z dziedzińca (rys. \ref{fig:cab-portal}), hol główny (rys. \ref{fig:cab-hall}), stołówka \textit{SV Restaurant} oraz organizacja studencka \textit{VIS}.
+    \item \textbf{Poziomy G i H:} główne aule wykładowe (\code{CAB G 11}, rys. \ref{fig:cab-g11}, oraz \code{CAB G 61} -- po 193 miejsca, generujące cykliczny ruch studentów), laboratoria (\code{CAB H 56/57}), biblioteka oraz gabinety Dziekanatu i instytutów InfSec, ML i IPLS.
 \end{itemize}
 
 \Figure[0.90]{cab_floor_plan.jpg}{Rzut poziomu E budynku CAB z zaznaczeniem korytarza ISG (pokoje 41--48), stref gastronomicznych oraz łącznika do budynku CNB}{fig:cab-floor-plan}
@@ -109,15 +90,11 @@ Główną siedzibą i centrum operacyjnym D-INFK jest zabytkowy kompleks CAB zlo
 
 \Figure[0.75]{cab_interior_hall.jpg}{Wnętrze holu głównego budynku CAB demonstrujące brak fizycznych bramek kontroli dostępu w ciągu dnia}{fig:cab-hall}
 
-Szczególne znaczenie dla dynamiki ruchu pieszego na kondygnacji G mają dwie flagowe aule wykładowe: amfiteatralna aula \code{CAB G 11} (rys. \ref{fig:cab-g11}) oraz półkolista aula \code{CAB G 61} (rys. \ref{fig:cab-g61}), z których każda mieści dokładnie 193 słuchaczy. Zapewniają one łącznie blisko 400 miejsc audytoryjnych, generując intensywne fale przemieszczania się studentów w stałych cyklach godzinowych.
-
 \Figure[0.85]{cab_g11_hoersaal.jpg}{Wielopoziomowa aula wykładowa CAB G 11 o pojemności 193 miejsc ze stanowiskiem prelegenta i węzłami multimedialnymi}{fig:cab-g11}
-
-\Figure[0.85]{cab_g61_hoersaal.jpg}{Półkolista aula wykładowa CAB G 61 o pojemności 193 miejsc charakteryzująca się wysoką gęstością urządzeń bezprzewodowych}{fig:cab-g61}
 
 \lead{Charakterystyka obiektów satelitarnych D-INFK}
 
-Poza kompleksem CAB/CNB wydział wykorzystuje obiekty pomocnicze i zewnętrzne centra biurowe (\textit{Geschäftshäuser}), w których ulokowano wybrane grupy badawcze oraz centra współpracy przemysłowej, co zestawiono w tabeli \ref{tab:budynki-dinfk}.
+Poza kompleksem CAB/CNB wydział korzysta z obiektów pomocniczych i komercyjnych (\textit{Geschäftshäuser}), zestawionych w tabeli \ref{tab:budynki-dinfk}.
 
 \begin{table}[H]
     \centering
@@ -145,15 +122,12 @@ Poza kompleksem CAB/CNB wydział wykorzystuje obiekty pomocnicze i zewnętrzne c
 
 \Figure[0.75]{stf_building_entrance.jpg}{Fasada budynku STF (Stampfenbachstrasse 114) z widocznym oznakowaniem ETH Zürich oraz Hochbauamt Kanton Zürich}{fig:stf-entrance}
 
-\lead{Wnioski z analizy przestrzennej i otoczenia fizycznego (Actionable Intelligence)}
-
-Syntetyczna korelacja planów architektonicznych, fotografii satelitarnych i ujęć naziemnych pozwoliła na zidentyfikowanie fundamentalnych luk w fizycznym perymetrze jednostki:
-
+\lead{Wnioski z analizy przestrzennej (\textit{Actionable Intelligence})}
 \begin{enumerate}
-    \item \textbf{Brak strefy buforowej i bramek w holu CAB (Zero-Checkpoint Entry):} Fotografia wnętrza (\ref{fig:cab-hall}) empirycznie dowodzi braku kołowrotów, bramek RFID czy stałego posterunku ochrony przy głównym wejściu do CAB w ciągu dnia. Osoba wchodząca z ulicy uzyskuje bezpośredni, niekontrolowany dostęp do reprezentacyjnego holu, otwartych klatek schodowych prowadzących na wszystkie kondygnacje oraz korytarzy z drzwiami gabinetów profesorskich.
-    \item \textbf{Współdzielenie infrastruktury w budynkach komercyjnych (STD, STF):} Lokowanie kluczowych laboratoriów w budynkach biurowych typu \textit{Geschäftshaus} (STD, rys. \ref{fig:std-entrance}) oraz współdzielenie obiektu STF (rys. \ref{fig:stf-entrance}) z instytucjami zewnętrznymi (\textit{Hochbauamt Kanton Zürich}) uniemożliwia wdrożenie jednolitego obwodu ochrony. Zewnętrzni petenci, kurierzy i pracownicy innych podmiotów swobodnie poruszają się po wspólnych klatkach schodowych i windach.
-    \item \textbf{Rampa dostawcza CNB jako wektor niekontrolowanego dostępu:} Zdjęcie strefy towarowej CNB (rys. \ref{fig:cnb-delivery}) ujawnia wydzieloną bramę rozładunkową oraz przyległe wejście personelu ze strefą dla palących. Podczas porannych dostaw do kantyny oraz rozładunku sprzętu laboratoryjnego drzwi bywają odryglowane, a obecność osób palących w bezpośrednim sąsiedztwie wejścia stanowi idealne warunki do ataku typu \textit{tailgating} (wejście za pracownikiem z pominięciem procedury autoryzacji).
-    \item \textbf{Ekspozycja bezprzewodowa na ciągi komunikacyjne:} Bezpośrednie przyleganie fasady CAB do ruchliwej Universitätstrasse i peronu tramwajowego \textit{ETH/Universitätsspital} umożliwia prowadzenie pasywnego nasłuchu ruchu bezprzewodowego (sieci \code{eduroam} i \code{eth-employee}) lub realizację ataku \textit{Rogue AP / Evil Twin} bezpośrednio z przystanku tramwajowego, bez przekraczania progu budynku.
+    \item \textbf{Brak bramek w holu CAB (\textit{Zero-Checkpoint Entry}):} w ciągu dnia brak kołowrotów i stałej ochrony przy wejściu (rys. \ref{fig:cab-hall}), co daje swobodny dostęp z ulicy do holu, schodów i korytarzy z gabinetami.
+    \item \textbf{Współdzielone budynki komercyjne (STD, STF):} obecność podmiotów zewnętrznych (\textit{Disney Research}, \textit{Hochbauamt}, rys. \ref{fig:std-entrance} i \ref{fig:stf-entrance}) rozmywa obwód ochrony na wspólnych klatkach i w windach.
+    \item \textbf{Rampa dostawcza CNB:} sąsiedztwo bramy towarowej, otwieranej przy dostawach, oraz strefy dla palących przy wejściu personelu ułatwia atak typu \textit{tailgating} (rys. \ref{fig:cnb-delivery}).
+    \item \textbf{Ekspozycja Wi-Fi na ciąg komunikacyjny:} bliskość przystanku tramwajowego \textit{ETH/Universitätsspital} umożliwia pasywny nasłuch \code{eduroam}/\code{eth-employee} oraz ataki \textit{Evil Twin} spoza budynku.
 \end{enumerate}
 
 \subsection{Strefy dostępu i zabezpieczenia fizyczne budynków}\label{subsec:bezpieczenstwo-fizyczne}
