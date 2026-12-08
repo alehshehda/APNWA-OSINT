@@ -180,13 +180,7 @@ Finansami D-INFK kieruje Barbara Pf{\"a}ndner (\code{dept-admin@inf.ethz.ch}) za
 
 \subsection{Granty badawcze i finansowanie zewnętrzne (SNSF)}\label{subsec:granty-badawcze}
 
-Szwajcarska Narodowa Fundacja Nauki (\textit{Schweizerischer Nationalfonds zur Förderung der wissenschaftlichen Forschung}, SNSF / SNF) stanowi główne źródło krajowego finansowania badań naukowych w Konfederacji Szwajcarskiej. Jak wykazano w podrozdziale \ref{subsec:budzet-sprawozdania}, uczelnia pozyskała ze środków krajowych SNSF i Innosuisse łącznie 225 mln CHF w 2024 roku, stanowiących ponad jedną trzecią wszystkich zewnętrznych przychodów projektowych. Wydziałowi Informatyki ETH Zürich (D-INFK) przysługuje nieproporcjonalnie wysoki udział w tej puli finansowania, wynikający z koncentracji strategicznie priorytetowych tematyk badawczych: bezpieczeństwa cyfrowego, architektury sieci, weryfikacji oprogramowania i uczenia maszynowego.
-
-Publiczna baza danych SNSF (\code{data.snf.ch}) umożliwia pasywną eksplorację aktywnych i zakończonych projektów według instytucji goszczącej, dyscypliny naukowej oraz kierownika projektu (\textit{Principal Investigator}). Analiza rekordów dla Wydziału Informatyki ETH Zürich pozwoliła na zidentyfikowanie trzech reprezentatywnych projektów o szczególnym znaczeniu wywiadowczym, zestawionych w tabeli \ref{tab:granty-snsf}.
-
-\lead{Mechanizm przejściowego finansowania SNSF w zastępstwie grantów ERC}
-
-Kluczowym kontekstem instytucjonalnym jest fakt, iż w latach 2022--2023 Szwajcaria, ze względu na nierozwiązany spór polityczny dotyczący jej statusu stowarzyszonego z programem ramowym \textit{Horizon Europe}, została tymczasowo wykluczona z bezpośredniego udziału w naborach Europejskiej Rady ds. Badań Naukowych (ERC). W odpowiedzi SNSF, na zlecenie Państwowego Sekretariatu ds. Edukacji, Badań i Innowacji (SERI), uruchomił krajowe programy przejściowe (\textit{SNSF Transitional Grants}: odpowiedniki \textit{Starting / Consolidator / Advanced Grants}), finansowane bezpośrednio ze środków federalnych według identycznych kryteriów ewaluacyjnych jak ERC. Programy te pozwoliły zachować ciągłość finansowania dla najwybitniejszych badaczy D-INFK, przyznając granty w wysokości do 2 mln CHF na projekt.
+Fundacja \textbf{SNSF} stanowi główne źródło krajowych grantów naukowych w Szwajcarii (225 mln CHF wspólnie z Innosuisse w 2024 r.). W latach 2022--2023, podczas tymczasowego wykluczenia Szwajcarii z programu \textit{Horizon Europe}, SNSF zastępował granty ERC krajowymi programami przejściowymi (do 2 mln CHF na projekt). Publiczna baza \code{data.snf.ch} pozwala pasywnie identyfikować projekty i ich kierowników w D-INFK (tabela \ref{tab:granty-snsf}).
 
 \begin{table}[H]
     \centering
@@ -203,22 +197,13 @@ Kluczowym kontekstem instytucjonalnym jest fakt, iż w latach 2022--2023 Szwajca
     \end{tabularx}
 \end{table}
 
-\lead{Charakterystyka zidentyfikowanych projektów i ich podatności wywiadowcze}
+Każdy z powyższych projektów ma silne powiązania komercyjne i instytucjonalne: flagowy \textbf{SCION} (Prof. Perrig, \code{CAB H 03}, wsparty też funduszem Swisscom 10 mln CHF) dał początek spółce \textit{Anapaya Systems} i działa w sieciach banku centralnego SNB oraz giełdy SIX Group; \textbf{SPY Lab} (Prof. Tramèr) współpracuje z sektorem fintech przy prywatności ML, a \textbf{SRI Lab} (Prof. Vechev) rozwija równolegle spin-off \textit{LatticeFlow AI}.
 
-\begin{itemize}
-    \item \textbf{Projekt SCION / Centre for Cyber Trust (Prof. Adrian Perrig, NSG, \code{CAB H 03}):} Flagowy projekt badawczy Wydziału realizowany pod przewodnictwem twórcy architektury SCION (\textit{Scalability, Control, and Isolation On Next-Generation Networks}), bezpiecznej alternatywy dla protokołu BGP. Projekt dofinansowany przez Fundację Wernera Siemensa kwotą 9,83 mln CHF (2019--2027). Równolegle, katedra Perringa zainicjowana została funduszem celowym od operatora Swisscom w wysokości 10 mln CHF. Projekt SCION posiada komercyjnego spin-offa w postaci spółki \textit{Anapaya Systems} (2017) oraz jest wdrożony w sieci Szwajcarskiego Banku Narodowego (SNB) i giełdy SIX Group.
-    \item \textbf{Projekt Privacy-Preserving ML (Prof. Florian Tramèr, SPY Lab):} Badania nad atakami \textit{membership inference}, ochroną prywatności modeli dużej skali i adversarialnym uczeniem maszynowym, finansowane grantem SNSF nr \textbf{214838} (2023--2026). Laboratorum SPY Lab prowadzi intensywną współpracę z prof. Thomasem Hofmannem (ML Lab) oraz zewnętrznymi partnerami przemysłowymi z sektora fintech zainteresowanymi prywatnością modeli bankowych.
-    \item \textbf{Projekt Quantum Programming (Prof. Martin Vechev, SRI Lab):} Grant SNSF / przejściowy ERC Consolidator na kwotę \textasciitilde{}750 tys. CHF za weryfikację i kompilację oprogramowania kwantowego. Laboratorum SRI prowadzi równolegle projekt \textit{LatticeFlow AI} (spin-off 2020) zajmujący się certyfikacją modeli uczenia maszynowego, co tworzy organiczne powiązanie między finansowaniem publicznym a komercjalizacją.
-\end{itemize}
-
-\lead{Wnioski dla inżynierii społecznej i Actionable Intelligence}
-
-Wiedza o tematyce i strukturze finansowania grantów stanowi kluczowy zasób dla konstruowania wysoce wiarygodnych scenariuszy pretextingowych w Rozdziale 6:
-
+\lead{Wnioski dla inżynierii społecznej (\textit{Actionable Intelligence})}
 \begin{enumerate}
-    \item \textbf{Spear-phishing pod pretekstem recenzji grantowej SNSF:} Każdy projekt SNSF podlega obowiązkowemu raportowaniu pośredniemu i końcowemu w portalu \textit{mySNF} (\code{my.snf.ch}). Sfabrykowane powiadomienie o konieczności złożenia sprawozdania z projektu nr 214838 (Tramèr) lub zaproszenie do udziału w panelu ekspertów recenzujących projekt z zakresu kwantowego bezpieczeństwa sieci stanowi doskonały pretext, gdyż obaj profesorowie angażują się w tego rodzaju działalność recenzencką dla SNSF i ERC.
-    \item \textbf{Pretexting oparty na zaufaniu do finansowania SCION i SNB:} Fakt wdrożenia architektury SCION w sieci Szwajcarskiego Banku Narodowego (SNB) i giełdy SIX Group umożliwia konstruowanie przynęty podszywającej się pod koordynatora projektu ze strony SNB z prośbą o udostępnienie specyfikacji kryptograficznej lub protokołu konfiguracyjnego dla nowego węzła routingowego.
-    \item \textbf{Ataki ukierunkowane na platformę mySNF:} Portal \code{my.snf.ch} służy do składania wniosków, raportów i zarządzania płatnościami grantowymi przez kierowników projektów. Phishingowa strona imitująca logowanie do mySNF, rozsyłana do kierowników aktywnych projektów SNSF w D-INFK, może prowadzić do masowej kompromitacji kont badaczy i wyłudzenia danych finansowych projektów.
+    \item \textbf{Pretekst recenzji i raportowania w \code{my.snf.ch}:} fałszywe wezwanie do złożenia raportu okresowego (np. dla grantu nr \code{214838}) lub zaproszenie do panelu recenzentów SNSF bezpośrednio wpisuje się w obowiązki kierowników projektów.
+    \item \textbf{Podszycie pod partnerów wdrożeniowych (SNB / SIX Group):} wdrożenie SCION w szwajcarskim sektorze bankowym uwiarygadnia prośby o specyfikacje techniczne dla nowych węzłów.
+    \item \textbf{Phishing portalu \code{my.snf.ch}:} strona imitująca panel logowania \textit{mySNF} pozwala na przejęcie kont badaczy i danych finansowych projektów.
 \end{enumerate}
 
 \subsection{Zamówienia publiczne IT i dostawcy (simap.ch)}\label{subsec:zamowienia-simap}
