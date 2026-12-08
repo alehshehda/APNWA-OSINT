@@ -8,42 +8,7 @@ Podstawę łączności zewnętrznej Politechniki Federalnej w Zurychu (ETH Züri
 
 \Figure[0.65]{ripe_as559_whois.png}{Wpis rejestracyjny WHOIS dla autonomicznego systemu AS559 potwierdzający status LEGACY i politykę peeringową (RIPE Stat)}{fig:ripe-whois}
 
-Analiza telemetryczna przeprowadzona z wykorzystaniem platform \textit{RIPE Stat} oraz \textit{Hurricane Electric BGP Toolkit} ujawnia architekturę tranzytową o najwyższym stopniu redundancji operacyjnej. Węzeł AS559 utrzymuje bezpośrednie sesje BGP z \textbf{1302 sąsiadami} (\textit{observed BGP neighbours}), osiągając globalną widoczność routingu na poziomie \textbf{99{,}7\%} dla monitorów IPv4 RIS (320 pełnych węzłów tranzytowych) oraz \textbf{100{,}0\%} dla węzłów IPv6 RIS (309 monitorów), co zilustrowano na rysunku \ref{fig:ripe-routing-status}.
-
-\Figure[0.70]{ripe_as559_routing_status.png}{Status globalnej widoczności routingu BGP oraz wolumen rozgłaszanych prefiksów AS559 (platforma RIPE Stat)}{fig:ripe-routing-status}
-
-\lead{Węzły tranzytowe Tier-1 i partnerzy peeringowi (BGP Peers)}
-
-Propagacja tras BGP systemu AS559 opiera się na wielościeżkowym modelu \textit{multi-homed}, wykluczającym wystąpienie pojedynczego punktu awarii. Główny tranzyt międzykontynentalny realizowany jest przez wiodących globalnych operatorów Tier-1:
-\begin{itemize}
-    \item \textbf{Arelion (dawniej Telia Carrier, AS1299)} oraz \textbf{Hurricane Electric (AS6939)} - dominujący dostawcy tranzytu globalnego i liderzy wdrożenia IPv6 (grube linie przepływu w grafie propagacji).
-    \item \textbf{Lumen / Level 3 (AS3356)}, \textbf{GTT Communications (AS3257)} oraz \textbf{Zayo Bandwidth (AS6461)} - pomocnicze łącza tranzytowe zapewniające symetrię routingu.
-    \item \textbf{GÉANT Vereniging (AS20965)} - dedykowane, ultra-wysokoprzepustowe łącze do ogólnoeuropejskiej sieci naukowo-badawczej.
-\end{itemize}
-
-\Figure[0.65]{as559_route_propagation.png}{Graf propagacji tras BGP AS559 do globalnych operatorów tranzytowych Tier-1 (Hurricane Electric BGP Toolkit)}{fig:as559-route-propagation}
-
-Szczegółowa dekompozycja sesji peeringowych w podziale na protokoły IPv4 oraz IPv6, zaprezentowana na rysunku \ref{fig:as559-peers}, dowodzi zaawansowanej symetrii routingu. Kluczowymi partnerami peeringowymi poza siecią akademicką GÉANT są międzynarodowi operatorzy telekomunikacyjni (Zayo, Bharti Airtel, EDGEUNO, Liberty Global, COLT, RETN oraz RASCOM), co gwarantuje optymalizację opóźnień pakietowych do dowolnego punktu globu.
-
-\Figure[0.75]{as559_bgp_peers.png}{Zestawienie głównych partnerów peeringowych IPv4 oraz IPv6 dla systemu AS559 (Hurricane Electric BGP Toolkit)}{fig:as559-peers}
-
-\lead{Fizyczne punkty obecności i węzły wymiany ruchu (IXP)}
-
-Równolegle SWITCH utrzymuje bezpośrednią, fizyczną obecność w strategicznych europejskich i szwajcarskich punktach wymiany ruchu internetowego (\textit{Internet Exchange Points}, IXP), zestawionych na rysunku \ref{fig:as559-ix}:
-\begin{itemize}
-    \item \textbf{SwissIX (Zurych, CH):} lokalny szwajcarski punkt wymiany (porty IPv4: \code{91.206.52.245}, \code{91.206.52.53}; porty IPv6: \code{2001:7f8:24::15}, \code{2001:7f8:24::35}), gwarantujący bezpośrednią, beztranzytową komunikację z głównymi szwajcarskimi dostawcami usług komercyjnych (Swisscom, Sunrise, Init7).
-    \item \textbf{Equinix Zurich (Zurych, CH):} kluczowy komercyjny węzeł kolokacyjny w aglomeracji Zurychu (\code{194.42.48.11}).
-    \item \textbf{CIXP (CERN Internet Exchange Point, Genewa, CH):} historyczny punkt wymiany przy Europejskiej Organizacji Badań Jądrowych CERN (\code{192.65.185.130}).
-    \item \textbf{DE-CIX Frankfurt (DE) i AMS-IX Amsterdam (NL):} dwa największe paneuropejskie węzły tranzytowe, zapewniające minimalne opóźnienia pakietów w ruchu międzynarodowym (\textit{AS Path Length} średnio poniżej 2--3 przeskoków, co zilustrowano na rysunku \ref{fig:ripe-aspath}).
-\end{itemize}
-
-\Figure[0.75]{as559_ix_points.png}{Węzły bezpośredniej wymiany ruchu internetowego (IXP) zidentyfikowane dla infrastruktury SWITCH (bgp.he.net)}{fig:as559-ix}
-
-\Figure[0.65]{ripe_as559_aspath_length.png}{Wykres radarowy średniej długości ścieżki AS Path dla kluczowych europejskich punktów wymiany ruchu IXP}{fig:ripe-aspath}
-
-\lead{Struktura rozgłaszanej przestrzeni adresowej i analiza stabilności (2000--2026)}
-
-Łączna przestrzeń adresowa ogłaszana przez AS559 obejmuje \textbf{117 prefiksów IPv4} (reprezentujących 2\,184\,960 adresów IP) oraz \textbf{9 zagregowanych bloków IPv6} (ekwiwalent ponad 2{,}68 miliona podsieci /48). Analiza historyczna obejmująca 26-letni okres obserwacji telemetrycznej (lata 2000--2026), przedstawiona na rysunku \ref{fig:ripe-prefix-count}, wykazuje organiczny, stabilny wzrost wolumenu rozgłaszanych sieci przy całkowitym braku przerw w ciągłości rozgłaszania tras brzegowych.
+Węzeł AS559 funkcjonuje w wielościeżkowym modelu \textit{multi-homed} (ponad 1300 sąsiadów BGP, tranzyt Tier-1 m.in. Arelion, Hurricane Electric, Lumen, GÉANT oraz bezpośrednia obecność w europejskich punktach wymiany ruchu SwissIX, CIXP, DE-CIX i AMS-IX). Łączna przestrzeń adresowa ogłaszana przez AS559 obejmuje \textbf{117 prefiksów IPv4} (reprezentujących 2\,184\,960 adresów IP) oraz \textbf{9 zagregowanych bloków IPv6} (ekwiwalent ponad 2{,}68 miliona podsieci /48). Analiza historyczna obejmująca 26-letni okres obserwacji telemetrycznej (lata 2000--2026), przedstawiona na rysunku \ref{fig:ripe-prefix-count}, wykazuje organiczny, stabilny wzrost wolumenu rozgłaszanych sieci przy całkowitym braku przerw w ciągłości rozgłaszania tras brzegowych.
 
 \Figure[0.70]{ripe_as559_prefix_count.png}{Wieloletnia historia liczby ogłaszanych prefiksów IPv4 i IPv6 w latach 2000--2026 dowodząca wysokiej stabilności routingu (RIPE Stat)}{fig:ripe-prefix-count}
 
@@ -84,17 +49,15 @@ Z perspektywy rekonesansu D-INFK kluczowe znaczenie ma identyfikacja bloków nal
 
 \subsection{Podsieci IPv4 i IPv6 dedykowane dla D-INFK}\label{subsec:pule-ip}
 
-Choć z perspektywy globalnej tablicy routingu BGP cała przestrzeń adresowa Politechniki Federalnej w Zurychu jest rozgłaszana jako pojedynczy, zagregowany blok \code{129.132.0.0/16} (\textit{netname: ETH-ETHER}), z punktu widzenia rekonesansu ukierunkowanego na Wydział Informatyki (D-INFK) kluczowe znaczenie ma rozpoznanie wewnętrznej struktury tej sieci. Analiza bazy RIPE Database potwierdziła, że w publicznym rejestrze nie wydzielono mniejszych obiektów \code{inetnum} przypisanych bezpośrednio do poszczególnych wydziałów czy budynków. Całość podziału adresacji na podsieci wydziałowe realizowana jest wewnętrznie przez centralny dział IT uczelni (\textit{Informatikdienste}, ID) we współpracy z wyspecjalizowanymi grupami wsparcia technicznego jednostek, w tym z grupą \textbf{ISG D-INFK} (\textit{Infrastructure Services Group}).
-
-Jak wynika z publicznie dostępnej dokumentacji procesowej ISG, zarządzanie adresacją w obrębie kampusu opiera się na sformalizowanych przepływach pracy koordynatorów IT. Przyłączenia przewodowe w budynkach wydziałowych wykorzystują mechanizm dynamicznego przypisywania sieci VLAN (w tym dedykowanych sieci typu CX-VLAN) w oparciu o standard uwierzytelniania IEEE 802.1X oraz centralny serwer DHCP. Dodatkowo, w celu uniknięcia kolizji routingu z krytycznymi usługami wewnątrz bloku \code{129.132.0.0/16}, dokumentacja ISG nakazuje stosowanie przez pracowników i studentów odizolowanej przestrzeni prywatnej \code{10.233.0.0/16} dla lokalnych środowisk kontenerowych (Docker oraz Podman).
+W globalnej tablicy BGP przestrzeń IPv4 uczelni ogłaszana jest jako pojedynczy blok \code{129.132.0.0/16} (\textit{netname: ETH-ETHER}), bez wydzielonych obiektów \code{inetnum} dla poszczególnych wydziałów w bazie RIPE. Podział na podsieci wewnętrzne realizuje centralny dział IT (\textit{Informatikdienste}, ID) wraz z grupą \textbf{ISG D-INFK} (\textit{Infrastructure Services Group}). Zgodnie z dokumentacją ISG, przyłączenia przewodowe korzystają z dynamicznego przydziału sieci VLAN (m.in. \code{CX-VLAN}) poprzez \code{IEEE 802.1X} i centralny serwer DHCP, a dla lokalnych środowisk kontenerowych (Docker/Podman) zarezerwowano odizolowaną pulę prywatną \code{10.233.0.0/16}, co zapobiega kolizjom routingu z siecią kampusową.
 
 \lead{Semantyka rekordów PTR i pasywne mapowanie architektury}
 
-Cennym źródłem informacji wywiadowczych o topologii wewnętrznej bez konieczności aktywnego skanowania portów okazała się analiza rekordów odwrotnego DNS (\textit{PTR}) pozyskanych z platformy \textit{Hurricane Electric BGP Toolkit}, \textit{DNSDumpster} oraz zapytań do serwerów nazw. Infrastrukturę uczelnianą cechuje rygorystyczna, ustandaryzowana konwencja nazewnicza w formacie:
+Pasywna analiza rekordów odwrotnego DNS (\textit{PTR}) z baz \textit{Hurricane Electric BGP Toolkit} oraz \textit{DNSDumpster} ujawniła opisową konwencję nazewniczą infrastruktury uczelnianej:
 \begin{center}
 \code{<jednostka>-<grupa\_isg>-<budynek>-<rola>-<identyfikator>.ethz.ch}
 \end{center}
-Zastosowanie tak opisowego schematu stanowi istotną informację z perspektywy rekonesansu OSINT (\textit{Information Disclosure}). Pozwala ono atakującemu zidentyfikować nie tylko przynależność wydziałową hosta (np. \code{infk} dla D-INFK, \code{itet} dla D-ITET), ale również jego rolę operacyjną (\code{idvm} dla maszyn wirtualnych, \code{cntr} dla hostów kontenerowych, \code{icinga2.inf.ethz.ch} dla systemu monitoringu czy serię serwerów \code{isginf1}--\code{isginf6.inf.ethz.ch} w puli \code{129.132.0.0/24}, widoczną na rysunku \ref{fig:he-ptr}). Adresy nieprzypisane do stałych usług otrzymują natomiast generyczne nazwy w domenie \code{net4.ethz.ch} (np. \code{129-132-0-116.net4.ethz.ch}).
+Schemat ten ujawnia przynależność wydziałową (\code{infk}, \code{itet}) oraz funkcję hosta (\code{idvm} - VM, \code{cntr} - kontenery, \code{icinga2.inf.ethz.ch} - monitoring, \code{isginf1}--\code{isginf6.inf.ethz.ch} w puli \code{129.132.0.0/24}, rysunek \ref{fig:he-ptr}), podczas gdy hosty bez stałych usług otrzymują generyczne nazwy w domenie \code{net4.ethz.ch} (np. \code{129-132-0-116.net4.ethz.ch}).
 
 \Figure[0.52]{he_129_132_dns_ptr.png}{Rekordy PTR węzłów D-INFK (\code{icinga2}, \code{isginf1--6}) oraz puli \code{net4.ethz.ch} w sieci 129.132.0.0/24 (Hurricane Electric BGP Toolkit)}{fig:he-ptr}
 
@@ -133,11 +96,11 @@ Korelacja danych z publicznej dokumentacji technicznej \code{isg.inf.ethz.ch}, p
 \end{tabularx}
 \end{table}
 
-Analiza zmapowanych podsieci wskazuje na wyraźne rozwarstwienie funkcjonalne infrastruktury wydziałowej:
+Zmapowane podsieci tworzą trzy wyraźnie rozdzielone strefy funkcjonalne:
 \begin{itemize}
-    \item \textbf{Strefa usług publicznych i kontenerowych (DMZ):} Główna witryna \code{inf.ethz.ch} pracuje w pełnym trybie \textit{Dual-Stack} (\code{129.132.19.216} oraz \code{2001:67c:10ec:254::216}). Zaplecze usługowe grupy ISG przeniesiono natomiast do klastra Kubernetes (\code{k8s-isg-lb.inf.ethz.ch} w podsieci \code{.62.0/24}) oraz dedykowanych serwerów odwrotnego proxy (\code{edtools-cntr1.inf.ethz.ch} w podsieci \code{.15.0/24}, obsługującego 28 wirtualnych hostów narzędzi dydaktycznych).
-    \item \textbf{Infrastruktura dostępu zdalnego i bramy brzegowe:} W celu odseparowania zasobów laboratoryjnych od bezpośredniego ruchu internetowego udostępniono redundantną parę bastionów SSH (\code{jumphost1.inf.ethz.ch} oraz \code{jumphost2.inf.ethz.ch} w podsieci \code{.227.0/24}), a także specjalne hosty logowania studenckiego (\code{optimus.ethz.ch} w środowisku RHEL oraz \code{maximus.inf.ethz.ch} w systemie Ubuntu, ulokowane w podsieci \code{.216.0/24} obok wydziałowego serwera \code{gitlab.inf.ethz.ch}). Komunikacja tunelowana realizowana jest centralnie przez bramę \code{sslvpn.ethz.ch} (\code{129.132.99.164}).
-    \item \textbf{Zasoby obliczeniowe i dedykowane podsieci katedr:} Grupy badawcze posiadają własne, wydzielone pule adresowe dla swoich projektów i laboratoriów (np. \code{.114.0/24} dla laboratorium AIT prof. Hilligesa czy \code{.85.0/24} dla klastrów webowych \code{.2}--\code{.7} oraz katedry ABZ). Z kolei wysokowydajne węzły obliczeniowe (\code{ast-epyc1}, \code{ast-epyc3--5}) rezydują w podsieciach \code{.155.0/24} oraz \code{.161.0/24}, natomiast dynamiczne, efemeryczne środowiska badawcze o nazwach w formie skrótów heksadecymalnych wykorzystują wydzielony blok \code{192.33.92.0/22}.
+    \item \textbf{Strefa DMZ i kontenery:} portal \code{inf.ethz.ch} w trybie \textit{Dual-Stack}, klaster Kubernetes ISG (\code{k8s-isg-lb}) oraz proxy \code{edtools-cntr1} (28 wirtualnych hostów narzędzi dydaktycznych).
+    \item \textbf{Bramy dostępowe:} bastiony SSH (\code{jumphost1/2}), brama \code{sslvpn.ethz.ch} oraz hosty logowania studenckiego (\code{optimus} -- RHEL, \code{maximus} -- Ubuntu) w jednej podsieci z \code{gitlab.inf.ethz.ch}.
+    \item \textbf{Zasoby katedr i HPC:} wydzielone podsieci grup badawczych (np. AIT Lab, ABZ), klastry \code{ast-epyc} oraz efemeryczne środowiska w bloku \code{192.33.92.0/22}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -228,43 +191,16 @@ Domena \code{ethz.ch} (nadrzędna dla \code{inf.ethz.ch}) & SWITCH NIC / RDAP \n
 
 \subsection{Kontakty techniczne i zespoły reagowania (CSIRT)}\label{subsec:whois-historia}
 
-Szczegółowa inspekcja powiązanych obiektów organizacyjnych i kontaktowych w bazie RIPE Database pozwoliła dokładnie zrekonstruować strukturę odpowiedzialności operacyjnej oraz kanały reagowania na incydenty bezpieczeństwa w ETH Zürich:
+Inspekcja obiektów powiązanych w bazie RIPE Database zrekonstruowała strukturę odpowiedzialności operacyjnej ETH Zürich:
 \begin{itemize}
-    \item \textbf{Obiekt organizacyjny \code{ORG-ETHZ1-RIPE}:} Zarejestrowany pod adresem głównym uczelni, ze skrzynką administracyjną \code{hostmaster@ethz.ch} oraz powiadomieniami zmian kierowanymi do operatora akademickiego (\code{ref-nfy: hostmaster@switch.ch}). Obiekt jest utrzymywany przez \code{SWITCH-MNT} i był aktualizowany w dniu \code{2026-05-13} (rysunek \ref{fig:ripe-org}).
-    \item \textbf{Rola techniczna i nadużyć \code{HE688-RIPE} (\code{Hostmaster ETHZ}):} Atrybuty \code{tech-c} oraz \code{abuse-c} wskazują na zbiorczy obiekt funkcyjny jednostki \textit{ID ICT-Networks} (utworzony 22 czerwca 2005 r., ostatnia modyfikacja 30 listopada 2017 r.), który definiuje oficjalną skrzynkę zgłoszeń incydentów \code{abuse-mailbox: abuse@ethz.ch} oraz centralny numer telefonu działu sieciowego \code{+41 44 632 3555} (rysunek \ref{fig:ripe-role}).
-    \item \textbf{Kontakt imienny \code{AW1297-RIPE}:} Jako główny kontakt administracyjny (\code{admin-c}) dla obiektu \code{ORG-ETHZ1-RIPE}, roli \code{HE688-RIPE} oraz puli IPv6 wskazano imiennego pracownika działu \textit{ID ICT-Networks}, \anon{Administrator_ID_ICT_01} (obiekt utworzony 17 marca 2009 r., modyfikowany w listopadzie 2017 r.).
+    \item \textbf{\code{ORG-ETHZ1-RIPE} oraz \code{HE688-RIPE} (\code{Hostmaster ETHZ}):} obiekt organizacyjny utrzymywany przez \code{SWITCH-MNT} (\code{hostmaster@ethz.ch}, powiadomienia \code{hostmaster@switch.ch}) oraz rola techniczna/nadużyć jednostki \textit{ID ICT-Networks} definiująca skrzynkę \code{abuse@ethz.ch} i numer \code{+41 44 632 3555}.
+    \item \textbf{Kontakt imienny \code{AW1297-RIPE}:} główny kontakt administracyjny (\code{admin-c}) przypisany do pracownika \textit{ID ICT-Networks}, \anon{Administrator_ID_ICT_01}.
 \end{itemize}
 
-\begin{figure}[H]
-    \centering
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/ripe_org_ethz1.png}
-        \caption{Obiekt organizacyjny \code{ORG-ETHZ1-RIPE}}\label{fig:ripe-org}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/ripe_role_he688.png}
-        \caption{Obiekt funkcyjny \code{HE688-RIPE} (\code{Hostmaster ETHZ})}\label{fig:ripe-role}
-    \end{subfigure}
-    \caption{Struktura kontaktów technicznych i administracyjnych ETH Zürich w bazie RIPE Database}\label{fig:ripe-contacts}
-\end{figure}
+Obsługa incydentów działa dwupoziomowo: pierwszą linię stanowi wewnętrzny zespół \textbf{ETH CSIRT} (siedmiu specjalistów pod kierownictwem \anon{Kierownik_CSIRT_01}, pokój \code{OCT G 12}, z jawnymi telefonami i adresami \code{@ethz.ch}/\code{@id.ethz.ch} w katalogu publicznym), natomiast na poziomie krajowym wpisy wskazują zespół \textbf{SWITCH-CERT} (\code{IRT-SWITCH-CERT}, \code{cert@switch.ch}).
 
-\lead{Zespół reagowania uczelni (ETH CSIRT) i integracja ze SWITCH-CERT}
-
-Obsługa incydentów bezpieczeństwa realizowana jest dwupoziomowo. Pierwszą linię obrony stanowi wewnętrzny zespół \textbf{ETH CSIRT} (\textit{Computer Security Incident Response Team}), działający w strukturach \textit{Informatikdienste}. Publiczny katalog pracowników ETH ujawnia skład zespołu: liczy on siedmiu specjalistów pod kierownictwem \anon{Kierownik_CSIRT_01}, zlokalizowanych fizycznie w budynku \code{OCT} (pokój \code{OCT G 12}), wraz z jawnymi bezpośrednimi numerami telefonów oraz adresami e-mail w domenach \code{@ethz.ch} oraz \code{@id.ethz.ch}.
-
-Na poziomie krajowym, poprzez atrybut \code{mnt-irt: IRT-SWITCH-CERT} oraz funkcję organizacji sponsorującej (\code{sponsoring-org: ORG-SG2-RIPE}), incydenty sieciowe z puli ETH Zürich są formalnie zintegrowane z zespołem \textbf{SWITCH-CERT} (\code{cert@switch.ch}), akredytowanym w międzynarodowych strukturach \textit{FIRST} oraz \textit{Trusted Introducer}.
-
-\lead{Ocena stabilności wpisów i podatności na przejęcie zasobów (Domain / Prefix Hijacking)}
-
-Z perspektywy oceny powierzchni ataku na warstwę administracyjną i rejestracyjną, zidentyfikowana konfiguracja prezentuje wysoki poziom dojrzałości technicznej (\textit{High Security Posture}), przy jednoczesnym zachowaniu typowej dla instytucji akademickich jawności kadrowej:
-\begin{enumerate}
-    \item \textbf{Brak ryzyka przejęcia domeny (\textit{Domain Hijacking}):} Ponad trzydziestoletnia historia rejestracji domeny \code{ethz.ch} (przed 1996 r.), obsługa przez szwajcarskiego rejestratora korporacyjnego Infomaniak Network SA oraz aktywne zabezpieczenie \textbf{DNSSEC} praktycznie eliminują możliwość nieuprawnionego transferu domeny lub podmiany rekordów delegacji. Subdomena \code{inf.ethz.ch} nie stanowi odrębnego bytu rejestracyjnego, przez co jest w pełni chroniona polityką domeny głównej.
-    \item \textbf{Wielopoziomowa ochrona obiektów w RIPE NCC:} Obiekty \code{inetnum} i \code{inet6num} nie uległy żadnej modyfikacji od kwietnia 2016 roku, a obiekty kontaktowe (\code{HE688-RIPE}, \code{AW1297-RIPE}) pozostają niezmienne od listopada 2017 roku. Wszystkie wpisy są chronione przez mechanizmy uwierzytelniające \code{SWITCH-MNT} (z powiadamianiem \code{hostmaster@switch.ch}) oraz opiekunów rejestru RIPE, co wyklucza ryzyko przejęcia bloków IP.
-    \item \textbf{Jawność danych osobowych jako wektor socjotechniczny:} Choć bezpośrednie zgłoszenia nadużyć kierowane są na zbiorcze skrzynki \code{abuse@ethz.ch} i \code{hostmaster@ethz.ch}, to publiczne powiązanie konkretnego pracownika w obiekcie \code{AW1297-RIPE} (\textit{ID ICT-Networks}) oraz ujawnienie imiennego składu całego zespołu ETH CSIRT wraz z lokalizacją (\code{OCT G 12}) i numerami telefonów stanowi wartościowy materiał wywiadowczy dla ukierunkowanych ataków socjotechnicznych (\textit{spear-phishing} / \textit{vishing}), co zostanie wykorzystane przy projektowaniu scenariuszy w Rozdziale \ref{ch:socjotechnika}.
-\end{enumerate}
+\lead{Ocena stabilności i ryzyka przejęcia zasobów}
+Wielopoziomowa ochrona delegacji domeny \code{ethz.ch} (Infomaniak Network SA, DNSSEC) oraz obiektów RIPE (\code{SWITCH-MNT}, brak zmian bloków IP od 2016 r.) praktycznie wyklucza ataki \textit{Domain/Prefix Hijacking} (\textit{High Security Posture}). Jedyną istotną powierzchnią ekspozycji pozostaje akademicka jawność danych kadrowych (\code{AW1297-RIPE}, skład ETH CSIRT w \code{OCT G 12}), wykorzystywana jako kontekst dla scenariuszy \textit{spear-phishingu} i \textit{vishingu} w Rozdziale \ref{ch:socjotechnika}.
 
 \section{Konfiguracja DNS i bezpieczeństwo poczty}\label{sec:dns-poczta}
 
