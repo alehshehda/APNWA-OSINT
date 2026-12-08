@@ -2,55 +2,26 @@
 
 \section{Struktura organizacyjna i zarządzanie wydziałem D-INFK}\label{sec:struktura-dinfk}
 
-Analiza struktury organizacyjnej instytucji akademickiej stanowi fundamentalny etap rekonesansu w ramach Filaru I przyjętej metodyki OSINT. Pozwala ona na zidentyfikowanie łańcucha decyzyjnego, podziału kompetencji, nieformalnych zależności oraz kluczowych punktów zaufania wewnątrz organizacji. W przypadku Wydziału Informatyki Politechniki Federalnej w Zurychu (\textit{Departement Informatik - D-INFK}) dekompozycja struktury zarządczej umożliwia nie tylko zrozumienie obiegu informacji formalnych, lecz przede wszystkim dostarcza danych niezbędnych do wiarygodnego modelowania wektorów socjotechnicznych opartych na autorytecie instytucjonalnym.
+Mapowanie struktury zarządczej D-INFK (\textit{Departement Informatik}) ujawnia łańcuch decyzyjny, podział kompetencji oraz role instytucjonalne wykorzystywane w scenariuszach opartych na autorytecie (\textit{Authority Bias}).
 
 \subsection{Władze wydziału i organy decyzyjne}\label{subsec:wladze-wydzialu}
 
-W strukturze akademickiej i administracyjnej Politechniki Federalnej w Zurychu Wydział Informatyki (\textit{D-INFK}) funkcjonuje jako jednostka o wysokim stopniu autonomii wykonawczej, podlegając bezpośrednio nadrzędnej Radzie Uczelni (\textit{Schulleitung}) oraz federalnej Radzie Politechnik (\textit{ETH-Rat}). Organem kierowniczym odpowiedzialnym za bieżące zarządzanie strategiczne, operacyjne i naukowe wydziału jest Rada Wydziału (\textit{Departementsleitung - DL}) \cite{eth_dinfk_org}. Działalność kierownictwa jest wspierana przez dwa kluczowe organy kolegialne:
+Wydział D-INFK podlega Radzie Uczelni (\textit{Schulleitung}) oraz \textit{ETH-Rat}, zachowując wysoką autonomię operacyjną \cite{eth_dinfk_org}. Bieżące decyzje podejmuje Rada Wydziału (\textit{Departementsleitung -- DL}), wspierana przez organy kolegialne: plenarną Konferencję Wydziału (\textit{DK}) oraz wykonawczy Komitet Wydziałowy (\textit{DA}). Publiczny portal \code{inf.ethz.ch} ujawnia pełny skład zarządu DL (rysunek \ref{fig:dinfk-board}):
 \begin{itemize}
-    \item \textbf{Konferencję Wydziału (\textit{Departementskonferenz - DK}):} Najwyższe ciało plenarne zrzeszające wszystkich profesorów zwyczajnych, przedstawicieli kadry naukowej, personelu techniczno-administracyjnego oraz studentów. Konferencja odpowiada za uchwalanie programów studiów, regulaminów wewnętrznych oraz opiniowanie wniosków nominacyjnych.
-    \item \textbf{Komitet Wydziałowy (\textit{Departementsausschuss - DA}):} Węższy komitet doradczo-wykonawczy, koordynujący realizację uchwał DK oraz opiniujący kluczowe decyzje finansowo-lokalowe przed ich wdrożeniem.
+    \item \textbf{Kierownictwo wydziału:} Prof. Thomas Hofmann (\textit{Head of Department} -- strategia, budżet, reprezentacja) oraz Prof. Srdjan Čapkun (\textit{Deputy Head} -- zastępca i koordynacja badań bezpieczeństwa).
+    \item \textbf{Pion dydaktyczny:} Prof. Adrian Perrig (\textit{Director of Studies} -- tok studiów, egzaminy, sprawy studenckie) oraz Prof. Valentina Boeva (\textit{Deputy Director of Studies}).
+    \item \textbf{Członkowie zarządu (\textit{Board Members}):} Prof. Stelian Coros (systemy inteligentne) oraz Prof. Siyu Tang (obliczenia wizualne).
+    \item \textbf{Administracja i IT:} Barbara Pfändner (\textit{Managing Director} -- kadry, finanse, infrastruktura) oraz Stefan Walter (\textit{Head IT Services / ISGINF} -- szef wydziałowego wsparcia IT).
 \end{itemize}
-
-W ramach pasywnego rekonesansu OSINT przeprowadzono ekstrakcję danych ze struktury oficjalnego portalu wydziału (\code{inf.ethz.ch}), co pozwoliło na precyzyjną identyfikację imiennego składu Rady Wydziału (DL), zaprezentowanego na rysunku \ref{fig:dinfk-board} oraz w tabeli \ref{tab:wladze-dinfk}.
 
 \Figure[0.65]{dinfk_board.jpg}{Skład zarządu wydziału D-INFK (\textit{Departementsleitung}) opublikowany na oficjalnym portalu uczelni}{fig:dinfk-board}
 
-\begin{table}[H]
-    \centering
-    \caption{Skład Rady Wydziału Informatyki ETH Zürich (\textit{Departementsleitung - DL})}\label{tab:wladze-dinfk}
-    \tablefont
-    \begin{tabularx}{\linewidth}{L{0.28\linewidth} L{0.32\linewidth} Y}
-        \toprule
-        \hcell{Imię i nazwisko} & \hcell{Funkcja formalna (DL)} & \hcell{Rola operacyjna i znaczenie instytucjonalne} \\
-        \midrule
-        Prof. Thomas Hofmann & Head of Department & Strategiczne zarządzanie wydziałem, nadzór nad budżetem i reprezentacja zewnętrzna. \\
-        Prof. Srdjan Čapkun & Deputy Head of Department & Zastępca szefa wydziału, koordynacja inicjatyw badawczych w obszarze bezpieczeństwa. \\
-        Prof. Adrian Perrig & Director of Studies & Nadzór nad tokiem studiów, sprawami studenckimi, egzaminami i kadrą dydaktyczną. \\
-        Prof. Valentina Boeva & Deputy Director of Studies & Zastępca dyrektora ds. dydaktyki, koordynacja międzynarodowych programów studiów. \\
-        Prof. Stelian Coros & Członek zarządu (Board Member) & Reprezentacja instytutów interaktywnych systemów inteligentnych. \\
-        Prof. Siyu Tang & Członek zarządu (Board Member) & Reprezentacja instytutów obliczeń wizualnych i grafiki komputerowej. \\
-        Barbara Pfändner & Managing Director & Dyrektor zarządzająca; operacyjna administracja kadr, finansów i infrastruktury. \\
-        Stefan Walter & Head IT Services (ISGINF) & Szef wydziałowej grupy wsparcia teleinformatycznego (ISG D-INFK). \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-\lead{Znaczenie wywiadowcze i modelowanie wektorów socjotechnicznych (Actionable Intelligence)}
-
-Identyfikacja ścisłego kierownictwa wydziału dostarcza kluczowych przesłanek dla konstrukcji realistycznych scenariuszy socjotechnicznych, opisanych szczegółowo w rozdziale \ref{ch:socjotechnika}. W inżynierii społecznej mechanizm uległości wobec autorytetu (\textit{Authority Bias}) stanowi jeden z najskuteczniejszych wektorów manipulacji w środowiskach akademickich i korporacyjnych:
-\begin{enumerate}
-    \item \textbf{Pretexting dziekański (Prof. Thomas Hofmann):} Wykorzystanie tożsamości szefa wydziału umożliwia formułowanie komunikatów o charakterze bezwzględnego priorytetu organizacyjnego (np. rzekome pilne ankiety akredytacyjne, zarządzenia kryzysowe czy wymogi sprawozdawczości federalnej). Ze względu na pozycję w hierarchii, odbiorcy niższego szczebla rzadko dokonują weryfikacji takich żądań kanałem zwrotnym.
-    \item \textbf{Pretexting dydaktyczny i studencki (Prof. Adrian Perrig):} Funkcja Dyrektora Studiów sprawia, że wezwania dotyczące weryfikacji zapisów na przedmioty, logowania do platform egzaminacyjnych czy potwierdzania tematów prac dyplomowych kierowane do studentów i doktorantów charakteryzują się niemal stuprocentową wiarygodnością operacyjną.
-    \item \textbf{Pretexting administracyjno-proceduralny (Barbara Pfändner):} Pozycja dyrektor zarządzającej stanowi idealny punkt wyjścia do kierowania zapytań o status rozliczeń, deklaracje podatkowe, audyty sprzętowe lub weryfikację uprawnień do gabinetów i laboratoriów do pracowników administracji i sekretariatów.
-    \item \textbf{Wektor wsparcia teleinformatycznego (Stefan Walter):} Zidentyfikowanie obecności szefa grupy IT (ISGINF) bezpośrednio w ścisłym zarządzie wydziału dowodzi wysokiej integracji procedur technicznych z procesami decyzyjnymi. Daje to podstawę do wysoce wiarygodnych ataków vishingowych i spear-phishingowych podszywających się pod bezpośrednie polecenia szefa IT (np. wymuszenie pilnej zmiany poświadczeń nethz lub aktualizacji kluczy SSH).
-\end{enumerate}
+\lead{Znaczenie wywiadowcze (\textit{Actionable Intelligence})}
+Jawność składu zarządu umożliwia precyzyjny \textit{pretexting} oparty na autorytecie (Rozdział \ref{ch:socjotechnika}): tożsamość dziekana (T. Hofmann) uwiarygadnia pilne ankiety i zarządzenia, rola Dyrektora Studiów (A. Perrig) -- komunikaty o zapisach i egzaminach, dyrektor zarządzająca (B. Pfändner) -- zapytania kadrowo-finansowe, a obecność szefa IT (S. Walter) w zarządzie wzmacnia ataki \textit{vishingowe} i \textit{spear-phishingowe} podszywające się pod polecenia ISG dotyczące kont \code{nethz} lub kluczy SSH.
 
 \subsection{Instytuty badawcze i laboratoria wydziałowe}\label{subsec:instytuty-laboratoria}
 
-Struktura badawczo-dydaktyczna Wydziału Informatyki ETH Zürich charakteryzuje się wysokim stopniem decentralizacji naukowej. Działalność badawcza skupiona jest w siedmiu wyspecjalizowanych instytutach, obejmujących pełne spektrum współczesnej informatyki - od podstaw teoretycznych, przez inżynierię systemów i bezpieczeństwo, po zaawansowane systemy sztucznej inteligencji \cite{eth_dinfk_institutes}. Na czele każdego instytutu stoi mianowany kierownik (\textit{Head of Institute}), koordynujący pracę podległych laboratoriów i grup badawczych prowadzonych przez poszczególnych profesorów zwyczajnych i nadzwyczajnych.
-
-W ramach rekonesansu źródeł otwartych zmapowano strukturę instytutów D-INFK oraz ich aktualną kadrę kierowniczą, co zestawiono w tabeli \ref{tab:instytuty-dinfk}.
+Działalność naukowa D-INFK skupia się w siedmiu instytutach kierowanych przez mianowanych szefów (\textit{Head of Institute}) \cite{eth_dinfk_institutes}, zestawionych w tabeli \ref{tab:instytuty-dinfk}. Przy Instytucie InfSec działa dodatkowo centrum \textbf{ZISC} (\textit{Zurich Information Security and Privacy Center}), łączące badaczy z sektorem finansowym i technologicznym \cite{eth_zisc}.
 
 \begin{table}[H]
     \centering
@@ -71,24 +42,12 @@ W ramach rekonesansu źródeł otwartych zmapowano strukturę instytutów D-INFK
     \end{tabularx}
 \end{table}
 
-Szczególną rolę w architekturze organizacyjnej wydziału odgrywa Centrum Bezpieczeństwa Informacji i Ochrony Prywatności w Zurychu (\textit{Zurich Information Security and Privacy Center - ZISC}) \cite{eth_zisc}. Założone w 2003 roku centrum stanowi platformę strategicznej współpracy pomiędzy badaczami Instytutu InfSec a wiodącymi partnerami przemysłowymi ze szwajcarskiego sektora finansowego, ubezpieczeniowego i technologicznego.
-\lead{Autonomia technologiczna laboratoriów a ryzyko infrastrukturalne}
-
-Analiza struktury wykazała, że poszczególne instytuty i laboratoria cieszą się dużą swobodą operacyjną w zakresie doboru infrastruktury obliczeniowej. O ile podstawowe stacje robocze i centralne laboratoria studenckie są standaryzowane przez grupę wsparcia ISG D-INFK, o tyle specjalistyczne serwery obliczeniowe, klastry GPU dedykowane uczeniu maszynowemu oraz serwery deweloperskie są nierzadko konfigurowane i zarządzane bezpośrednio przez doktorantów i asystentów badawczych.
-
-Z perspektywy bezpieczeństwa IT prowadzi to do zjawiska tzw. \textit{Shadow IT} na poziomie akademickim:
+\lead{Ryzyko \textit{Shadow IT} i wektory socjotechniczne}
+Duża autonomia badawcza instytutów przekłada się na dwa istotne punkty ekspozycji:
 \begin{itemize}
-    \item Utrzymywanie odrębnych subdomen i dedykowanych serwisów WWW (np. \code{pls.inf.ethz.ch}), które mogą podlegać nieregularnym cyklom aktualizacji oprogramowania w porównaniu z głównym portalem uczelni.
-    \item Niejednolita polityka zarządzania uprawnieniami do lokalnych repozytoriów kodu źródłowego oraz testowych baz danych zawierających zbiory badawcze.
+    \item \textbf{Zdecentralizowana administracja (\textit{Shadow IT}):} dedykowane serwery GPU, klastry badawcze i subdomeny (np. \code{pls.inf.ethz.ch}) są często utrzymywane bezpośrednio przez doktorantów poza standardowym cyklem aktualizacji ISG.
+    \item \textbf{Profilowany \textit{spear-phishing}:} jawne powiązanie szefów instytutów z tematyką badań ułatwia wiarygodne preteksty wertykalne (np. ocena artefaktów kodu w imieniu kierownika instytutu) oraz fałszywe zaproszenia do komitetów konferencji (ACM CCS, IEEE S\&P, USENIX Security, NeurIPS) z phishingiem poświadczeń \code{nethz}.
 \end{itemize}
-
-\lead{Wnioski operacyjne dla inżynierii społecznej (Actionable Intelligence)}
-
-Powiązanie nazwisk kierowników instytutów z konkretnymi domenami badawczymi umożliwia precyzyjne sprofilowanie ataków socjotechnicznych typu \textit{spear-phishing} i \textit{waterholing}:
-\begin{enumerate}
-    \item \textbf{Wertykalny pretexting laboratoryjny:} Młodzi badacze, doktoranci i asystenci wykazują wysoki stopień uległości wobec poleceń wydawanych przez bezpośrednich szefów swoich instytutów. Wiadomość podszywająca się pod prof. Kenny'ego Patersona (InfSec) lub prof. Zhendonga Su (IPLS) z prośbą o pilną ocenę artefaktu programistycznego (\textit{artifact evaluation}), uruchomienie kodu weryfikacyjnego na lokalnym serwerze lub uzupełnienie danych do publikacji konferencyjnej posiada wysoki wskaźnik otwarć i uruchomień załącznika.
-    \item \textbf{Pretexting grantowy i konferencyjny:} Zbieżność tematyczna ułatwia tworzenie fałszywych zaproszeń do komitetów programowych renomowanych konferencji (np. ACM CCS, IEEE S\&P, USENIX Security, NeurIPS) zawierających złośliwe formularze phishingu poświadczeń \code{nethz}.
-\end{enumerate}
 
 \subsection{Struktura i zadania grupy wsparcia IT (ISG D-INFK)}\label{subsec:administracja-isg}
 
