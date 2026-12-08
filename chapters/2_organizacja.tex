@@ -127,55 +127,25 @@ Głównym nośnikiem kontroli dostępu (SKD), poświadczeń bibliotecznych i pł
 
 \lead{System kontroli dostępu dormakaba-exos i dualizm architektoniczny}
 
-Infrastruktura kontroli dostępu Politechniki Federalnej w Zurychu opiera się na zintegrowanym systemie zarządzania bezpieczeństwem \textbf{dormakaba exos 9300} (\textit{Schliessmanagement ETH}). Analiza dokumentacji technicznej ujawnia istnienie dwóch równoległych podsystemów wykonawczych: komponentów sieciowych (\textit{Online}) oraz autonomicznych modułów mechatronicznych (\textit{Offline / CardLink}).
-
-\lead{Podsystem Online: czytniki ścienne i autoryzacja kodem PIN}
-
-Zewnętrzny perymetr budynków oraz główne węzły komunikacyjne zabezpieczone są czytnikami ściennymi Kaba połączonymi bezpośrednio ze szkieletem sieciowym ETH, co zilustrowano na rysunku \ref{fig:kaba-readers}.
-
-\Figure[0.70]{kaba_card_readers.jpg}{Sieciowe czytniki ścienne dormakaba stosowane na perymetrze budynków ETH: moduł z klawiaturą PIN oraz czytniki zbliżeniowe RFID}{fig:kaba-readers}
-
-Procedura autoryzacji w podsystemie online realizowana jest według następującego schematu:
-\begin{enumerate}
-    \item Zbliżenie karty ETH Card do czytnika na odległość roboczą rzędu 5--10 cm (transmisja w standardzie zbliżeniowym LEGIC CTC / 13.56 MHz z szyfrowaniem sprzętowym).
-    \item W przypadku przejść o podwyższonym rygorze bezpieczeństwa lub w godzinach nocnych: wprowadzenie sześciocyfrowego kodu PIN na zintegrowanej klawiaturze numerycznej i zatwierdzenie klawiszem \code{E} (\textit{Enter}).
-\end{enumerate}
-
-Procedury zarządzania tożsamością ujawniają istotną cechę architektoniczną: kod PIN do karty jest w pełni konfigurowalny przez użytkownika za pośrednictwem dedykowanej aplikacji webowej \code{mycontact.ethz.ch}. Co kluczowe, zmiana lub zresetowanie zapomnianego kodu PIN w portalu nie wymaga znajomości dotychczasowego kodu, lecz opiera się wyłącznie na uwierzytelnieniu w uczelnianym systemie tożsamości cyfrowej \code{nethz}. Wnioskowanie o rozszerzenie fizycznych uprawnień budynkowych odbywa się drogą elektroniczną w portalu \code{immobilien-services.ethz.ch} (\textit{Meldeportal}), gdzie zgłoszenie jest zatwierdzane przez wydziałowego pełnomocnika ds. kluczy (\textit{Schlüsseldelegierter}) i aktywowane przez centralną jednostkę ISC (\textit{Info- und Service-Center}).
-
-\lead{Podsystem Offline i technologia CardLink (Data-on-Card)}
-
-W celu eliminacji kosztów prowadzenia okablowania strukturalnego do setek gabinetów profesorskich i laboratoriów w zabytkowych wnętrzach CAB, ETH wdrożyło zaawansowany podsystem komponentów autonomicznych CardLink w środowisku \textit{dormakaba-exos}.
-
-\Figure[0.45]{cardlink_door_fitting.png}{Autonomiczne okucie drzwiowe CardLink (Kaba c-lever) z wbudowanym czytnikiem RFID niewymagające połączenia z siecią}{fig:cardlink-fitting}
-
-Konstrukcja i zasada działania technologii CardLink opiera się na paradygmacie \textit{Data-on-Card}:
+System \textbf{dormakaba exos 9300} (\textit{Schliessmanagement ETH}) łączy czytniki sieciowe (\textit{Online}) z autonomicznymi zamkami mechatronicznymi (\textit{Offline / CardLink}):
 \begin{itemize}
-    \item \textbf{Komponenty drzwiowe offline:} Drzwi wewnętrzne wyposażone są w bateryjne okucia elektroniczne (\textit{Kaba c-lever}, rys. \ref{fig:cardlink-fitting}) lub cyfrowe wkładki bębenkowe. Urządzenia te nie posiadają żadnego fizycznego ani radiowego połączenia z siecią komputerową ETH.
-    \item \textbf{Przenoszenie uprawnień przez kartę:} Karta ETH Card pełni rolę fizycznego nośnika uprawnień. Uprawnienia przyznane w portalu Meldeportal są zapisywane bezpośrednio w chronionej pamięci chipa karty podczas jej zbliżenia do specjalnego terminala aktualizacyjnego (Update-Terminal).
-    \item \textbf{Rygor 30-dniowego okna ważności (\textit{Updatefrist: 30 Tage}):} Z przyczyn bezpieczeństwa uprawnienia dostępowe zapisane na chipie karty dla komponentów offline posiadają sztywny limit czasowy wynoszący 30 dni. Po upływie tego okresu okucie drzwiowe odrzuca kartę (sygnalizacja czerwonym podświetleniem LED i serią impulsów dźwiękowych). Użytkownik ma obowiązek regularnego odnawiania ważności uprawnień w terminalu Update-Terminal.
+    \item \textbf{Podsystem Online (perymetr i węzły główne):} czytniki ścienne Kaba (standard LEGIC CTC / 13.56 MHz, zasięg 5--10 cm, rys. \ref{fig:kaba-readers}) wymagają w strefach podwyższonego rygoru i nocą 6-cyfrowego kodu PIN. Co istotne, reset PIN-u w portalu \code{mycontact.ethz.ch} nie wymaga podania starego kodu (wystarcza logowanie \code{nethz}), a wnioski o dostęp przechodzą przez \code{immobilien-services.ethz.ch} (\textit{Meldeportal}, zatwierdzenie przez \textit{Schlüsseldelegierter} i ISC).
+    \item \textbf{Podsystem Offline / CardLink (\textit{Data-on-Card}):} bateryjne okucia \textit{Kaba c-lever} (rys. \ref{fig:cardlink-fitting}) nie mają łączności z siecią; uprawnienia z \textit{Meldeportal} zapisywane są na chipie karty w terminalach \textit{Update-Terminal} (w odróżnieniu od \textit{Validierungsterminal} drukujących datę na pasku TRW) z limitem ważności \textbf{30 dni} (\textit{Updatefrist: 30 Tage}). Rozmieszczenie punktów na kampusie (w tym w CAB) pokazuje mapa \ref{fig:campus-access-map}.
 \end{itemize}
 
-Należy podkreślić fundamentalne rozróżnienie dwóch typów urządzeń terminalowych funkcjonujących na uczelni:
-\begin{itemize}
-    \item \textbf{Validierungsterminal (Terminal walidacyjny):} Urządzenie wyposażone w mechaniczną szczelinę i termiczną głowicę drukującą, służące wyłącznie do fizycznego przepisywania nadruku daty na białym pasku TRW awersu karty.
-    \item \textbf{Update-Terminal (Terminal aktualizacyjny CardLink):} Naścienny czytnik RFID wyposażony w wyświetlacz LCD oraz pole zbliżeniowe (oznaczone białym prostokątem), służący do kryptograficznego zapisu uprawnień do stref offline w pamięci chipa karty (komunikat \textit{\enquote{Update erfolgreich}}).
-\end{itemize}
+\Figure[0.65]{kaba_card_readers.jpg}{Sieciowe czytniki ścienne dormakaba stosowane na perymetrze budynków ETH: moduł z klawiaturą PIN oraz czytniki zbliżeniowe RFID}{fig:kaba-readers}
 
-Rozmieszczenie terminali aktualizacyjnych (\textit{Update-Terminals}) oraz sieciowych punktów dostępowych na obszarze kampusu centralnego przedstawiono na oficjalnej mapie dostępowej (rys. \ref{fig:campus-access-map}). Analiza planu potwierdza obecność dedykowanego terminala Update-Terminal bezpośrednio w budynku CAB, co zapewnia ciągłość odnawiania uprawnień dla pracowników D-INFK.
+\Figure[0.42]{cardlink_door_fitting.png}{Autonomiczne okucie drzwiowe CardLink (Kaba c-lever) z wbudowanym czytnikiem RFID niewymagające połączenia z siecią}{fig:cardlink-fitting}
 
-\Figure[0.85]{campus_electronic_access_map.jpg}{Rozmieszczenie sieciowych punktów dostępu oraz terminali aktualizacyjnych Update-Terminal (oznaczonych symbolem T) na kampusie ETH Zentrum}{fig:campus-access-map}
+\Figure[0.60]{campus_electronic_access_map.jpg}{Rozmieszczenie sieciowych punktów dostępu oraz terminali aktualizacyjnych Update-Terminal (oznaczonych symbolem T) na kampusie ETH Zentrum}{fig:campus-access-map}
 
-\lead{Wnioski dla inżynierii społecznej i fizycznych testów penetracyjnych (Actionable Intelligence)}
-
-Syntetyczna korelacja zebranej dokumentacji technicznej CardLink, fotografii identyfikatorów oraz mapy infrastruktury ujawnia krytyczne podatności proceduralne i architektoniczne:
-
+\lead{Wnioski dla testów fizycznych i socjotechniki (\textit{Actionable Intelligence})}
 \begin{enumerate}
-    \item \textbf{30-dniowe okno podatności po unieważnieniu karty (\textit{CardLink Revocation Delay}):} Zgodnie z oficjalną instrukcją techniczną ETH (\textit{User Guide for CardLink}): \textit{\enquote{W przypadku zagubienia lub kradzieży karty (...) uprawnienia dostępowe dla komponentów CardLink/Offline pozostają aktywne do momentu upłynięcia 30-dniowego okresu ważności lub do czasu aktualizacji karty w terminalu}}. Ponieważ autonomiczne okucia drzwiowe w budynku CAB nie posiadają łączności z siecią, centralna blokada skradzionej karty w systemie exos nie propaguje się natychmiastowo do drzwi gabinetów i laboratoriów. Napastnik, który wszedł w posiadanie karty pracownika naukowego, dysponuje oknem czasowym (do 30 dni) na fizyczne otwarcie zabezpieczonych pomieszczeń offline, nawet jeśli prawowity właściciel zgłosił już utratę dokumentu w biurze obsługi.
-    \item \textbf{Wektor przejęcia fizycznego dostępu poprzez kompromitację tożsamości nethz:} Powiązanie procedury nadawania PIN-u z portalem \code{mycontact.ethz.ch} bez wymogu znajomości starego kodu PIN stanowi poważną lukę krzyżową (pivot logiczno-fizyczny). Atakujący, który pozyska poświadczenia domenowe \code{nethz} pracownika w wyniku kampanii spear-phishingowej, może zalogować się do portalu, zmienić kod PIN do drzwi na własny, a następnie posłużyć się fizycznie skradzioną lub znalezioną kartą na perymetrze nocnym CAB, obchodząc barierę dwuskładnikowego uwierzytelnienia (karta + PIN).
-    \item \textbf{Fabrykacja fizyczna identyfikatora gościa (\textit{Guest Badge Forgery}):} Zebrana dokumentacja wizualna (rys. \ref{fig:eth-card-anatomy}) ujawnia układ karty oraz schemat identyfikatora gościa (\textit{Guest}) z literą \textbf{G}, prefiksem \code{G99999} i oznaczeniem \code{D-INFK}. W ciągu dnia portierzy oraz pracownicy naukowi weryfikują obecność identyfikatora wyłącznie powierzchownie wzrokiem. Wykonanie wysokiej jakości atrapy identyfikatora gościa z przypisaniem do D-INFK zapewnia perfekcyjny kamuflaż podczas poruszania się po korytarzach CAB i STF pod pretekstem udziału w seminariach ZISC.
-    \item \textbf{Pozyskanie numeru dostępowego metodą Shoulder Surfingu:} Jawne nadrukowanie sześciocyfrowego numeru ewidencyjnego (\textit{identity card number}) na rewersie karty stanowi lukę proceduralną. W kawiarni \textit{Irrational Coffee} (poziom E CAB) lub stołówce pracownicy często odkładają karty na stoły rewersem do góry. Sfotografowanie rewersu karty pozwala napastnikowi na kontakt telefoniczny z Helpdeskiem ISG (\code{CAB E 41.1}) lub ochroną: podszywając się pod pracownika i podając poprawny numer identyfikacyjny z rewersu, atakujący może zgłosić problem techniczny i wyłudzić doraźne zdalne otwarcie drzwi.
-    \item \textbf{Wektor tailgatingu przy rampie towarowej CNB:} Zdjęcie strefy towarowej CNB (rys. \ref{fig:cnb-delivery}) potwierdza obecność wydzielonego miejsca dla palących tuż obok wejścia personelu i zjazdu do rampy podziemnej. W kulturze akademickiej powszechny jest nawyk przytrzymywania drzwi osobom wchodzącym z tyłu. Napastnik w stroju kuriera lub studenta może z łatwością wejść za pracownikiem powracającym z przerwy (\textit{piggybacking}), całkowicie omijając czytniki Kaba i procedurę autoryzacji CardLink.
+    \item \textbf{30-dniowe okno po utracie karty (\textit{CardLink Revocation Delay}):} brak łączności sieciowej okuć offline powoduje, że centralna blokada skradzionej karty nie działa na drzwi gabinetów do czasu wygaśnięcia 30-dniowego okna ważności zapisanego na chipie.
+    \item \textbf{Pivot logiczno-fizyczny przez \code{nethz}:} przejęcie poświadczeń \code{nethz} pozwala na zdalny reset PIN-u karty w \code{mycontact.ethz.ch} bez znajomości poprzedniego kodu, co w połączeniu z kradzioną kartą omija uwierzytelnianie 2FA (karta + PIN).
+    \item \textbf{Podróbka identyfikatora gościa (\textit{Guest}):} jawny wzór karty z literą \textbf{G}, prefiksem \code{G99999} i jednostką \code{D-INFK} (rys. \ref{fig:eth-card-anatomy}) ułatwia wizualny kamuflaż w ciągu dnia w CAB i STF.
+    \item \textbf{Wyciek numeru SKD (\textit{Shoulder Surfing}):} 6-cyfrowy numer ewidencyjny na rewersie karty pozwala po sfotografowaniu na telefoniczne wyłudzenie zdalnego otwarcia drzwi w Helpdesku (\code{CAB E 41.1}) lub ochronie.
+    \item \textbf{Tailgating przy rampie CNB:} strefa dla palących przy wejściu personelu i bramie towarowej CNB (rys. \ref{fig:cnb-delivery}) sprzyja wejściu za pracownikiem z pominięciem czytników Kaba.
 \end{enumerate}
 
 \section{Analiza finansowo-gospodarcza i przetargowa}\label{sec:finanse-gospodarka}
