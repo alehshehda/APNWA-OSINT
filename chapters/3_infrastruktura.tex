@@ -8,9 +8,7 @@ Podstawę łączności zewnętrznej Politechniki Federalnej w Zurychu (ETH Züri
 
 \Figure[0.65]{ripe_as559_whois.png}{Wpis rejestracyjny WHOIS dla autonomicznego systemu AS559 potwierdzający status LEGACY i politykę peeringową (RIPE Stat)}{fig:ripe-whois}
 
-Węzeł AS559 funkcjonuje w wielościeżkowym modelu \textit{multi-homed} (ponad 1300 sąsiadów BGP, tranzyt Tier-1 m.in. Arelion, Hurricane Electric, Lumen, GÉANT oraz bezpośrednia obecność w europejskich punktach wymiany ruchu SwissIX, CIXP, DE-CIX i AMS-IX). Łączna przestrzeń adresowa ogłaszana przez AS559 obejmuje \textbf{117 prefiksów IPv4} (reprezentujących 2\,184\,960 adresów IP) oraz \textbf{9 zagregowanych bloków IPv6} (ekwiwalent ponad 2{,}68 miliona podsieci /48). Analiza historyczna obejmująca 26-letni okres obserwacji telemetrycznej (lata 2000--2026), przedstawiona na rysunku \ref{fig:ripe-prefix-count}, wykazuje organiczny, stabilny wzrost wolumenu rozgłaszanych sieci przy całkowitym braku przerw w ciągłości rozgłaszania tras brzegowych.
-
-\Figure[0.70]{ripe_as559_prefix_count.png}{Wieloletnia historia liczby ogłaszanych prefiksów IPv4 i IPv6 w latach 2000--2026 dowodząca wysokiej stabilności routingu (RIPE Stat)}{fig:ripe-prefix-count}
+Węzeł AS559 funkcjonuje w wielościeżkowym modelu \textit{multi-homed} (ponad 1300 sąsiadów BGP, tranzyt Tier-1 m.in. Arelion, Hurricane Electric, Lumen, GÉANT oraz obecność w punktach wymiany ruchu SwissIX, CIXP, DE-CIX i AMS-IX), rozgłaszając \textbf{117 prefiksów IPv4} (2\,184\,960 adresów) oraz \textbf{9 bloków IPv6} bez przerw w ciągłości tras brzegowych.
 
 Z perspektywy rekonesansu D-INFK kluczowe znaczenie ma identyfikacja bloków należących bezpośrednio do ETH Zürich w relacji do pozostałych instytucji domeny federalnej, co przedstawiono na schemacie \ref{fig:ch3-as559-prefiksy}.
 
@@ -212,7 +210,7 @@ Warstwa TLS centralnych usług wydziałowych wykazuje wysoki poziom dojrzałośc
 
 \section{Pasywna ekspozycja portów i usług (Shodan)}\label{sec:shodan-censys}
 
-Ostatnim etapem rozpoznania warstwy infrastrukturalnej jest ocena zewnętrznej powierzchni ataku w warstwie transportowej (L4) oraz identyfikacja banerów usług udostępnianych bezpośrednio w sieci Internet. Zgodnie z rygorystyczną metodyką pasywnego OSINT przyjętą w niniejszej pracy, analiza ta została przeprowadzona bez wysyłania jakichkolwiek pakietów skanujących w stronę infrastruktury ETH Zürich, wyłącznie na podstawie publicznego indeksu wyszukiwarki \textit{Shodan}. Pozwoliło to zweryfikować skuteczność polityk filtracji zapór brzegowych oraz rozstrzygnąć, czy perymetr sieciowy D-INFK dopuszcza bezpośrednią eksploatację usług warstwy L4.
+Ostatnim etapem rozpoznania infrastrukturalnego jest pasywna ocena zewnętrznej powierzchni ataku w warstwie transportowej (L4) na podstawie publicznego indeksu \textit{Shodan}, bez wysyłania jakichkolwiek pakietów w stronę sieci ETH Zürich.
 
 \subsection{Indeksacja zasobów wydziałowych w warstwie L4}\label{subsec:wyniki-shodan-censys}
 
@@ -223,7 +221,7 @@ W celu precyzyjnego wyodrębnienia zasobów Wydziału Informatyki z ogólnej prz
 Analiza fasetowa (\textit{Facet Analysis}) zwróciła łącznie \textbf{598 zaindeksowanych usług} (rysunek \ref{fig:shodan-facets}). Struktura wykrytych portów oraz produktów ujawnia wyraźną dominację standardowych usług webowych i administracyjnych opartych o systemy z rodziny Linux/Unix (101 ogólnych sygnatur \code{Linux}, 29 \code{Ubuntu}, 3 \code{Debian} wobec zaledwie 2 hostów \code{Windows}):
 \begin{itemize}
     \item \textbf{Dominacja ruchu WWW i SSH (93{,}0\% całej ekspozycji):} Trzy podstawowe porty (\code{80/TCP}: 218 wystąpień, \code{443/TCP}: 210 wystąpień oraz \code{22/TCP}: 128 wystąpień, dodatkowo 4 instancje na niestandardowym porcie \code{2222/TCP}) odpowiadają łącznie za 556 z 598 wszystkich wykrytych usług.
-    \item \textbf{Profil oprogramowania serwerowego:} W warstwie produktowej dominują \code{Apache httpd} (230 instancji), \code{OpenSSH} (135 instancji) oraz \code{nginx} (119 instancji). Obok standardowych serwerów WWW zidentyfikowano specjalistyczne platformy deweloperskie i badawcze: \code{GitLab Self-Managed}, rejestr kontenerów \code{Harbor}, środowisko obliczeniowe \code{JupyterHub 6.0.0} (\code{student-jupyter.inf.ethz.ch}, \code{129.132.161.147}, rysunek \ref{fig:shodan-jupyter}), a także 8 instancji \code{Ncat http proxy} oraz pojedyncze węzły \code{Postfix smtpd}, \code{Squid}, \code{Node.js} i \code{ntpd}.
+    \item \textbf{Profil oprogramowania serwerowego:} W warstwie produktowej dominują \code{Apache httpd} (230 instancji), \code{OpenSSH} (135 instancji) oraz \code{nginx} (119 instancji). Obok standardowych serwerów WWW zidentyfikowano specjalistyczne platformy deweloperskie i badawcze: \code{GitLab Self-Managed}, rejestr kontenerów \code{Harbor}, środowisko obliczeniowe \code{JupyterHub 6.0.0} (\code{student-jupyter.inf.ethz.ch}, \code{129.132.161.147}), a także 8 instancji \code{Ncat http proxy} oraz pojedyncze węzły \code{Postfix smtpd}, \code{Squid}, \code{Node.js} i \code{ntpd}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -241,8 +239,6 @@ Analiza fasetowa (\textit{Facet Analysis}) zwróciła łącznie \textbf{598 zain
     \end{subfigure}
     \caption{Pasywna analiza fasetowa zasobów D-INFK dla zapytania \code{net:129.132.0.0/16 hostname:inf.ethz.ch} (Shodan)}\label{fig:shodan-facets}
 \end{figure}
-
-\Figure[0.82]{shodan_jupyterhub.png}{Przykład nowoczesnej usługi dydaktycznej D-INFK: student-jupyter.inf.ethz.ch (JupyterHub 6.0.0, TLS 1.3, PQC, Let's Encrypt YE1)}{fig:shodan-jupyter}
 
 \subsection{Ekspozycja usług zdalnego dostępu i ocena perymetru}\label{subsec:banery-uslug}
 
@@ -275,11 +271,11 @@ Szczegółowa klasyfikacja wykrytych portów oraz banerów usług (zestawiona w 
 
 \Figure[0.52]{shodan_portmapper_111.jpg}{Pasywna identyfikacja otwartej usługi RPC portmapper (port 111 TCP/UDP) na węzłach obliczeniowych ast-epyc oraz cxrun4-asl (Shodan)}{fig:shodan-rpc}
 
-\lead{Ocena perymetru (High Security Posture) i uzasadnienie zmiany wektora ataku}
+\lead{Ocena perymetru i kierunki dalszego rekonesansu}
 
-Synteza wyników z całego Rozdziału \ref{ch:infrastruktura} prowadzi do jednoznacznej oceny dojrzałości infrastruktury sieciowej D-INFK:
-\begin{enumerate}
-    \item \textbf{Brak krytycznych luk na brzegu sieci L4:} Pasywny audyt \textit{Shodan} potwierdził \textbf{całkowity brak ekspozycji} portów bazodanowych (\code{MySQL 3306}, \code{PostgreSQL 5432}, \code{MongoDB 27017}, \code{Redis 6379}) oraz protokołów zdalnego pulpitu i współdzielenia plików (\code{RDP 3389}, \code{VNC 5900}, \code{SMB 445}). Stanowi to dowód skutecznej filtracji na zaporach brzegowych ETH Zürich i potwierdza wysoką odporność perymetru (\textit{High Security Posture}).
-    \item \textbf{Lokalne odstępstwa na węzłach badawczych:} Wykryte pojedyncze anomalie, takie jak siedem serwerów obliczeniowych z otwartym portem \code{111} (\code{portmapper}, rysunek \ref{fig:shodan-rpc}), trzy węzły z agentem monitoringu \code{Munin} (\code{4949/TCP}), przestarzały serwer katedralny \code{htor.inf.ethz.ch} (\code{Apache/2.4.25}) czy sieciowa drukarka 3D \code{ultimakers5.inf.ethz.ch} (\code{Nginx 1.14.2}), mają charakter izolowanych węzłów badawczych i nie zapewniają bezpośredniego dostępu do centralnej sieci biurowej w budynku CAB.
-    \item \textbf{Przesunięcie wektorów ataku na warstwę L7 i czynnik ludzki:} Połączenie odpornego routingu BGP z RPKI (podrozdział \ref{subsec:asn-bgp}), ścisłej segmentacji stacji roboczych za bastionami SSH i SSL VPN (podrozdział \ref{subsec:pule-ip}), kryptografii DNSSEC i TLS 1.3 z PQC (podrozdziały \ref{subsec:rekordy-dns} oraz \ref{subsec:analiza-certyfikatow}) oraz szczelnej filtracji portów krytycznych L4 sprawia, że bezpośredni atak sieciowy na perymetr jest nieefektywny. Jednocześnie zidentyfikowane słabości, w szczególności brak egzekwowania polityki \textbf{DMARC (\code{p=none; sp=none})} oraz jawność danych kadrowych, jednoznacznie uzasadniają przesunięcie ciężaru dalszego rekonesansu na warstwę aplikacji webowych L7 (Rozdział \ref{ch:domeny}) oraz ataki socjotechniczne (Rozdział \ref{ch:socjotechnika}).
-\end{enumerate}
+Synteza wyników Rozdziału \ref{ch:infrastruktura} potwierdza wysoką dojrzałość brzegową D-INFK (\textit{High Security Posture}):
+\begin{itemize}
+    \item \textbf{Szczelność zapór L4:} całkowity brak ekspozycji baz danych (\code{3306}, \code{5432}, \code{27017}, \code{6379}) oraz protokołów zdalnego dostępu (\code{RDP 3389}, \code{VNC 5900}, \code{SMB 445}).
+    \item \textbf{Izolowane anomalie katedralne:} otwarty port \code{111} RPC (\code{portmapper}, rysunek \ref{fig:shodan-rpc}), \code{Munin} (\code{4949}), starszy serwer \code{htor.inf.ethz.ch} (\code{Apache/2.4.25}) oraz drukarka \code{ultimakers5.inf.ethz.ch} nie dają bezpośredniego wejścia do sieci CAB.
+    \item \textbf{Zmiana wektora ataku:} wobec odporności warstw L3/L4 (RPKI, VPN, DNSSEC, TLS 1.3/PQC) kluczowymi punktami wejścia pozostają aplikacje webowe L7 (Rozdział \ref{ch:domeny-web}) oraz słabość \textbf{DMARC (\code{p=none; sp=none})} wraz z jawnością danych kadrowych (Rozdział \ref{ch:socjotechnika}).
+\end{itemize}
