@@ -220,11 +220,7 @@ Każdy z powyższych projektów ma silne powiązania komercyjne i instytucjonaln
 
 \subsection{Zamówienia publiczne IT i dostawcy (simap.ch)}\label{subsec:zamowienia-simap}
 
-Jako federalna instytucja publiczna objęta szwajcarskim prawem zamówień publicznych (\textit{Bundesgesetz über das öffentliche Beschaffungswesen}, BöB / IVöB) oraz porozumieniem GPA/WTO (\textit{Government Procurement Agreement}), ETH Zürich ma prawny obowiązek publikowania postępowań przetargowych przekraczających progi traktatowe (ok.\ 230\,000\,CHF netto dla dostaw sprzętu i usług IT). Ogłoszenia te są publikowane w szwajcarskim portalu federalnym \code{simap.ch} oraz równolegle w Dzienniku Urzędowym Unii Europejskiej (\textit{TED, Tenders Electronic Daily}).
-
-Eksploracja ogłoszeń przetargowych stanowi pasywne źródło wywiadowcze o najwyższej wiarygodności, ujawniając nie tylko plany modernizacyjne i architekturę sprzętowo-programową uczelni, ale również podział kompetencyjny wewnątrz administracji ETH, nazwy konkretnych wykonawców oraz dedykowane adresy e-mail komórek przetargowych.
-
-W toku przeprowadzonej kwerendy zidentyfikowano cztery kluczowe postępowania przetargowe powiązane z infrastrukturą technologiczną uczelni i D-INFK, zestawione w tabeli \ref{tab:zamowienia-it}.
+Jako instytucja federalna objęta prawem zamówień publicznych i porozumieniem GPA/WTO, ETH Zürich publikuje przetargi powyżej ok.\ 230\,000\,CHF netto w portalach \code{simap.ch} oraz \textit{TED}. Ogłoszenia te ujawniają plany rozbudowy IT, zwycięskich dostawców oraz służbowe skrzynki przetargowe (tabela \ref{tab:zamowienia-it}).
 
 \begin{table}[H]
 \caption{Zidentyfikowane postępowania przetargowe ETH Zürich - infrastruktura IT i badawcza (simap.ch / TED)}
@@ -273,58 +269,25 @@ CPV 30232100 &
 \end{tabularx}
 \end{table}
 
-\subsubsection*{1. Umowy ramowe na klastry HPC i pamięci masowe AI (Ref.\ 806887-2026)}
-
-Postępowanie konkursowe nr 806887-2026, ogłoszone w reżimie standardowym (OJ S 225/2026 z 19.11.2026), dotyczy strategicznego zaopatrzenia uczelni w wysokowydajne zasoby obliczeniowe. Zamówienie podzielono na dwa kluczowe zadania częściowe:
+Najistotniejsze wnioski techniczne z analizy poszczególnych ogłoszeń obejmują:
 \begin{itemize}
-    \item \textbf{LOT-0001 (HPC clusters and components):} Dostawa serwerów i węzłów obliczeniowych kompatybilnych ze standardowymi szafami rack 19-calowymi oraz otwartym standardem \textit{Open Rack v3 (ORv3)}. Wskazuje to na wdrażanie rozwiązań hiperskalowalnych o wysokiej gęstości upakowania i zaawansowanym chłodzeniu cieczą.
-    \item \textbf{LOT-0002 (High-Performance Storage for HPC and AI Applications):} Pamięci masowe dużej przepustowości dedykowane modelom sztucznej inteligencji i równoległym obliczeniom numerycznym.
-\end{itemize}
-Jednostką zamawiającą jest centralny pion zakupów ETH (\textit{Procurement Services VPIN}) korzystający z dedykowanego kanału pocztowego \code{gatt-wto@ethz.ch}. Termin składania ofert wyznaczono na \textbf{18 stycznia 2027 roku}.
-
-\Figure[0.80]{simap_hpc_lots.png}{Ogłoszenie konkursowe na klastry HPC i storage AI opublikowane na simap.ch (termin składania ofert 18.01.2027)}{fig:simap-hpc}
-
-\subsubsection*{2. Wdrożenie centralnego systemu ITSM/ESM: kontrakt DXC Technology (6\,mln\,CHF)}
-
-Z punktu widzenia analizy bezpieczeństwa teleinformatycznego kluczowym znaleziskiem jest rozstrzygnięcie przetargu na platformę \textit{IT Service Management / Enterprise Service Management (ITSM/ESM)}. Postępowanie prowadzone przez pion informatyki (\textit{Abt. Informatikdienste}) pod adresem \code{gatt-wto@id.ethz.ch} zostało sfinalizowane 6 listopada 2026 roku. Zwycięzcą kontraktu o łącznej wartości \textbf{6\,000\,000\,CHF} została spółka \textbf{DXC Technology Switzerland GmbH} z siedzibą w Wallisellen (kanton Zurych).
-
-Wdrożenie nowego systemu ITSM/ESM wraz z portalem samoobsługowym stanowi krytyczną zmianę w krajobrazie operacyjnym ETH:
-\begin{itemize}
-    \item System ten zarządza procesami uwierzytelniania, nadawania uprawnień, zgłoszeniami incydentów, wnioskami o sprzęt oraz resetowaniem haseł pracowników i studentów.
-    \item Zewnętrzny integrator (DXC Technology) uzyskuje uprzywilejowany wgląd w architekturę Active Directory, systemy IdM (\textit{Identity Management}) oraz wewnętrzne procedury wsparcia technicznego uczelni.
+    \item \textbf{Klastry HPC i storage AI (\code{806887-2026}, rys. \ref{fig:simap-hpc}):} wymagana zgodność ze standardami \textit{19''} oraz \textit{Open Rack v3 (ORv3)} wskazuje na wdrażanie węzłów o wysokiej gęstości i chłodzeniu cieczą (oferty do 18.01.2027).
+    \item \textbf{Platforma ITSM/ESM -- kontrakt DXC Technology (6\,mln\,CHF):} podpisana 6.11.2026 r.\ umowa daje zewnętrznemu integratorowi wgląd w architekturę Active Directory, systemy IdM oraz obsługę haseł i zgłoszeń w portalu samoobsługowym.
+    \item \textbf{Infrastruktura CSCS 2025--2029 (rys. \ref{fig:simap-cscs}):} wieloletnie dostawy serwerów, macierzy oraz przełączników Infiniband i szybkiego Ethernetu dla centrum w Lugano.
+    \item \textbf{Drukarka 3D (\code{CPV 30232100}, rys. \ref{fig:simap-3d-printer}):} przypisanie do kodu drukarek i kampusu \code{8092} ujawnia trzeci adres przetargowy (\code{publictender@ethz.ch}).
 \end{itemize}
 
-\subsubsection*{3. Infrastruktura Narodowego Centrum Superkomputerowego CSCS (2025--2029)}
+\Figure[0.75]{simap_hpc_lots.png}{Ogłoszenie konkursowe na klastry HPC i storage AI opublikowane na simap.ch (termin składania ofert 18.01.2027)}{fig:simap-hpc}
 
-Ogłoszenie ramowe na platformie simap.ch obejmuje pełen cykl zaopatrzenia w maszyny przetwarzania danych, macierze dyskowe, przełączniki sieciowe wysokiej przepustowości (Infiniband / high-speed Ethernet) oraz oprogramowanie dla Szwajcarskiego Narodowego Centrum Superkomputerowego (CSCS w Lugano), podlegającego bezpośrednio ETH Zürich. Kontrakt zaplanowano na lata 2025--2029.
+\Figure[0.75]{simap_cscs_notice.png}{Ogłoszenie ramowe na serwery, przełączniki i macierze dyskowe CSCS na lata 2025--2029 (simap.ch)}{fig:simap-cscs}
 
-\Figure[0.80]{simap_cscs_notice.png}{Ogłoszenie ramowe na serwery, przełączniki i macierze dyskowe CSCS na lata 2025--2029 (simap.ch)}{fig:simap-cscs}
+\Figure[0.75]{simap_3d_printer.png}{Szczegóły ogłoszenia na laboratoryjną drukarkę 3D (CPV 30232100, platforma simap.ch)}{fig:simap-3d-printer}
 
-\subsubsection*{4. Laboratoryjny sprzęt badawczy: Drukarka 3D (CPV 30232100)}
-
-Czwartym zidentyfikowanym ogłoszeniem jest zamówienie na wysokorozdzielczą drukarkę laboratoryjną (\textit{Hochauflösender Benchtop 3D-Biodrucker}). Analiza metadanych ogłoszenia ujawnia istotne techniczne szczegóły proceduralne:
-\begin{itemize}
-    \item \textbf{Klasyfikacja CPV:} Zastosowano kod CPV \code{30232100} (\textit{Printers and plotters}), czyli standardową kategorię urządzeń drukujących. Wskazuje to, że przy wyszukiwaniu sprzętu komputerowego i peryferiów IT na portalach simap/TED w wynikach pojawiają się również precyzyjne urządzenia bioinżynieryjne.
-    \item \textbf{Lokalizacja i kontakt:} Kod pocztowy zamawiającego \code{8092} odpowiada bezpośrednio kampusowi głównemu ETH Zentrum (gdzie zlokalizowany jest budynek CAB Wydziału Informatyki oraz sąsiadujące laboratoria inżynieryjne).
-    \item \textbf{Dedykowany kanał e-mail:} Ogłoszenie ujawnia trzeci, niezależny adres e-mail pionu przetargowego uczelni: \code{publictender@ethz.ch}.
-\end{itemize}
-
-\Figure[0.80]{simap_3d_printer.png}{Szczegóły ogłoszenia na laboratoryjną drukarkę 3D (CPV 30232100, platforma simap.ch)}{fig:simap-3d-printer}
-
-\lead{Struktura adresowa i wnioski dla inżynierii społecznej (Actionable Intelligence)}
-
-Analiza zamówień publicznych obnaża podział organizacyjny procesów zakupowych w ETH Zürich, identyfikując trzy wyspecjalizowane punkty kontaktowe:
+\lead{Wnioski dla inżynierii społecznej (\textit{Actionable Intelligence})}
 \begin{enumerate}
-    \item \code{gatt-wto@ethz.ch} - centralne biuro zamówień publicznych wiceprezydenta ds.\ infrastruktury (\textit{Procurement Services VPIN}).
-    \item \code{gatt-wto@id.ethz.ch} - komórka przetargowa pionu usług informatycznych (\textit{Informatikdienste Corporate Centre}).
-    \item \code{publictender@ethz.ch} - ogólna skrzynka postępowań publicznych ETH.
-\end{enumerate}
-
-Na podstawie zebranych danych zdefiniowano następujące wektory zagrożeń:
-\begin{enumerate}
-    \item \textbf{Preteksting w oparciu o wdrożenie ITSM (DXC Technology):} Kwota 6 milionów CHF i data zawarcia umowy (listopad 2026) oznaczają, że ETH jest w fazie intensywnej integracji lub pilotażu nowego portalu helpdeskowego. Napastnik podszywający się pod zespół wdrożeniowy DXC Technology Switzerland może prowadzić wysoce wiarygodny \textit{spear-phishing} lub \textit{vishing} do pracowników D-INFK pod pretekstem \enquote{migracji do nowego portalu samoobsługowego ITSM} z wezwaniem do weryfikacji konta.
-    \item \textbf{Rozpoznanie dostawców HPC przed dostawą (Supply Chain):} Monitorowanie rozstrzygnięcia przetargu 806887-2026 (po 18.01.2027) pozwoli na poznanie konkretnych marek i modeli węzłów obliczeniowych oraz macierzy AI. Umożliwia to wcześniejsze wyszukiwanie podatności 0-day/N-day w oprogramowaniu układowym (firmware BMC/IPMI) przed ich wdrożeniem w szafach serwerowych ETH.
-    \item \textbf{Podszywanie się pod dział wsparcia technicznego:} Wykorzystanie oficjalnej terminologii formularzy i workflow nowego portalu samoobsługowego ITSM pozwala na generowanie fałszywych ticketów serwisowych żądających instalacji rzekomego certyfikatu bezpieczeństwa lub agenta monitorującego.
+    \item \textbf{Pretekst migracji ITSM (DXC Technology):} wdrożenie nowego portalu po listopadzie 2026 r.\ uwiarygadnia \textit{spear-phishing} oraz fałszywe zgłoszenia serwisowe pod pretekstem migracji kont i certyfikatów (wykorzystane w Rozdziale \ref{ch:socjotechnika}).
+    \item \textbf{Wywiad łańcucha dostaw HPC (\code{806887-2026}):} rozstrzygnięcie przetargu ujawni producentów sprzętu, ułatwiając szukanie podatności w firmware BMC/IPMI przed wdrożeniem.
+    \item \textbf{Adresy komórek zakupowych:} rozdział na \code{gatt-wto@ethz.ch} (VPIN), \code{gatt-wto@id.ethz.ch} (IT) i \code{publictender@ethz.ch} ułatwia ukierunkowane ataki fakturowe.
 \end{enumerate}
 
 \section{Relacje gospodarcze i ekosystem innowacji}\label{sec:partnerstwa-gospodarcze}
