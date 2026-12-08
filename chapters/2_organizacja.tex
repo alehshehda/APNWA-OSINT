@@ -63,11 +63,23 @@ Główną siedzibą D-INFK jest budynek CAB (\textit{Universitätstrasse 6}), po
     \item \textbf{Poziomy G i H:} główne aule wykładowe (\code{CAB G 11}, rys. \ref{fig:cab-g11}, oraz \code{CAB G 61} -- po 193 miejsca, generujące cykliczny ruch studentów), laboratoria (\code{CAB H 56/57}), biblioteka oraz gabinety Dziekanatu i instytutów InfSec, ML i IPLS.
 \end{itemize}
 
-\Figure[0.90]{cab_floor_plan.jpg}{Rzut poziomu E budynku CAB z zaznaczeniem korytarza ISG (pokoje 41--48), stref gastronomicznych oraz łącznika do budynku CNB}{fig:cab-floor-plan}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/cab_floor_plan.jpg}
+        \caption{Rzut poziomu E (korytarz ISG 41--48, gastronomia i łącznik CNB)}\label{fig:cab-floor-plan}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/cab_historic_portal.jpg}
+        \caption{Portal frontowy budynku CAB (Universitätstrasse 6)}\label{fig:cab-portal}
+    \end{subfigure}
+    \caption{Rozkład poziomu E oraz wejście główne do budynku CAB}\label{fig:cab-overview}
+\end{figure}
 
-\Figure[0.75]{cab_historic_portal.jpg}{Historyczna brama wejściowa i portal frontowy budynku CAB od strony Universitätstrasse 6}{fig:cab-portal}
-
-\Figure[0.85]{cab_g11_hoersaal.jpg}{Wielopoziomowa aula wykładowa CAB G 11 o pojemności 193 miejsc ze stanowiskiem prelegenta i węzłami multimedialnymi}{fig:cab-g11}
+\Figure[0.80]{cab_g11_hoersaal.jpg}{Wielopoziomowa aula wykładowa CAB G 11 o pojemności 193 miejsc ze stanowiskiem prelegenta i węzłami multimedialnymi}{fig:cab-g11}
 
 \lead{Taksonomia obiektów D-INFK}
 
@@ -80,9 +92,21 @@ Poza kompleksem CAB/CNB wydział wykorzystuje obiekty pomocnicze i komercyjne (\
     \item \textbf{Obiekty dydaktyczne i satelitarne:} \textbf{CHN} (Universitätstr. 16 -- aule i sale ćwiczeniowe, średnia), \textbf{OAT} (Andreasstr. 5, Oerlikon -- ośrodek AI, średnia), \textbf{WWA} (Wasserwerkstr. 10/12 -- pracownie inżynieryjne, niska) oraz \textbf{HEA} (Heinrichstr. 237 -- pracownie studenckie, niska).
 \end{itemize}
 
-\Figure[0.75]{cnb_delivery_entrance.jpg}{Strefa dostawcza i rampa rozładunkowa budynku CNB (brama towarowa z symbolem transportowym, zjazd do garażu oraz wejście personelu)}{fig:cnb-delivery}
-
-\Figure[0.75]{std_building_entrance.jpg}{Wejście do budynku komercyjnego STD (Stampfenbachstrasse 48) mieszczącego m.in. Disney Research\textbar{}Studios}{fig:std-entrance}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/cnb_delivery_entrance.jpg}
+        \caption{Strefa dostawcza i rampa rozładunkowa CNB}\label{fig:cnb-delivery}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/std_building_entrance.jpg}
+        \caption{Wejście do budynku STD (Stampfenbachstr. 48)}\label{fig:std-entrance}
+    \end{subfigure}
+    \caption{Obiekty pomocnicze i komercyjne D-INFK: rampa CNB oraz wejście do budynku STD}\label{fig:cnb-std-entrances}
+\end{figure}
 
 \Figure[0.75]{stf_building_entrance.jpg}{Fasada budynku STF (Stampfenbachstrasse 114) z widocznym oznakowaniem ETH Zürich oraz Hochbauamt Kanton Zürich}{fig:stf-entrance}
 
@@ -180,7 +204,7 @@ Sprawozdanie roczne ujawnia narastające problemy z płynnością: od 2019 roku 
 
 \Figure[0.78]{eth_free_cash_flow.png}{Dynamika ujemnego wolnego przepływu pieniężnego (\textit{Free Cash Flow}) ETH Zürich w latach 2020--2025 w mln CHF}{fig:eth-cash-flow}
 
-Finansami D-INFK kieruje Barbara Pf{\"a}ndner (\code{dept-admin@inf.ethz.ch}) za pośrednictwem systemu ERP \textbf{ETHIS} (\code{ethis.ethz.ch}, opartego na SAP). Każdy profesor zarządza w nim własnym budżetem projektowym i zatwierdza zamówienia sprzętu IT, które następnie realizuje sekcja zakupowa ISG (\code{CAB E 48}, rola \anon{Purchase_TS}).
+Finansami D-INFK kieruje Barbara Pfändner (\code{dept-admin@inf.ethz.ch}) za pośrednictwem systemu ERP \textbf{ETHIS} (\code{ethis.ethz.ch}, opartego na SAP). Każdy profesor zarządza w nim własnym budżetem projektowym i zatwierdza zamówienia sprzętu IT, które następnie realizuje sekcja zakupowa ISG (\code{CAB E 48}, rola \anon{Purchase_TS}).
 
 \lead{Wnioski dla inżynierii społecznej (\textit{Actionable Intelligence})}
 \begin{enumerate}
@@ -277,9 +301,21 @@ Najistotniejsze wnioski techniczne z analizy poszczególnych ogłoszeń obejmuj�
     \item \textbf{Drukarka 3D (\code{CPV 30232100}, rys. \ref{fig:simap-3d-printer}):} przypisanie do kodu drukarek i kampusu \code{8092} ujawnia trzeci adres przetargowy (\code{publictender@ethz.ch}).
 \end{itemize}
 
-\Figure[0.75]{simap_hpc_lots.png}{Ogłoszenie konkursowe na klastry HPC i storage AI opublikowane na simap.ch (termin składania ofert 18.01.2027)}{fig:simap-hpc}
-
-\Figure[0.75]{simap_cscs_notice.png}{Ogłoszenie ramowe na serwery, przełączniki i macierze dyskowe CSCS na lata 2025--2029 (simap.ch)}{fig:simap-cscs}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/simap_hpc_lots.png}
+        \caption{Klastry HPC i storage AI (\code{806887-2026})}\label{fig:simap-hpc}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/simap_cscs_notice.png}
+        \caption{Infrastruktura sprzętowa CSCS (2025--2029)}\label{fig:simap-cscs}
+    \end{subfigure}
+    \caption{Ogłoszenia przetargowe ETH Zürich na infrastrukturę HPC i CSCS (platforma simap.ch)}\label{fig:simap-hpc-cscs}
+\end{figure}
 
 \Figure[0.75]{simap_3d_printer.png}{Szczegóły ogłoszenia na laboratoryjną drukarkę 3D (CPV 30232100, platforma simap.ch)}{fig:simap-3d-printer}
 
