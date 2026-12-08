@@ -40,38 +40,9 @@ Schemat ten ujawnia przynależność wydziałową (\code{infk}, \code{itet}) ora
 
 \lead{Kluczowe segmenty sieciowe i punkty dostępowe D-INFK}
 
-Korelacja danych z publicznej dokumentacji technicznej \code{isg.inf.ethz.ch}, pasywnych rekordów DNS (\textit{A}, \textit{AAAA}, \textit{CNAME}, \textit{TXT}) oraz pasywnych baz skanerów internetowych (\textit{Shodan}) pozwoliła wyodrębnić główne strefy sieciowe obsługujące zasoby D-INFK. Ich szczegółową klasyfikację przedstawiono w tabeli \ref{tab:dinfk-podsieci}.
+Korelacja danych z publicznej dokumentacji technicznej \code{isg.inf.ethz.ch}, pasywnych rekordów DNS (\textit{A}, \textit{AAAA}, \textit{CNAME}, \textit{TXT}) oraz pasywnych baz skanerów internetowych (\textit{Shodan}) pozwoliła wyodrębnić główne strefy sieciowe obsługujące zasoby D-INFK, przedstawione na schemacie \ref{fig:ch3-dinfk-segmentacja}.
 
-\begin{table}[H]
-\caption{Zidentyfikowane segmenty sieciowe i węzły infrastruktury D-INFK (ISG, DNS, Shodan)}
-\label{tab:dinfk-podsieci}
-\centering\tablefont
-\begin{tabularx}{\linewidth}{L{0.22\linewidth} L{0.28\linewidth} L{0.24\linewidth} Y}
-\toprule
-\hcell{Zakres / Prefiks} & \hcell{Zidentyfikowane hosty i adresy} & \hcell{Rola w infrastrukturze} & \hcell{Źródło / Uwagi} \\
-\midrule
-\code{129.132.19.0/24} \newline \code{2001:67c:10ec:254::/64} & \code{inf.ethz.ch} (\code{.216} / \code{::216}) & Główny portal D-INFK (Dual-Stack IPv4/IPv6) & Publiczny DNS (\textit{A}, \textit{AAAA}) \\
-\midrule
-\code{129.132.62.0/24} & \code{isg.inf.ethz.ch} $\rightarrow$ \code{k8s-isg-lb.inf.ethz.ch} (\code{.99}) & Klaster Kubernetes grupy wsparcia ISG & Pasywny DNS (\textit{CNAME}) \\
-\midrule
-\code{129.132.227.0/24} & \code{jumphost1.inf.ethz.ch} (\code{.181}), \code{jumphost2.inf.ethz.ch} (\code{.182}) & Bastiony SSH (\textit{Jump Hosts}) do sieci wewnętrznej & Dokumentacja ISG D-INFK \\
-\midrule
-\code{129.132.216.0/24} & \code{optimus.ethz.ch} (\code{.54}), \code{maximus.inf.ethz.ch} (\code{.39}), \code{gitlab.inf.ethz.ch} (\code{.55}) & Hosty logowania studenckiego (\textit{Special Login Hosts}), GitLab i przekaźniki poczty & Dokumentacja ISG + rekord SPF (\code{.35}, \code{.38}, \code{.45}, \code{.59}) \\
-\midrule
-\code{129.132.85.0/24} & Klaster WWW (\code{.2}--\code{.7}), \code{edu.abz.inf.ethz.ch} (\code{.46}), \code{htor.inf.ethz.ch} (\code{.209}) & Klastry webowe D-INFK oraz serwery poszczególnych katedr & Dokumentacja ISG (reguły firewall) + Shodan \\
-\midrule
-\code{129.132.15.0/24} \newline \code{129.132.114.0/24} & \code{edtools-cntr1.inf.ethz.ch} (\code{.15.123}), \code{hilliges-ait.inf.ethz.ch} (\code{.114.75}) & Konteneryzowane narzędzia edukacyjne oraz serwery grup badawczych (AIT Lab) & DNSDumpster (\textit{A}, \textit{PTR}) \\
-\midrule
-\code{129.132.98.12} \newline \code{129.132.250.2} & Wewnętrzne serwery DNS & Centralna infrastruktura rozwiązywania nazw ETH & Dokumentacja ISG D-INFK \\
-\midrule
-\code{129.132.99.0/24} & \code{sslvpn.ethz.ch} (\code{.164}) & Brama dostępu zdalnego SSL VPN (OpenConnect / AnyConnect) & Dokumentacja ISG (\code{staff-net} vs \code{student-net}) \\
-\midrule
-\code{129.132.155.0/24} \newline \code{129.132.161.0/24} & \code{ast-epyc1.inf.ethz.ch} (\code{155.9}), \code{ast-epyc3--5} (\code{161.178--180}) & Węzły obliczeniowe i badawcze (EPYC) & Shodan (ekspozycja portu 111) \\
-\midrule
-\code{192.33.92.0/22} & Subdomeny haszowe (np. \code{18ed40d710322.inf.ethz.ch}) & Dynamiczne węzły obliczeniowe i efemeryczne kontenery & DNSDumpster (blok CSCS/HPC) \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\TikzFigure[0.98]{ch3_dinfk_segmentacja.tex}{Architektura segmentacji sieciowej i stref funkcjonalnych D-INFK (ISG, DNS, Shodan)}{fig:ch3-dinfk-segmentacja}
 
 Zmapowane podsieci tworzą trzy wyraźnie rozdzielone strefy funkcjonalne:
 \begin{itemize}

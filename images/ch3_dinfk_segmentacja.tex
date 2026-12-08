@@ -1,0 +1,124 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,fit,backgrounds,shapes.multipart
+% Architektura segmentacji sieciowej D-INFK w blokach 129.132.0.0/16 oraz 192.33.92.0/22.
+\begin{tikzpicture}[
+  card/.style = {
+    splitcard,
+    text width=4.4cm,
+    minimum height=1.95cm,
+    inner sep=4pt
+  },
+  card_acc/.style = {
+    splitcard_accent,
+    text width=4.4cm,
+    minimum height=1.95cm,
+    inner sep=4pt
+  },
+  card_warn/.style = {
+    splitcard,
+    draw=acadRed,
+    text width=4.4cm,
+    minimum height=1.95cm,
+    inner sep=4pt
+  }
+]
+  % --- Perymetr wejściowy po lewej ---
+  \node[iconnode] (fw) at (0, -3.4) {\AffIcon[1.15cm]{sq_firewall}};
+  \node[iconlabel, below=0.15cm of fw] {\textbf{Perymetr ETH}\\(\texttt{129.132.0.0/16})};
+
+  % --- Strefa 1: Usługi publiczne i kontenerowe (DMZ) ---
+  \node[card_acc] (dmz_web) at (4.8, 0) {%
+    \textbf{Portal główny (Dual-Stack)}
+    \nodepart{second}
+    \texttt{129.132.19.0/24}\\
+    \texttt{2001:67c:10ec:254::/64}\\
+    \texttt{inf.ethz.ch} (\texttt{.216} / \texttt{::216})%
+  };
+
+  \node[card_acc, right=0.55cm of dmz_web] (dmz_k8s) {%
+    \textbf{Klaster Kubernetes ISG}
+    \nodepart{second}
+    \texttt{129.132.62.0/24}\\
+    \texttt{isg.inf.ethz.ch} $\rightarrow$\\
+    \texttt{k8s-isg-lb.inf.ethz.ch} (\texttt{.99})%
+  };
+
+  \node[card, right=0.55cm of dmz_k8s] (dmz_apps) {%
+    \textbf{Klastry WWW i narzędzia}
+    \nodepart{second}
+    \texttt{129.132.85.0/24} (WWW \texttt{.2-.7}, \texttt{htor})\\
+    \texttt{129.132.15.0/24} (\texttt{edtools-cntr1})\\
+    28 vhostów dydaktycznych%
+  };
+
+  % --- Strefa 2: Dostęp zdalny i usługi wewnętrzne ---
+  \node[card_acc, below=1.55cm of dmz_web] (acc_vpn) {%
+    \textbf{Brama \texttt{SSL VPN}}
+    \nodepart{second}
+    \texttt{129.132.99.0/24}\\
+    \texttt{sslvpn.ethz.ch} (\texttt{.164})\\
+    Separacja \texttt{staff-net} / \texttt{student-net}%
+  };
+
+  \node[card_acc, right=0.55cm of acc_vpn] (acc_jump) {%
+    \textbf{Bastiony SSH i DNS wewn.}
+    \nodepart{second}
+    \texttt{129.132.227.0/24}: \texttt{jumphost1/2}\\
+    (\texttt{.181}, \texttt{.182}) -- dostęp do CAB\\
+    DNS wewn.: \texttt{.98.12}, \texttt{.250.2}%
+  };
+
+  \node[card, right=0.55cm of acc_jump] (acc_login) {%
+    \textbf{Logowanie, GitLab i poczta}
+    \nodepart{second}
+    \texttt{129.132.216.0/24}\\
+    \texttt{optimus} (\texttt{.54}), \texttt{maximus} (\texttt{.39})\\
+    \texttt{gitlab} (\texttt{.55}) + przekaźniki SPF%
+  };
+
+  % --- Strefa 3: Węzły badawcze, katedry i HPC ---
+  \node[card, below=1.55cm of acc_vpn] (res_ait) {%
+    \textbf{Grupy badawcze (AIT Lab)}
+    \nodepart{second}
+    \texttt{129.132.114.0/24}\\
+    \texttt{hilliges-ait.inf.ethz.ch} (\texttt{.75})\\
+    Podsieci projektowe katedr%
+  };
+
+  \node[card_warn, right=0.55cm of res_ait] (res_epyc) {%
+    \textbf{Węzły EPYC (Shodan: 111)}
+    \nodepart{second}
+    \texttt{129.132.155.0/24}, \texttt{.161.0/24}\\
+    \texttt{ast-epyc1} (\texttt{155.9}), \texttt{ast-epyc3--5}\\
+    Ekspozycja RPC \texttt{portmapper}%
+  };
+
+  \node[card, right=0.55cm of res_epyc] (res_hpc) {%
+    \textbf{Blok CSCS / HPC (efemeryczny)}
+    \nodepart{second}
+    \texttt{192.33.92.0/22}\\
+    Subdomeny haszowe\\
+    (np. \texttt{18ed40d710322.inf.ethz.ch})%
+  };
+
+  % --- Strefy logiczne w tle ---
+  \coordinate (pad1) at ($(dmz_web.north)+(0,0.60cm)$);
+  \coordinate (pad2) at ($(acc_vpn.north)+(0,0.60cm)$);
+  \coordinate (pad3) at ($(res_ait.north)+(0,0.60cm)$);
+  \begin{scope}[on background layer]
+    \node[zone, fit=(dmz_web)(dmz_k8s)(dmz_apps)(pad1), inner sep=8pt] (z_dmz) {};
+    \node[zone, fit=(acc_vpn)(acc_jump)(acc_login)(pad2), inner sep=8pt] (z_acc) {};
+    \node[zone, draw=acadRed, fit=(res_ait)(res_epyc)(res_hpc)(pad3), inner sep=8pt] (z_res) {};
+  \end{scope}
+
+  \node[anchor=north west, font=\scriptsize\bfseries, text=acadBlue]
+    at ([xshift=6pt, yshift=-3pt]z_dmz.north west) {1. STREFA USŁUG PUBLICZNYCH I KONTENEROWYCH (DMZ)};
+  \node[anchor=north west, font=\scriptsize\bfseries, text=acadBlue]
+    at ([xshift=6pt, yshift=-3pt]z_acc.north west) {2. BRAMY DOSTĘPOWE, BASTIONY SSH I INFRASTRUKTURA LOGOWANIA};
+  \node[anchor=north west, font=\scriptsize\bfseries, text=acadRed]
+    at ([xshift=6pt, yshift=-3pt]z_res.north west) {3. WĘZŁY BADAWCZE, KATEDRALNE I HPC (CZĘŚCIOWA EKSPOZYCJA L4)};
+
+  % --- Strzałki od perymetru do trzech stref ---
+  \draw[flow] (fw.east) -- ++(0.95cm, 0) |- (z_dmz.west);
+  \draw[flow] (fw.east) -- (z_acc.west);
+  \draw[alert] (fw.east) -- ++(0.95cm, 0) |- (z_res.west);
+\end{tikzpicture}
