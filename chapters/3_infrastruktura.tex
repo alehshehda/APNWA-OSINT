@@ -196,51 +196,19 @@ Główne serwisy wydziałowe (\code{inf.ethz.ch}, \code{isg.inf.ethz.ch}, \code{
 
 \subsection{Urzędy certyfikacji i parametry kryptograficzne}\label{subsec:analiza-certyfikatow}
 
-W celu oceny jakości konfiguracji kryptograficznej przeprowadzono pasywny audyt \textit{Qualys SSL Labs} dla trzech reprezentatywnych, krytycznych usług Wydziału Informatyki: głównego portalu \code{inf.ethz.ch}, klastra grupy wsparcia \code{isg.inf.ethz.ch} oraz serwera repozytoriów kodu \code{gitlab.inf.ethz.ch}. Zestawienie ocen ogólnych przedstawiono na rysunku \ref{fig:ssllabs-ratings}, natomiast szczegółowe parametry kryptograficzne zebrano w tabeli \ref{tab:tls-parametry}.
+Pasywny audyt \textit{Qualys SSL Labs} dla głównych usług D-INFK (\code{inf.ethz.ch}, \code{isg.inf.ethz.ch}, \code{gitlab.inf.ethz.ch}) przedstawiono na schemacie \ref{fig:ch3-tls-porownanie}, a szczegółowy profil szyfrów serwera wzorcowego na rysunku \ref{fig:ssllabs-ciphers}.
 
-\begin{figure}[H]
-    \centering
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/ssllabs_inf_summary.jpg}
-        \caption{Ocena A+ dla \code{inf.ethz.ch} (HSTS, brak PQC)}\label{fig:ssllabs-inf}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/ssllabs_gitlab_summary.png}
-        \caption{Ocena A+ dla \code{gitlab.inf.ethz.ch} (HSTS + PQC)}\label{fig:ssllabs-gitlab}
-    \end{subfigure}
-    \caption{Porównanie raportów konfiguracji TLS dla wybranych usług D-INFK (Qualys SSL Labs)}\label{fig:ssllabs-ratings}
-\end{figure}
-
-\begin{table}[H]
-\caption{Porównanie parametrów certyfikatów X.509 i konfiguracji TLS dla głównych serwisów D-INFK}
-\label{tab:tls-parametry}
-\centering\tablefont
-\begin{tabularx}{\linewidth}{L{0.18\linewidth} C{0.08\linewidth} L{0.16\linewidth} L{0.21\linewidth} L{0.14\linewidth} Y}
-\toprule
-\hcell{Serwis (IP)} & \hcell{Ocena} & \hcell{Urząd CA} & \hcell{Klucz i podpis} & \hcell{Protokoły i PQC} & \hcell{HSTS i szyfry TLS 1.2} \\
-\midrule
-\code{inf.ethz.ch} \newline (\code{129.132.19.216}) & \textbf{A+} & Let's Encrypt \code{YE1} (90 dni) & EC 256-bit \newline \code{SHA384withECDSA} & TLS 1.3, 1.2 \newline PQC: brak (\code{x25519}) & HSTS aktywny; 1 słaby szyfr CBC (\code{0xc023}) \\
-\midrule
-\code{isg.inf.ethz.ch} \newline (\code{129.132.62.99}) & \textbf{A} & Let's Encrypt \code{YR2} (90 dni) & RSA 2048-bit \newline \code{SHA256withRSA} & TLS 1.3, 1.2 \newline \textbf{PQC: \code{X25519MLKEM768}} & Brak HSTS; 2 słabe szyfry CBC-SHA (\code{0xc013/14}) \\
-\midrule
-\code{gitlab.inf.ethz.ch} \newline (\code{129.132.216.55}) & \textbf{A+} & Let's Encrypt \code{YR1} (90 dni) & RSA 2048-bit \newline \code{SHA256withRSA} & TLS 1.3, 1.2 \newline \textbf{PQC: \code{X25519MLKEM768}} & HSTS aktywny; \textbf{brak słabych szyfrów} (wyłącznie AEAD) \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\TikzFigure[0.98]{ch3_tls_porownanie.tex}{Porównanie parametrów certyfikatów X.509, protokołów TLS, HSTS i obsługi PQC dla głównych usług D-INFK}{fig:ch3-tls-porownanie}
 
 \Figure[0.85]{ssllabs_gitlab_ciphers.png}{Wzorcowa konfiguracja protokołów i szyfrów na serwerze gitlab.inf.ethz.ch z hybrydową wymianą kluczy PQC X25519MLKEM768 oraz brakiem szyfrów CBC (Qualys SSL Labs)}{fig:ssllabs-ciphers}
 
-\lead{Ocena zgodności ze współczesnymi standardami kryptograficznymi}
+\lead{Ocena zgodności ze standardami kryptograficznymi}
 
-Analiza porównawcza dowodzi bardzo wysokiego poziomu higieny kryptograficznej (\textit{High Security Posture}) w obrębie centralnych usług D-INFK:
-\begin{enumerate}
-    \item \textbf{Całkowite wycofanie przestarzałych protokołów:} Żaden z badanych serwisów nie wspiera podatnych protokołów SSL 2.0, SSL 3.0, TLS 1.0 ani TLS 1.1. Wszystkie połączenia negocjowane są wyłącznie w wersjach \textbf{TLS 1.2} oraz \textbf{TLS 1.3} z zachowaniem pełnej tajności przekazywania (\textit{Forward Secrecy} opartej o \code{ECDHE}).
-    \item \textbf{Wczesne wdrożenie kryptografii postkwantowej (PQC):} Szczególnie wyróżniającą obserwacją jest produkcyjna obsługa hybrydowego mechanizmu wymiany kluczy \textbf{\code{X25519MLKEM768}} (kombinacja X25519 oraz postkwantowego standardu ML-KEM-768) na serwerach \code{isg.inf.ethz.ch} oraz \code{gitlab.inf.ethz.ch} (rysunek \ref{fig:ssllabs-ciphers}), co zabezpiecza ruch przed scenariuszem \textit{Harvest Now, Decrypt Later}.
-    \item \textbf{Drobne różnice w utwardzaniu konfiguracji:} Wzorcem jest \code{gitlab.inf.ethz.ch} (ocena A+, PQC, HSTS oraz wyłącznie szyfry uwierzytelnione AEAD: \code{AES-GCM} i \code{ChaCha20-Poly1305}). Dla porównania \code{inf.ethz.ch} nie wdrożył jeszcze PQC i pozostawia pojedynczy szyfr CBC w TLS 1.2, natomiast klaster \code{isg.inf.ethz.ch} (ocena A) nie wysyła nagłówka HSTS oraz dopuszcza dwa starsze szyfry \code{CBC-SHA}. Mimo tych drobnych rozbieżności warstwa kryptograficzna TLS głównych serwisów wydziałowych nie przedstawia bezpośredniego wektora ataku kryptograficznego.
-\end{enumerate}
+Warstwa TLS centralnych usług wydziałowych wykazuje wysoki poziom dojrzałości (\textit{High Security Posture}) bez bezpośredniego wektora ataku kryptograficznego:
+\begin{itemize}
+    \item \textbf{Brak przestarzałych protokołów i wczesne PQC:} wycofano SSL 2.0/3.0 oraz TLS 1.0/1.1 na rzecz TLS 1.2/1.3 z \textit{Forward Secrecy} (\code{ECDHE}), a \code{isg.inf.ethz.ch} oraz \code{gitlab.inf.ethz.ch} obsługują już postkwantową wymianę kluczy \code{X25519MLKEM768} (ochrona przed \textit{Harvest Now, Decrypt Later}, rysunek \ref{fig:ssllabs-ciphers}).
+    \item \textbf{Drobne różnice utwardzania:} wzorzec stanowi \code{gitlab.inf.ethz.ch} (A+, PQC, HSTS, wyłącznie szyfry AEAD), podczas gdy \code{inf.ethz.ch} nie wdrożył jeszcze PQC i zostawia 1 szyfr CBC, a \code{isg.inf.ethz.ch} (ocena A) nie wysyła HSTS i dopuszcza 2 starsze szyfry \code{CBC-SHA}.
+\end{itemize}
 
 \section{Pasywna ekspozycja portów i usług (Shodan)}\label{sec:shodan-censys}
 

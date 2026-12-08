@@ -1,0 +1,58 @@
+% !tikz-libs: babel,positioning,calc,fit,backgrounds,shapes.multipart
+% Porównanie konfiguracji TLS, kluczy, PQC oraz HSTS dla trzech głównych usług D-INFK.
+\begin{tikzpicture}[
+  tlscard/.style = {
+    splitcard,
+    text width=5.1cm,
+    minimum height=3.15cm,
+    inner sep=5pt
+  },
+  tlscard_best/.style = {
+    splitcard_accent,
+    text width=5.1cm,
+    minimum height=3.15cm,
+    inner sep=5pt
+  }
+]
+  \node[tlscard] (inf) at (0, 0) {%
+    \textbf{\texttt{inf.ethz.ch} \quad [Ocena: A+]}
+    \nodepart{second}
+    \texttt{129.132.19.216} $\cdot$ LE \texttt{YE1} (90 d)\\
+    Klucz: \textbf{EC 256-bit} (\texttt{SHA384withECDSA})\\
+    Protokoły: \texttt{TLS 1.3 / 1.2} (ECDHE)\\
+    PQC: brak (\texttt{x25519})\\
+    HSTS: \cmark\ aktywny $\cdot$ 1 szyfr CBC (\texttt{0xc023})%
+  };
+
+  \node[tlscard, right=0.65cm of inf] (isg) {%
+    \textbf{\texttt{isg.inf.ethz.ch} \quad [Ocena: A]}
+    \nodepart{second}
+    \texttt{129.132.62.99} $\cdot$ LE \texttt{YR2} (90 d)\\
+    Klucz: \textbf{RSA 2048-bit} (\texttt{SHA256withRSA})\\
+    Protokoły: \texttt{TLS 1.3 / 1.2} (ECDHE)\\
+    PQC: \cmark\ \textbf{\texttt{X25519MLKEM768}}\\
+    HSTS: \xmark\ brak $\cdot$ 2 szyfry CBC-SHA%
+  };
+
+  \node[tlscard_best, right=0.65cm of isg] (git) {%
+    \textbf{\texttt{gitlab.inf.ethz.ch} \quad [A+ Wzorzec]}
+    \nodepart{second}
+    \texttt{129.132.216.55} $\cdot$ LE \texttt{YR1} (90 d)\\
+    Klucz: \textbf{RSA 2048-bit} (\texttt{SHA256withRSA})\\
+    Protokoły: \texttt{TLS 1.3 / 1.2} (ECDHE)\\
+    PQC: \cmark\ \textbf{\texttt{X25519MLKEM768}}\\
+    HSTS: \cmark\ aktywny $\cdot$ wyłącznie \textbf{AEAD}%
+  };
+
+  % --- Dolny pasek wspólnego standardu kryptograficznego ---
+  \node[block, draw=acadBlue, fill=acadBlueFill, text width=16.5cm, minimum height=0.75cm, below=0.55cm of isg] (base) {%
+    \textbf{Wspólny profil bezpieczeństwa:} brak SSL 2.0/3.0 oraz TLS 1.0/1.1 $\cdot$ pełne \textit{Forward Secrecy} (\texttt{ECDHE}) $\cdot$ odporność na \textit{Harvest Now, Decrypt Later} (PQC)%
+  };
+
+  \coordinate (top_pad) at ($(inf.north)+(0,0.55cm)$);
+  \begin{scope}[on background layer]
+    \node[zone, fit=(inf)(isg)(git)(base)(top_pad), inner sep=8pt] (z_tls) {};
+  \end{scope}
+  \node[anchor=north west, font=\scriptsize\bfseries, text=acadBlue]
+    at ([xshift=6pt, yshift=-3pt]z_tls.north west) {AUDYT QUALYS SSL LABS -- ZESTAWIENIE KRYPTOGRAFICZNE USŁUG D-INFK};
+\end{tikzpicture}
